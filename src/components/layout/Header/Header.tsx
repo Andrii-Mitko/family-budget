@@ -1,32 +1,36 @@
 import Link from "next/link";
+import LogoutButton from "@/components/forms/LogoutButton/LogoutButton";
+import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import styles from "./Header.module.css";
 
-const TIME_ZONE = "Europe/Kyiv";
+type HeaderProps = {
+  displayName: string;
+};
 
-export default function Header() {
-  const now = new Date();
-
+export default function Header({ displayName }: HeaderProps) {
   const today = new Intl.DateTimeFormat("uk-UA", {
     weekday: "long",
     day: "numeric",
     month: "long",
     timeZone: TIME_ZONE,
-  }).format(now);
-
-  // en-CA повертає формат YYYY-MM-DD для атрибута dateTime
-  const isoDate = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIME_ZONE,
-  }).format(now);
+  }).format(new Date());
 
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.logo}>
-        Family Budget
-      </Link>
+      <div className={styles.brand}>
+        <Link href="/" className={styles.logo}>
+          Family Budget
+        </Link>
 
-      <time className={styles.date} dateTime={isoDate}>
-        {today}
-      </time>
+        <time className={styles.date} dateTime={getTodayIso()}>
+          {today}
+        </time>
+      </div>
+
+      <div className={styles.user}>
+        <span className={styles.userName}>{displayName}</span>
+        <LogoutButton />
+      </div>
     </header>
   );
 }

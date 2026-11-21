@@ -1,0 +1,18 @@
+import type { ComponentPropsWithoutRef } from "react";
+import styles from "./Button.module.css";
+
+type ButtonProps = ComponentPropsWithoutRef<"button"> & {
+  variant?: "primary" | "secondary";
+};
+
+export default function Button({
+  variant = "primary",
+  className,
+  ...props
+}: ButtonProps) {
+  const classes = [styles.button, styles[variant], className]
+    .filter(Boolean)
+    .join(" ");
+
+  return <button className={classes} {...props} />;
+}

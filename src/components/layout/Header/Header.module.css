@@ -1,8 +1,14 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1rem;
   margin-bottom: 2rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .logo {
@@ -19,6 +25,18 @@
 /* Велика літера лише в першому слові */
 .date::first-letter {
   text-transform: uppercase;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.userName {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
 }
 
 @media (min-width: 768px) {

@@ -1,0 +1,55 @@
+.main {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 1rem;
+  padding-right: var(--page-padding);
+  padding-bottom: 1rem;
+  padding-left: var(--page-padding);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 28rem;
+  padding-top: 1.5rem;
+  padding-right: 1.25rem;
+  padding-bottom: 1.5rem;
+  padding-left: 1.25rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.title {
+  font-size: 1.5rem;
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.footer {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding-top: 2rem;
+    padding-right: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 2rem;
+  }
+}

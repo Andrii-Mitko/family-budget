@@ -2,16 +2,16 @@ import Header from "@/components/layout/Header/Header";
 import BalanceCard from "@/components/ui/BalanceCard/BalanceCard";
 import NavigationCard from "@/components/ui/NavigationCard/NavigationCard";
 import { navigation } from "@/lib/navigation";
+import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 
-// Дата має оновлюватись щоразу, а не фіксуватись при білді
-export const dynamic = "force-dynamic";
+export default async function Home() {
+  const user = await requireUser();
 
-export default function Home() {
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header />
+        <Header displayName={user.displayName} />
 
         <BalanceCard
           label="Доступно сьогодні"

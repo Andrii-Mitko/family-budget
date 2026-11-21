@@ -1,4 +1,4 @@
-const TIME_ZONE = "Europe/Kyiv";
+export const TIME_ZONE = "Europe/Kyiv";
 
 const currencyFormatter = new Intl.NumberFormat("uk-UA", {
   style: "currency",
