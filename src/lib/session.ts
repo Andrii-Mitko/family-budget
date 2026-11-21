@@ -1,0 +1,79 @@
+import { cache } from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import {
+  canManageAdmins,
+  canManageSettings,
+  type MemberStatus,
+  type Role,
+} from "@/lib/permissions";
+import { Member } from "@/models/Member";
+
+export type CurrentUser = {
+  userId: string;
+  familyId: string;
+  displayName: string;
+  role: Role;
+  status: MemberStatus;
+};
+
+// cache() — один запит до БД на рендер
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    return null;
+  }
+
+  await connectDB();
+  const member = await Member.findOne({ userId: session.user.id }).lean();
+
+  if (!member) {
+    return null;
+  }
+
+  return {
+    userId: member.userId,
+    familyId: member.familyId.toString(),
+    displayName: member.displayName,
+    role: member.role,
+    status: member.status,
+  };
+});
+
+// Перевірка прав — завжди тут, а не лише в proxy.ts
+export async function requireUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (user.status !== "active") {
+    redirect("/pending");
+  }
+
+  return user;
+}
+
+export async function requireAdmin(): Promise<CurrentUser> {
+  const user = await requireUser();
+
+  if (!canManageSettings(user.role)) {
+    redirect("/");
+  }
+
+  return user;
+}
+
+export async function requireOwner(): Promise<CurrentUser> {
+  const user = await requireUser();
+
+  if (!canManageAdmins(user.role)) {
+    redirect("/");
+  }
+
+  return user;
+}
