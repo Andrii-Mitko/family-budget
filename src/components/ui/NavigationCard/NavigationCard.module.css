@@ -1,0 +1,58 @@
+.link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 5rem;
+  padding-top: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 1rem;
+  padding-left: 1rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition-property: border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-secondary);
+  color: var(--color-accent);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.description {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+/* Hover лише для пристроїв з курсором */
+@media (hover: hover) {
+  .link:hover {
+    border-color: var(--color-accent);
+  }
+}

@@ -1,0 +1,30 @@
+:root {
+  /* Background */
+  --color-background: #111827;
+  --color-surface: #1f2937;
+  --color-surface-secondary: #273449;
+
+  /* Text */
+  --color-text: #f9fafb;
+  --color-text-secondary: #9ca3af;
+
+  /* Financial */
+  --color-positive: #a3e635;
+  --color-negative: #fb475e;
+
+  /* Accent */
+  --color-accent: #38bdf8;
+  --color-accent-secondary: #a78bfa;
+
+  /* Borders */
+  --color-border: #374151;
+
+  /* Layout */
+  --container-width: 1200px;
+  --page-padding: 1rem;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
