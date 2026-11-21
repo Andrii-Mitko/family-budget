@@ -34,3 +34,12 @@ export type PeriodInput = z.infer<typeof periodSchema>;
 export type BudgetItemInput = z.infer<typeof budgetItemSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;
+
+export const objectIdSchema = z
+  .string()
+  .regex(/^[a-f\d]{24}$/i, "Невірний ідентифікатор");
+
+export const memberRoleSchema = z.object({
+  id: objectIdSchema,
+  role: z.enum(["admin", "member"]),
+});

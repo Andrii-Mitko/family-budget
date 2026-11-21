@@ -1,23 +1,26 @@
-import { Schema, model, models, type Model } from "mongoose";
+import { Schema, model, models, type Model, type Types } from "mongoose";
 
 export type CategoryDocument = {
+  familyId: Types.ObjectId;
   name: string;
   isHidden: boolean;
+  createdBy: string;
+  updatedBy: string;
 };
 
 const categorySchema = new Schema<CategoryDocument>(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 50,
-      unique: true,
-    },
+    familyId: { type: Schema.Types.ObjectId, ref: "Family", required: true },
+    name: { type: String, required: true, trim: true, maxlength: 50 },
     isHidden: { type: Boolean, default: false },
+    createdBy: { type: String, required: true },
+    updatedBy: { type: String, required: true },
   },
   { timestamps: true },
 );
+
+// Назва унікальна в межах сім’ї
+categorySchema.index({ familyId: 1, name: 1 }, { unique: true });
 
 export const Category =
   (models.Category as Model<CategoryDocument> | undefined) ??
