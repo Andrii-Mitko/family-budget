@@ -18,7 +18,13 @@ export default function BalanceCard({
         {label}
       </p>
 
-      <p className={styles.amount}>{formatCurrency(amount)}</p>
+      <p
+        className={
+          amount < 0 ? `${styles.amount} ${styles.negative}` : styles.amount
+        }
+      >
+        {formatCurrency(amount)}
+      </p>
 
       <p className={styles.description}>{description}</p>
     </section>

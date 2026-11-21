@@ -29,6 +29,10 @@
   color: var(--color-text-secondary);
 }
 
+.negative {
+  color: var(--color-negative);
+}
+
 @media (min-width: 768px) {
   .balance {
     padding-top: 3rem;

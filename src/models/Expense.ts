@@ -2,9 +2,9 @@ import { Schema, model, models, type Model, type Types } from "mongoose";
 
 export type ExpenseDocument = {
   familyId: Types.ObjectId;
-  periodId: Types.ObjectId;
   categoryId: Types.ObjectId;
   amount: number;
+  // YYYY-MM-DD
   date: string;
   createdBy: string;
   // Ім’я автора зберігаємо одразу, щоб не робити join для списку
@@ -15,7 +15,6 @@ export type ExpenseDocument = {
 const expenseSchema = new Schema<ExpenseDocument>(
   {
     familyId: { type: Schema.Types.ObjectId, ref: "Family", required: true },
-    periodId: { type: Schema.Types.ObjectId, ref: "Period", required: true },
     categoryId: {
       type: Schema.Types.ObjectId,
       ref: "Category",
@@ -31,8 +30,8 @@ const expenseSchema = new Schema<ExpenseDocument>(
   { timestamps: true },
 );
 
-expenseSchema.index({ familyId: 1, periodId: 1, date: 1 });
-expenseSchema.index({ familyId: 1, categoryId: 1 });
+expenseSchema.index({ familyId: 1, date: 1 });
+expenseSchema.index({ familyId: 1, categoryId: 1, date: 1 });
 
 export const Expense =
   (models.Expense as Model<ExpenseDocument> | undefined) ??

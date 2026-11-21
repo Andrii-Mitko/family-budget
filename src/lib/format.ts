@@ -11,3 +11,9 @@ export const formatCurrency = (value: number): string =>
 // Сьогоднішня дата у форматі YYYY-MM-DD за київським часом (en-CA дає саме такий формат)
 export const getTodayIso = (): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
+
+// YYYY-MM-DD → DD.MM.YYYY
+export const formatDate = (iso: string): string => {
+  const [year, month, day] = iso.split("-");
+  return `${day}.${month}.${year}`;
+};

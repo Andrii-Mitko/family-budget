@@ -5,13 +5,13 @@ import { Types } from "mongoose";
 import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
+import { getTodayIso } from "@/lib/format";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { expenseSchema, objectIdSchema } from "@/lib/validations/budget";
 import { Category } from "@/models/Category";
 import { Expense } from "@/models/Expense";
-import { Period } from "@/models/Period";
 
 const revalidate = (): void => {
   revalidatePath("/");
@@ -30,38 +30,30 @@ export async function addExpenseAction(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
+  if (parsed.data.date > getTodayIso()) {
+    return {
+      fieldErrors: { date: ["Дата не може бути в майбутньому"] },
+      values,
+    };
+  }
+
   await connectDB();
 
   const familyId = new Types.ObjectId(user.familyId);
 
   // familyId береться із сесії, тому чужу категорію вказати неможливо
-  const [period, category] = await Promise.all([
-    Period.findOne({ familyId, isActive: true }),
-    Category.findOne({
-      _id: parsed.data.categoryId,
-      familyId,
-      isHidden: false,
-    }),
-  ]);
-
-  if (!period) {
-    return { error: "Період ще не налаштовано", values };
-  }
+  const category = await Category.findOne({
+    _id: parsed.data.categoryId,
+    familyId,
+    isHidden: false,
+  });
 
   if (!category) {
     return { error: "Категорію не знайдено", values };
   }
 
-  if (
-    parsed.data.date < period.startDate ||
-    parsed.data.date > period.endDate
-  ) {
-    return { fieldErrors: { date: ["Дата поза періодом"] }, values };
-  }
-
   const expense = await Expense.create({
     familyId,
-    periodId: period._id,
     categoryId: category._id,
     amount: parsed.data.amount,
     date: parsed.data.date,
@@ -84,7 +76,7 @@ export async function addExpenseAction(
 
   revalidate();
 
-  return {};
+  return { success: true };
 }
 
 export async function deleteExpenseAction(formData: FormData): Promise<void> {

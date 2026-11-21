@@ -27,4 +27,9 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 18px;
+
+  /* Controls */
+  --color-input-bg: #0b1220;
+  --color-button-secondary: #334155;
+  --radius-full: 999px;
 }

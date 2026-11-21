@@ -1,11 +1,4 @@
-import {
-  ChartColumn,
-  Receipt,
-  Settings,
-  ShoppingCart,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { ChartColumn, Plus, Settings, type LucideIcon } from "lucide-react";
 
 export type NavigationItem = {
   title: string;
@@ -16,34 +9,21 @@ export type NavigationItem = {
 
 export const navigation: NavigationItem[] = [
   {
-    title: "Доходи",
-    description: "Заплановані надходження",
-    href: "/income",
-    icon: Wallet,
-  },
-  {
-    title: "Постійні витрати",
-    description: "Обов’язкові щомісячні платежі",
-    href: "/fixed-expenses",
-    icon: Receipt,
-  },
-  {
-    title: "Щоденні витрати",
-    description: "Облік повсякденних покупок",
+    title: "Додати витрати",
+    description: "Оберіть категорію й введіть суму",
     href: "/expenses",
-    icon: ShoppingCart,
+    icon: Plus,
   },
   {
-    title: "Загальний бюджет",
-    description: "Огляд фінансових показників за місяць",
-    href: "/budget",
+    title: "Статистика",
+    description: "Витрати за період, категоріями та розділами",
+    href: "/statistics",
     icon: ChartColumn,
   },
+  {
+    title: "Налаштування",
+    description: "Профіль, категорії, період",
+    href: "/settings",
+    icon: Settings,
+  },
 ];
-
-export const settingsLink: NavigationItem = {
-  title: "Налаштування",
-  description: "Період, доходи, категорії, учасники",
-  href: "/settings",
-  icon: Settings,
-};

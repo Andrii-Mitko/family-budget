@@ -8,6 +8,7 @@
   color: var(--color-text-secondary);
 }
 
+/* Інпут: темний фон, видима рамка, мале заокруглення */
 .input {
   width: 100%;
   min-height: 2.75rem;
@@ -18,13 +19,14 @@
   border-width: 1px;
   border-style: solid;
   border-color: var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface-secondary);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-input-bg);
   color: var(--color-text);
 }
 
 .input:focus-visible {
   border-color: var(--color-accent);
+  outline-offset: 0;
 }
 
 .input[aria-invalid="true"] {

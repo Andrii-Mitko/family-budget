@@ -1,11 +1,17 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
-import { TIME_ZONE } from "@/lib/format";
+import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import { canManageSettings } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
 import { Category } from "@/models/Category";
+import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense, type ExpenseDocument } from "@/models/Expense";
-import { Period } from "@/models/Period";
+
+export type PickerGroup = {
+  id: string;
+  name: string;
+  categories: { id: string; name: string }[];
+};
 
 export type ExpenseListItem = {
   id: string;
@@ -17,8 +23,7 @@ export type ExpenseListItem = {
 };
 
 export type ExpensesPageData = {
-  period: { startDate: string; endDate: string } | null;
-  categories: { id: string; name: string }[];
+  groups: PickerGroup[];
   expenses: ExpenseListItem[];
   dayTotal: number;
 };
@@ -33,39 +38,48 @@ const timeFormatter = new Intl.DateTimeFormat("uk-UA", {
 
 export async function getExpensesPageData(
   user: CurrentUser,
-  date: string,
 ): Promise<ExpensesPageData> {
   await connectDB();
 
   const familyId = new Types.ObjectId(user.familyId);
 
-  const [period, categories] = await Promise.all([
-    Period.findOne({ familyId, isActive: true }).lean(),
-    // Приховані категорії потрібні лише для назв у списку
-    Category.find({ familyId }).sort({ name: 1 }).lean(),
+  const [groups, categories, rows] = await Promise.all([
+    CategoryGroup.find({ familyId, isHidden: false })
+      .collation({ locale: "uk" })
+      .sort({ name: 1 })
+      .lean(),
+    Category.find({ familyId })
+      .collation({ locale: "uk" })
+      .sort({ name: 1 })
+      .lean(),
+    Expense.find({ familyId, date: getTodayIso() })
+      .sort({ createdAt: -1 })
+      .lean<ExpenseRow[]>(),
   ]);
 
-  const rows = period
-    ? await Expense.find({ familyId, periodId: period._id, date })
-        .sort({ createdAt: -1 })
-        .lean<ExpenseRow[]>()
-    : [];
-
+  // Приховані категорії лишаємо лише для назв у списку витрат
   const names = new Map(
     categories.map((category) => [category._id.toString(), category.name]),
   );
   const isAdmin = canManageSettings(user.role);
 
   return {
-    period: period
-      ? { startDate: period.startDate, endDate: period.endDate }
-      : null,
-    categories: categories
-      .filter((category) => !category.isHidden)
-      .map((category) => ({
-        id: category._id.toString(),
-        name: category.name,
-      })),
+    groups: groups
+      .map((group) => ({
+        id: group._id.toString(),
+        name: group.name,
+        categories: categories
+          .filter(
+            (category) =>
+              !category.isHidden &&
+              category.groupId.toString() === group._id.toString(),
+          )
+          .map((category) => ({
+            id: category._id.toString(),
+            name: category.name,
+          })),
+      }))
+      .filter((group) => group.categories.length > 0),
     expenses: rows.map((row) => ({
       id: row._id.toString(),
       categoryName: names.get(row.categoryId.toString()) ?? "Без категорії",
