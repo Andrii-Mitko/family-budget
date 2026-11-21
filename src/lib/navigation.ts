@@ -1,6 +1,7 @@
 import {
   ChartColumn,
   Receipt,
+  Settings,
   ShoppingCart,
   Wallet,
   type LucideIcon,
@@ -39,3 +40,10 @@ export const navigation: NavigationItem[] = [
     icon: ChartColumn,
   },
 ];
+
+export const settingsLink: NavigationItem = {
+  title: "Налаштування",
+  description: "Період, доходи, категорії, учасники",
+  href: "/settings",
+  icon: Settings,
+};

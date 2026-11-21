@@ -5,7 +5,7 @@ import { Types } from "mongoose";
 import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
-import type { FormState } from "@/lib/form-state";
+import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireAdmin, requireOwner } from "@/lib/session";
 import {
   budgetItemSchema,
@@ -37,7 +37,10 @@ export async function savePeriodAction(
   const parsed = periodSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: getFormValues(formData),
+    };
   }
 
   await connectDB();

@@ -10,3 +10,9 @@ export const canManageSettings = (role: Role): boolean =>
 
 // Видавати й знімати права адміна може лише глава сім’ї
 export const canManageAdmins = (role: Role): boolean => role === "owner";
+
+export const roleLabels: Record<Role, string> = {
+  owner: "Глава сім’ї",
+  admin: "Керуючий",
+  member: "Член сім’ї",
+};

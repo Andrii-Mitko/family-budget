@@ -1,12 +1,17 @@
 import Header from "@/components/layout/Header/Header";
 import BalanceCard from "@/components/ui/BalanceCard/BalanceCard";
 import NavigationCard from "@/components/ui/NavigationCard/NavigationCard";
-import { navigation } from "@/lib/navigation";
+import { navigation, settingsLink } from "@/lib/navigation";
+import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 
 export default async function Home() {
   const user = await requireUser();
+
+  const items = canManageSettings(user.role)
+    ? [...navigation, settingsLink]
+    : navigation;
 
   return (
     <main className={styles.main}>
@@ -24,7 +29,7 @@ export default async function Home() {
 
           <nav aria-label="Основна навігація">
             <ul className={styles.navigationList}>
-              {navigation.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <NavigationCard {...item} />
                 </li>

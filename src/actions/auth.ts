@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import type { FormState } from "@/lib/form-state";
+import { getFormValues, type FormState } from "@/lib/form-state";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
@@ -30,7 +30,10 @@ export async function registerAction(
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return {
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values: getFormValues(formData),
+    };
   }
 
   const { mode, familyName, displayName, login, password } = parsed.data;
