@@ -25,7 +25,7 @@ export const categorySchema = z.object({
 });
 
 export const expenseSchema = z.object({
-  categoryId: z.string().min(1, "Оберіть категорію"),
+  categoryId: z.string().regex(/^[a-f\d]{24}$/i, "Оберіть категорію"),
   amount,
   date: isoDate,
 });

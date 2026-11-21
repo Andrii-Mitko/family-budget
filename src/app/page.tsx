@@ -5,9 +5,13 @@ import { navigation, settingsLink } from "@/lib/navigation";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+import { getBudgetOverview } from "@/lib/data/budget";
+import { formatCurrency } from "@/lib/format";
 
 export default async function Home() {
   const user = await requireUser();
+
+  const overview = await getBudgetOverview(user.familyId);
 
   const items = canManageSettings(user.role)
     ? [...navigation, settingsLink]
@@ -20,8 +24,12 @@ export default async function Home() {
 
         <BalanceCard
           label="Доступно сьогодні"
-          amount={0}
-          description="Денний ліміт з урахуванням перенесеного залишку"
+          amount={overview?.availableToday ?? 0}
+          description={
+            overview
+              ? `Ліміт на день: ${formatCurrency(overview.dailyLimit)}, з урахуванням перенесеного залишку`
+              : "Період ще не налаштовано"
+          }
         />
 
         <section className={styles.navigation}>
