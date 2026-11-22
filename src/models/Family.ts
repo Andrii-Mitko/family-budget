@@ -1,9 +1,10 @@
 import { Schema, model, models, type Model } from "mongoose";
 
 export type FamilyDocument = {
+  // Назва може повторюватись у різних сімей
   name: string;
-  // Нормалізована назва (нижній регістр) для унікальності й пошуку
-  nameKey: string;
+  // Код для приєднання, унікальний між сім’ями
+  inviteCode?: string;
   // День початку періоду: 1 = календарний місяць, 24 = з 24-го по 23-є
   periodStartDay: number;
 };
@@ -11,7 +12,7 @@ export type FamilyDocument = {
 const familySchema = new Schema<FamilyDocument>(
   {
     name: { type: String, required: true, trim: true, maxlength: 50 },
-    nameKey: { type: String, required: true, unique: true },
+    inviteCode: { type: String, unique: true, sparse: true },
     periodStartDay: { type: Number, default: 1, min: 1, max: 28 },
   },
   { timestamps: true },

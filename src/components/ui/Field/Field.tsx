@@ -4,15 +4,25 @@ import styles from "./Field.module.css";
 type FieldProps = ComponentPropsWithoutRef<"input"> & {
   label: string;
   error?: string;
+  hideLabel?: boolean;
 };
 
-export default function Field({ label, error, id, ...props }: FieldProps) {
+export default function Field({
+  label,
+  error,
+  hideLabel = false,
+  id,
+  ...props
+}: FieldProps) {
   const inputId = id ?? props.name;
   const errorId = `${inputId}-error`;
 
   return (
     <div className={styles.field}>
-      <label htmlFor={inputId} className={styles.label}>
+      <label
+        htmlFor={inputId}
+        className={hideLabel ? "visually-hidden" : styles.label}
+      >
         {label}
       </label>
 

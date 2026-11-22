@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeInviteCode } from "@/lib/invite-code";
 
 const login = z
   .string()
@@ -14,6 +15,11 @@ const familyName = z.string().trim().min(2, "Вкажіть прізвище с�
 
 const displayName = z.string().trim().min(1, "Вкажіть ім’я").max(50);
 
+const inviteCode = z
+  .string()
+  .transform(normalizeInviteCode)
+  .pipe(z.string().length(8, "Код має містити 8 символів"));
+
 export const registerSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("create"),
@@ -24,7 +30,7 @@ export const registerSchema = z.discriminatedUnion("mode", [
   }),
   z.object({
     mode: z.literal("join"),
-    familyName,
+    inviteCode,
     displayName,
     login,
     password,

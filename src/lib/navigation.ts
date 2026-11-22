@@ -5,6 +5,8 @@ export type NavigationItem = {
   description: string;
   href: string;
   icon: LucideIcon;
+  // Лічильник на картці (наприклад, нові заявки)
+  badge?: number;
 };
 
 export const navigation: NavigationItem[] = [

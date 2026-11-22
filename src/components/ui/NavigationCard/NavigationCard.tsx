@@ -8,6 +8,7 @@ export default function NavigationCard({
   description,
   href,
   icon: Icon,
+  badge,
 }: NavigationItem) {
   return (
     <Link href={href} className={styles.link}>
@@ -19,6 +20,12 @@ export default function NavigationCard({
         <span className={styles.title}>{title}</span>
         <span className={styles.description}>{description}</span>
       </span>
+
+      {badge ? (
+        <span className={styles.badge} aria-label={`Нових заявок: ${badge}`}>
+          {badge}
+        </span>
+      ) : null}
 
       <ArrowRight className={styles.arrow} size={20} aria-hidden="true" />
     </Link>

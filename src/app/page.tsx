@@ -6,10 +6,21 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { navigation } from "@/lib/navigation";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+import { getPendingCount } from "@/lib/data/members";
 
 export default async function Home() {
   const user = await requireUser();
-  const overview = await getBudgetOverview(user.familyId);
+
+  const [overview, pendingCount] = await Promise.all([
+    getBudgetOverview(user.familyId),
+    getPendingCount(user),
+  ]);
+
+  const items = navigation.map((item) =>
+    item.href === "/settings" && pendingCount > 0
+      ? { ...item, badge: pendingCount }
+      : item,
+  );
 
   return (
     <main className={styles.main}>
@@ -25,7 +36,7 @@ export default async function Home() {
         <section className={styles.navigation}>
           <nav aria-label="Основна навігація">
             <ul className={styles.navigationList}>
-              {navigation.map((item) => (
+              {items.map((item) => (
                 <li key={item.href}>
                   <NavigationCard {...item} />
                 </li>

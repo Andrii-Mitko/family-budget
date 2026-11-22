@@ -2,53 +2,46 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Types } from "mongoose";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { createFamily } from "@/lib/family";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
 
-const getValues = (formData: FormData): Record<string, string> => {
-  const values: Record<string, string> = {};
-
-  for (const [key, value] of formData.entries()) {
-    if (typeof value === "string" && key !== "password") {
-      values[key] = value;
-    }
-  }
-
-  return values;
-};
-
 export async function registerAction(
   _prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const values = getValues(formData);
+  const values = getFormValues(formData);
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return {
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-      values: getFormValues(formData),
-    };
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
-  const { mode, familyName, displayName, login, password } = parsed.data;
-  const nameKey = familyName.toLowerCase();
+  const { data } = parsed;
+  const { displayName, login, password } = data;
 
   await connectDB();
 
-  const family = await Family.findOne({ nameKey });
+  let familyId: Types.ObjectId;
 
-  if (mode === "create" && family) {
-    return { error: "Сім’я з такою назвою вже існує", values };
-  }
+  if (data.mode === "create") {
+    familyId = (await createFamily(data.familyName))._id;
+  } else {
+    const family = await Family.findOne({ inviteCode: data.inviteCode })
+      .select("_id")
+      .lean();
 
-  if (mode === "join" && !family) {
-    return { error: "Сім’ю не знайдено", values };
+    if (!family) {
+      return { fieldErrors: { inviteCode: ["Невірний код сім’ї"] }, values };
+    }
+
+    familyId = family._id;
   }
 
   let userId: string;
@@ -64,32 +57,34 @@ export async function registerAction(
     });
     userId = result.user.id;
   } catch {
+    // Не лишаємо порожню сім’ю, якщо реєстрація не вдалась
+    if (data.mode === "create") {
+      await Family.deleteOne({ _id: familyId });
+    }
+
     return {
       error: "Не вдалося зареєструватись. Можливо, логін зайнятий",
       values,
     };
   }
 
-  const familyId =
-    family?._id ?? (await Family.create({ name: familyName, nameKey }))._id;
-
-  // Засновник одразу активний, інші чекають підтвердження адміна
+  // Засновник одразу активний, інші чекають підтвердження керуючого
   await Member.create({
     familyId,
     userId,
     displayName,
-    role: mode === "create" ? "owner" : "member",
-    status: mode === "create" ? "active" : "pending",
+    role: data.mode === "create" ? "owner" : "member",
+    status: data.mode === "create" ? "active" : "pending",
   });
 
-  redirect(mode === "create" ? "/" : "/pending");
+  redirect(data.mode === "create" ? "/" : "/pending");
 }
 
 export async function loginAction(
   _prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const values = getValues(formData);
+  const values = getFormValues(formData);
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {

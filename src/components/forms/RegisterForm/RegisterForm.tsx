@@ -49,17 +49,27 @@ export default function RegisterForm() {
         </label>
       </fieldset>
 
-      <Field
-        label={
-          mode === "create"
-            ? "Прізвище сім’ї"
-            : "Прізвище сім’ї (як вказав адмін)"
-        }
-        name="familyName"
-        defaultValue={values.familyName}
-        error={errors.familyName?.[0]}
-        required
-      />
+      {mode === "create" ? (
+        <Field
+          key="familyName"
+          label="Прізвище сім’ї"
+          name="familyName"
+          defaultValue={values.familyName}
+          error={errors.familyName?.[0]}
+          required
+        />
+      ) : (
+        <Field
+          key="inviteCode"
+          label="Код сім’ї (його дає керуючий або глава сім’ї)"
+          name="inviteCode"
+          autoComplete="off"
+          maxLength={9}
+          defaultValue={values.inviteCode}
+          error={errors.inviteCode?.[0]}
+          required
+        />
+      )}
 
       <Field
         label="Ваше ім’я"
