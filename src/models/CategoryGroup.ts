@@ -13,6 +13,7 @@ const categoryGroupSchema = new Schema<CategoryGroupDocument>(
   {
     familyId: { type: Schema.Types.ObjectId, ref: "Family", required: true },
     name: { type: String, required: true, trim: true, maxlength: 50 },
+    icon: { type: String },
     isHidden: { type: Boolean, default: false },
     createdBy: { type: String, required: true },
     updatedBy: { type: String, required: true },
