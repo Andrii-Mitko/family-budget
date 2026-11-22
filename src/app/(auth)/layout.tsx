@@ -1,4 +1,4 @@
-import styles from "./layout.module.css";
+import styles from "@/app/layout.module.css";
 
 export default function AuthLayout({
   children,

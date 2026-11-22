@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { zakon } from "./fonts";
 import "./globals.css";
+import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 
 export const metadata: Metadata = {
   title: "Family Budget",
@@ -23,7 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="uk" className={zakon.variable}>
-      <body>{children}</body>
+      <body>
+        <ServiceWorkerRegistration />
+        {children}
+      </body>
     </html>
   );
 }

@@ -9,23 +9,6 @@
   padding-left: var(--page-padding);
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 28rem;
-  padding-top: 1.5rem;
-  padding-right: 1.25rem;
-  padding-bottom: 1.5rem;
-  padding-left: 1.25rem;
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-}
-
 .title {
   font-size: 1.5rem;
 }
@@ -43,6 +26,23 @@
 .link {
   color: var(--color-accent);
   text-decoration-line: underline;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 28rem;
+  padding-top: 1.5rem;
+  padding-right: 1.25rem;
+  padding-bottom: 1.5rem;
+  padding-left: 1.25rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
 }
 
 @media (min-width: 768px) {
