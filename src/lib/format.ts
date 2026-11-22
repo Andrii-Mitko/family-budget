@@ -3,6 +3,7 @@ export const TIME_ZONE = "Europe/Kyiv";
 const currencyFormatter = new Intl.NumberFormat("uk-UA", {
   style: "currency",
   currency: "UAH",
+  maximumFractionDigits: 0,
 });
 
 export const formatCurrency = (value: number): string =>
