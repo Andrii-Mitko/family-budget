@@ -31,7 +31,6 @@ import { formatInviteCode } from "@/lib/invite-code";
 import CategoryList from "@/components/settings/CategoryList/CategoryList";
 import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
-// удалите импорты CategoryTable и (если больше не используется) ActionForm не трогайте: он нужен ниже
 
 export const metadata: Metadata = { title: "Налаштування — Family Budget" };
 

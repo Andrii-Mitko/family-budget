@@ -14,9 +14,7 @@ type GroupCardProps = {
   icon: string | null;
   isHidden: boolean;
   count: number;
-  // Кнопка видалення чи приховування, зібрана на сервері
   actions: ReactNode;
-  // Категорії та кнопка додавання
   children: ReactNode;
 };
 
@@ -29,7 +27,7 @@ export default function GroupCard({
   actions,
   children,
 }: GroupCardProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const panelId = useId();
 
@@ -58,9 +56,9 @@ export default function GroupCard({
             >
               <ChevronDown
                 size={20}
-                className={
-                  isOpen ? styles.chevron : `${styles.chevron} ${styles.closed}`
-                }
+                className={`${styles.chevron} ${
+                  isOpen ? styles.chevronOpen : ""
+                }`}
                 aria-hidden="true"
               />
 
@@ -71,9 +69,7 @@ export default function GroupCard({
               )}
 
               <span
-                className={
-                  isHidden ? `${styles.title} ${styles.muted}` : styles.title
-                }
+                className={`${styles.title} ${isHidden ? styles.muted : ""}`}
               >
                 {name}
               </span>
@@ -99,8 +95,13 @@ export default function GroupCard({
 
       {isHidden && <p className={styles.note}>Розділ прихований</p>}
 
-      <div id={panelId} hidden={!isOpen} className={styles.body}>
-        {children}
+      <div
+        id={panelId}
+        className={`${styles.body} ${isOpen ? styles.bodyOpen : ""}`}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+      >
+        <div className={styles.bodyInner}>{children}</div>
       </div>
     </article>
   );

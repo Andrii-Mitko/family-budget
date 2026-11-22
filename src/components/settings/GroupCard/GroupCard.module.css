@@ -2,17 +2,15 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding-top: 0.75rem;
-  padding-right: 0.75rem;
-  padding-bottom: 0.75rem;
-  padding-left: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
   border-radius: var(--radius-lg);
   background-color: var(--color-surface-secondary);
 }
 
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -23,19 +21,20 @@
   gap: 0.625rem;
   min-width: 0;
   min-height: 2.5rem;
+  padding: 0;
   color: var(--color-text);
   text-align: left;
+  cursor: pointer;
 }
 
 .chevron {
   flex-shrink: 0;
   color: var(--color-text-secondary);
-  transition-property: transform;
-  transition-duration: 150ms;
+  transition: transform 250ms ease;
 }
 
-.closed {
-  transform: rotate(-90deg);
+.chevronOpen {
+  transform: rotate(180deg);
 }
 
 .icon {
@@ -57,8 +56,7 @@
 .count {
   flex-shrink: 0;
   min-width: 1.5rem;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
+  padding: 0 0.5rem;
   border-radius: var(--radius-full);
   background-color: var(--color-surface);
   font-size: 0.75rem;
@@ -79,20 +77,47 @@
 }
 
 .body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 250ms ease,
+    opacity 200ms ease;
+}
+
+.bodyOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.bodyInner {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-height: 0;
+  overflow: hidden;
 }
 
 @media (hover: hover) {
   .controls {
-    opacity: 0.45;
-    transition-property: opacity;
-    transition-duration: 150ms;
+    opacity: 0.5;
+    transition: opacity 150ms ease;
   }
 
   .card:hover .controls,
   .header:focus-within .controls {
     opacity: 1;
+  }
+
+  .toggle:hover .title {
+    color: var(--color-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .body,
+  .controls {
+    transition: none;
   }
 }
