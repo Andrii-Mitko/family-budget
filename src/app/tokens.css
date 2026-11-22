@@ -1,23 +1,43 @@
 :root {
   /* Background */
-  --color-background: #111827;
-  --color-surface: #1f2937;
-  --color-surface-secondary: #273449;
+  --color-background: #10131d;
+  --color-surface: #191f2e;
+  --color-surface-secondary: #222a3b;
+  --color-surface-hover: #2a3448;
 
   /* Text */
-  --color-text: #f9fafb;
-  --color-text-secondary: #9ca3af;
+  --color-text: #f1f3f9;
+  --color-text-secondary: #929cb0;
+  --color-text-muted: #69758b;
 
   /* Financial */
-  --color-positive: #a3e635;
-  --color-negative: #fb475e;
+  --color-positive: #35c995;
+  --color-positive-bg: #173c35;
+  --color-negative: #ff7185;
+  --color-negative-bg: #402631;
 
   /* Accent */
-  --color-accent: #38bdf8;
-  --color-accent-secondary: #a78bfa;
+  --color-accent: #8b7cff;
+  --color-accent-hover: #a195ff;
+  --color-accent-secondary: #43bfea;
+  --color-warning: #f5b94c;
 
   /* Borders */
-  --color-border: #374151;
+  --color-border: #30394c;
+  --color-border-hover: #46516a;
+
+  /* Controls */
+  --color-input-bg: #141a27;
+  --color-button-secondary: #2a3448;
+
+  /* Typography */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2rem;
 
   /* Layout */
   --container-width: 1200px;
@@ -27,9 +47,14 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 18px;
-
-  /* Controls */
-  --color-input-bg: #0b1220;
-  --color-button-secondary: #334155;
+  --radius-xl: 24px;
   --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgb(0 0 0 / 18%);
+  --shadow-dropdown: 0 12px 32px rgb(0 0 0 / 30%);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
 }
