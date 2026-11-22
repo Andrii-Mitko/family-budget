@@ -1,0 +1,98 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.75rem;
+  padding-left: 0.75rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition-property: transform;
+  transition-duration: 150ms;
+}
+
+.closed {
+  transform: rotate(-90deg);
+}
+
+.icon {
+  flex-shrink: 0;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.count {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.125rem;
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (hover: hover) {
+  .controls {
+    opacity: 0.45;
+    transition-property: opacity;
+    transition-duration: 150ms;
+  }
+
+  .card:hover .controls,
+  .header:focus-within .controls {
+    opacity: 1;
+  }
+}

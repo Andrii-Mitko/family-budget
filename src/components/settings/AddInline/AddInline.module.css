@@ -1,0 +1,27 @@
+.dashed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  border-width: 1px;
+  border-style: dashed;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.primary {
+  gap: 0.5rem;
+  align-self: flex-start;
+}
+
+@media (hover: hover) {
+  .dashed:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+}

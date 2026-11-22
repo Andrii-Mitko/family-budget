@@ -1,0 +1,56 @@
+.wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+}
+
+.head {
+  padding-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--color-text-secondary);
+}
+
+.right {
+  text-align: right;
+}
+
+.cell {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: var(--color-border);
+  vertical-align: top;
+}
+
+.label {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* Смужка відносно найбільшого значення в таблиці */
+.bar {
+  display: block;
+  width: var(--width);
+  height: 0.25rem;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+}
+
+.amount {
+  padding-left: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

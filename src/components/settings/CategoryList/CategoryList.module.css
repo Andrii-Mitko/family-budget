@@ -1,0 +1,21 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Вертикальна лінія під шевроном зв’язує категорії з розділом */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-left: 0.625rem;
+  padding-left: 0.5rem;
+  border-left-width: 2px;
+  border-left-style: solid;
+  border-left-color: var(--color-border);
+}
+
+.add {
+  margin-left: 1.125rem;
+}

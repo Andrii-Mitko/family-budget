@@ -9,11 +9,11 @@ import {
   savePeriodStartDayAction,
   setMemberRoleAction,
   updateDisplayNameAction,
+  regenerateInviteCodeAction,
 } from "@/actions/settings";
 import ActionForm from "@/components/forms/ActionForm/ActionForm";
 import IdForm from "@/components/forms/IdForm/IdForm";
 import Header from "@/components/layout/Header/Header";
-import CategoryGroupCard from "@/components/settings/CategoryGroupCard/CategoryGroupCard";
 import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import Section from "@/components/ui/Section/Section";
 import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
@@ -28,7 +28,10 @@ import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 import Button from "@/components/ui/Button/Button";
 import { formatInviteCode } from "@/lib/invite-code";
-import { regenerateInviteCodeAction } from "@/actions/settings";
+import CategoryList from "@/components/settings/CategoryList/CategoryList";
+import AddInline from "@/components/settings/AddInline/AddInline";
+import IconPicker from "@/components/forms/IconPicker/IconPicker";
+// удалите импорты CategoryTable и (если больше не используется) ActionForm не трогайте: он нужен ниже
 
 export const metadata: Metadata = { title: "Налаштування — Family Budget" };
 
@@ -62,6 +65,7 @@ export default async function SettingsPage() {
               id={item.id}
               label="Видалити"
               variant="danger"
+              icon="trash"
             />
           </ItemRow>
         ))}
@@ -206,21 +210,25 @@ export default async function SettingsPage() {
           {isAdmin && (
             <Section
               title="Розділи й категорії"
-              description="Категорії входять у розділи (авто, продукти, здоров’я). Використану категорію можна лише приховати."
+              description="Натисніть на розділ, щоб розгорнути або згорнути його. Категорію з витратами можна лише приховати (значок ока), решту можна видалити."
               wide
             >
-              {data.groups.map((group) => (
-                <CategoryGroupCard key={group.id} group={group} />
-              ))}
+              {data.groups.length > 0 ? (
+                <CategoryList groups={data.groups} />
+              ) : (
+                <p className={styles.empty}>Розділів ще немає</p>
+              )}
 
-              <ActionForm
+              <AddInline
                 action={addGroupAction}
-                fields={[
-                  { name: "name", label: "Новий розділ", maxLength: 50 },
-                ]}
-                submitLabel="Додати розділ"
                 variant="primary"
-              />
+                buttonLabel="Новий розділ"
+                fieldLabel="Назва нового розділу"
+                placeholder="Назва розділу"
+                submitLabel="Додати розділ"
+              >
+                <IconPicker />
+              </AddInline>
             </Section>
           )}
 

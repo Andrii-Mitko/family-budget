@@ -1,14 +1,25 @@
 "use client";
 
 import { useActionState, useId, type ComponentPropsWithoutRef } from "react";
+import { Check, Plus } from "lucide-react";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import IconButton from "@/components/ui/IconButton/IconButton";
 import styles from "./ActionForm.module.css";
+
+const icons = { save: Check, add: Plus };
 
 export type ActionFormField = Pick<
   ComponentPropsWithoutRef<"input">,
-  "type" | "inputMode" | "step" | "min" | "max" | "maxLength" | "autoComplete"
+  | "type"
+  | "inputMode"
+  | "step"
+  | "min"
+  | "max"
+  | "maxLength"
+  | "autoComplete"
+  | "placeholder"
 > & {
   name: string;
   label: string;
@@ -23,6 +34,8 @@ type ActionFormProps = {
   hidden?: Record<string, string>;
   inline?: boolean;
   variant?: "primary" | "secondary";
+  // Якщо задано, замість тексту показується іконка
+  submitIcon?: keyof typeof icons;
 };
 
 const initialState: FormState = {};
@@ -34,12 +47,14 @@ export default function ActionForm({
   hidden,
   inline = false,
   variant = "secondary",
+  submitIcon,
 }: ActionFormProps) {
   const uid = useId();
   const [state, formAction, pending] = useActionState(action, initialState);
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
+  const Icon = submitIcon ? icons[submitIcon] : null;
 
   return (
     <form
@@ -72,9 +87,20 @@ export default function ActionForm({
         )}
       </div>
 
-      <Button type="submit" variant={variant} disabled={pending}>
-        {submitLabel}
-      </Button>
+      {Icon ? (
+        <IconButton
+          type="submit"
+          label={submitLabel}
+          variant={variant === "primary" ? "primary" : "default"}
+          disabled={pending}
+        >
+          <Icon size={18} aria-hidden="true" />
+        </IconButton>
+      ) : (
+        <Button type="submit" variant={variant} disabled={pending}>
+          {submitLabel}
+        </Button>
+      )}
     </form>
   );
 }

@@ -1,10 +1,16 @@
 import { z } from "zod";
+import { GROUP_ICONS } from "@/lib/group-icons";
 
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Невірна дата");
 
 export const objectIdSchema = z
   .string()
   .regex(/^[a-f\d]{24}$/i, "Невірний ідентифікатор");
+
+const groupIcon = z
+  .union([z.enum(GROUP_ICONS), z.literal("")])
+  .optional()
+  .transform((value) => value || undefined);
 
 const name = z
   .string()
@@ -37,7 +43,8 @@ export const budgetItemSchema = z.object({
   amount,
 });
 
-export const groupSchema = z.object({ name });
+export const groupSchema = z.object({ name, icon: groupIcon });
+export const groupUpdateSchema = groupSchema.extend({ id: objectIdSchema });
 export const categorySchema = z.object({ name, groupId: objectIdSchema });
 export const renameSchema = z.object({ id: objectIdSchema, name });
 export const displayNameSchema = z.object({ displayName: name });

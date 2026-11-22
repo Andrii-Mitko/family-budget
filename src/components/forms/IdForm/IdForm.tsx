@@ -1,4 +1,9 @@
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 import Button from "@/components/ui/Button/Button";
+import IconButton from "@/components/ui/IconButton/IconButton";
+
+// trash — видалити, hide — приховати (є витрати), restore — показати знову
+const icons = { trash: Trash2, hide: EyeOff, restore: Eye };
 
 type IdFormProps = {
   action: (formData: FormData) => Promise<void>;
@@ -6,16 +11,22 @@ type IdFormProps = {
   label: string;
   variant?: "primary" | "secondary" | "danger";
   hidden?: Record<string, string>;
+  // Якщо задано, замість тексту показується іконка
+  icon?: keyof typeof icons;
+  size?: "md" | "sm";
 };
 
-// Проста форма «одна кнопка + id» для видалення, відновлення, підтвердження
 export default function IdForm({
   action,
   id,
   label,
   variant = "secondary",
   hidden,
+  icon,
+  size = "md",
 }: IdFormProps) {
+  const Icon = icon ? icons[icon] : null;
+
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
@@ -25,9 +36,20 @@ export default function IdForm({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
 
-      <Button type="submit" variant={variant} size="sm">
-        {label}
-      </Button>
+      {Icon ? (
+        <IconButton
+          type="submit"
+          label={label}
+          size={size}
+          variant={variant === "danger" ? "danger" : "ghost"}
+        >
+          <Icon size={18} aria-hidden="true" />
+        </IconButton>
+      ) : (
+        <Button type="submit" variant={variant} size="sm">
+          {label}
+        </Button>
+      )}
     </form>
   );
 }

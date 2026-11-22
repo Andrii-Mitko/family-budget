@@ -1,0 +1,52 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-width: 0;
+  border-radius: var(--radius-full);
+  transition-property: filter, background-color, color;
+  transition-duration: 150ms;
+}
+
+/* md збігається з висотою інпута, sm для рядків списку */
+.md {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.sm {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.default {
+  background-color: var(--color-button-secondary);
+  color: var(--color-text);
+}
+
+.primary {
+  background-color: var(--color-accent);
+  color: var(--color-background);
+}
+
+.danger {
+  background-color: color-mix(in srgb, var(--color-negative) 18%, transparent);
+  color: var(--color-negative);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background-color: var(--color-button-secondary);
+    color: var(--color-text);
+    filter: none;
+  }
+}

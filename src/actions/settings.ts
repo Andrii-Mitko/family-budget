@@ -17,6 +17,7 @@ import {
   objectIdSchema,
   periodStartDaySchema,
   renameSchema,
+  groupUpdateSchema,
 } from "@/lib/validations/budget";
 import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
@@ -208,6 +209,7 @@ export async function addGroupAction(
   try {
     const group = await CategoryGroup.create({
       name: parsed.data.name,
+      icon: parsed.data.icon,
       familyId: toId(admin.familyId),
       createdBy: admin.userId,
       updatedBy: admin.userId,
@@ -218,7 +220,7 @@ export async function addGroupAction(
       action: "group.create",
       entity: "CategoryGroup",
       entityId: group._id.toString(),
-      details: { name: group.name },
+      details: { name: group.name, icon: group.icon },
     });
   } catch (error) {
     if (isDuplicateError(error)) {
@@ -233,32 +235,37 @@ export async function addGroupAction(
   return { success: true };
 }
 
-export async function renameGroupAction(
+export async function updateGroupAction(
   _prevState: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const admin = await requireAdmin();
-  const parsed = renameSchema.safeParse(Object.fromEntries(formData));
+  const parsed = groupUpdateSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
     return invalid(parsed.error, formData);
   }
 
+  const { id, name, icon } = parsed.data;
+
   await connectDB();
 
   try {
     const group = await CategoryGroup.findOneAndUpdate(
-      { _id: parsed.data.id, familyId: toId(admin.familyId) },
-      { name: parsed.data.name, updatedBy: admin.userId },
+      { _id: id, familyId: toId(admin.familyId) },
+      // Без іконки поле видаляється з документа
+      icon
+        ? { $set: { name, icon, updatedBy: admin.userId } }
+        : { $set: { name, updatedBy: admin.userId }, $unset: { icon: 1 } },
     );
 
     if (group) {
       await writeAudit({
         actor: admin,
-        action: "group.rename",
+        action: "group.update",
         entity: "CategoryGroup",
-        entityId: parsed.data.id,
-        details: { from: group.name, to: parsed.data.name },
+        entityId: id,
+        details: { from: group.name, to: name, icon },
       });
     }
   } catch (error) {

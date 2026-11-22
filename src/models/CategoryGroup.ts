@@ -3,6 +3,7 @@ import { Schema, model, models, type Model, type Types } from "mongoose";
 export type CategoryGroupDocument = {
   familyId: Types.ObjectId;
   name: string;
+  icon?: string;
   isHidden: boolean;
   createdBy: string;
   updatedBy: string;

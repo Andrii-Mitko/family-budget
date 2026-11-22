@@ -49,7 +49,10 @@ export default function CategoryPicker({ groups, today }: CategoryPickerProps) {
       <div className={styles.groups}>
         {groups.map((group) => (
           <section key={group.id}>
-            <h3 className={styles.groupTitle}>{group.name}</h3>
+            <h3 className={styles.groupTitle}>
+              {group.icon && <span aria-hidden="true">{group.icon} </span>}
+              {group.name}
+            </h3>
 
             <ul className={styles.tiles}>
               {group.categories.map((category) => (

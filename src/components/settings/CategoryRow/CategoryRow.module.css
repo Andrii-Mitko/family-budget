@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding-left: 0.5rem;
+  border-radius: var(--radius-md);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.125rem;
+}
+
+/* Кнопки приглушені, поки курсор не на рядку; на сенсорних екранах завжди яскраві */
+@media (hover: hover) {
+  .controls {
+    opacity: 0.45;
+    transition-property: opacity;
+    transition-duration: 150ms;
+  }
+
+  .row:hover {
+    background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  }
+
+  .row:hover .controls,
+  .row:focus-within .controls {
+    opacity: 1;
+  }
+}

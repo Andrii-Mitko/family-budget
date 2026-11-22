@@ -4,6 +4,13 @@
   gap: 0.75rem;
 }
 
+/* Інпут і кнопка в один рядок на будь-якій ширині */
+.inline {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
 .fields {
   display: grid;
   flex: 1;
@@ -14,12 +21,4 @@
 .error {
   font-size: 0.875rem;
   color: var(--color-negative);
-}
-
-@media (min-width: 480px) {
-  /* Інпут і кнопка в один рядок; кнопка вирівнюється по інпуту */
-  .inline {
-    flex-direction: row;
-    align-items: flex-start;
-  }
 }

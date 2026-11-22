@@ -10,6 +10,7 @@ import { Expense, type ExpenseDocument } from "@/models/Expense";
 export type PickerGroup = {
   id: string;
   name: string;
+  icon: string | null;
   categories: { id: string; name: string }[];
 };
 
@@ -68,6 +69,7 @@ export async function getExpensesPageData(
       .map((group) => ({
         id: group._id.toString(),
         name: group.name,
+        icon: group.icon ?? null,
         categories: categories
           .filter(
             (category) =>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { deleteExpenseAction } from "@/actions/expenses";
 import CategoryPicker from "@/components/forms/CategoryPicker/CategoryPicker";
 import Header from "@/components/layout/Header/Header";
-import Button from "@/components/ui/Button/Button";
 import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import Section from "@/components/ui/Section/Section";
 import { getExpensesPageData } from "@/lib/data/expenses";
@@ -11,6 +10,7 @@ import { formatCurrency, getTodayIso } from "@/lib/format";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+import IdForm from "@/components/forms/IdForm/IdForm";
 
 export const metadata: Metadata = { title: "Додати витрати — Family Budget" };
 
@@ -63,12 +63,13 @@ export default async function ExpensesPage() {
                     meta={`${formatCurrency(expense.amount)} · ${expense.authorName}, ${expense.time}`}
                   >
                     {expense.canDelete && (
-                      <form action={deleteExpenseAction}>
-                        <input type="hidden" name="id" value={expense.id} />
-                        <Button type="submit" variant="danger" size="sm">
-                          Видалити
-                        </Button>
-                      </form>
+                      <IdForm
+                        action={deleteExpenseAction}
+                        id={expense.id}
+                        label="Видалити витрату"
+                        variant="danger"
+                        icon="trash"
+                      />
                     )}
                   </ItemRow>
                 ))}
