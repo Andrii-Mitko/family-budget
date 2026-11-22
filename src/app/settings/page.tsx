@@ -31,6 +31,7 @@ import { formatInviteCode } from "@/lib/invite-code";
 import CategoryList from "@/components/settings/CategoryList/CategoryList";
 import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
+import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
 
 export const metadata: Metadata = { title: "Налаштування — Family Budget" };
 
@@ -54,19 +55,23 @@ export default async function SettingsPage() {
     ) : (
       <ul>
         {items.map((item) => (
-          <ItemRow
+          <BudgetItemRow
             key={item.id}
+            id={item.id}
             title={item.title}
-            meta={formatCurrency(item.amount)}
-          >
-            <IdForm
-              action={deleteBudgetItemAction}
-              id={item.id}
-              label="Видалити"
-              variant="danger"
-              icon="trash"
-            />
-          </ItemRow>
+            amount={item.amount}
+            amountLabel={formatCurrency(item.amount)}
+            actions={
+              <IdForm
+                action={deleteBudgetItemAction}
+                id={item.id}
+                label="Видалити"
+                variant="danger"
+                icon="trash"
+                size="sm"
+              />
+            }
+          />
         ))}
       </ul>
     );
@@ -176,7 +181,7 @@ export default async function SettingsPage() {
 
           {isOwner && (
             <Section
-              title="Постійні доходи"
+              title="Доходи"
               description={`Разом: ${formatCurrency(sum(data.income))}. Наприклад: зарплата, аванс.`}
             >
               {renderItems(data.income)}

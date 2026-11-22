@@ -43,6 +43,12 @@ export const budgetItemSchema = z.object({
   amount,
 });
 
+export const budgetItemUpdateSchema = z.object({
+  id: objectIdSchema,
+  title: z.string().trim().min(1, "Вкажіть назву").max(100),
+  amount,
+});
+
 export const groupSchema = z.object({ name, icon: groupIcon });
 export const groupUpdateSchema = groupSchema.extend({ id: objectIdSchema });
 export const categorySchema = z.object({ name, groupId: objectIdSchema });

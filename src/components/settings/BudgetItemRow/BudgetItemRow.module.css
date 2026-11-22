@@ -1,0 +1,39 @@
+.edit {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-border);
+}
+
+.edit:last-child {
+  border-bottom-width: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--color-negative);
+}
+
+@media (min-width: 480px) {
+  /* Назва ширша за суму */
+  .fields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

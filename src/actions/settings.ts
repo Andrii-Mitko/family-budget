@@ -18,6 +18,7 @@ import {
   periodStartDaySchema,
   renameSchema,
   groupUpdateSchema,
+  budgetItemUpdateSchema,
 } from "@/lib/validations/budget";
 import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
@@ -621,4 +622,44 @@ export async function setMemberRoleAction(formData: FormData): Promise<void> {
   }
 
   revalidateAll();
+}
+
+export async function updateBudgetItemAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const owner = await requireOwner();
+  const parsed = budgetItemUpdateSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return invalid(parsed.error, formData);
+  }
+
+  const { id, title, amount } = parsed.data;
+
+  await connectDB();
+
+  // Фільтр по familyId не дає змінити чужий запис; повертається стара версія
+  const previous = await BudgetItem.findOneAndUpdate(
+    { _id: id, familyId: toId(owner.familyId) },
+    { title, amount, updatedBy: owner.userId },
+  );
+
+  if (previous) {
+    await writeAudit({
+      actor: owner,
+      action: "budgetItem.update",
+      entity: "BudgetItem",
+      entityId: id,
+      details: {
+        type: previous.type,
+        from: { title: previous.title, amount: previous.amount },
+        to: { title, amount },
+      },
+    });
+  }
+
+  revalidateAll();
+
+  return { success: true };
 }
