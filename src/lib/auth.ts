@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
@@ -16,8 +17,21 @@ const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient;
 };
 
-// Клієнт кешується, щоб HMR не створював нові підключення
-const client = (globalForMongo.mongoClient ??= new MongoClient(mongoUri));
+function createClient(): MongoClient {
+  const mongoClient = new MongoClient(mongoUri, {
+    // Закриває неактивні з’єднання до «заморожування» функції на Vercel
+    maxIdleTimeMS: 5000,
+    serverSelectionTimeoutMS: 10_000,
+    connectTimeoutMS: 10_000,
+  });
+
+  attachDatabasePool(mongoClient);
+
+  return mongoClient;
+}
+
+// Клієнт кешується, щоб не створювати нові підключення на кожен запит
+const client = (globalForMongo.mongoClient ??= createClient());
 
 export const auth = betterAuth({
   database: mongodbAdapter(client.db()),

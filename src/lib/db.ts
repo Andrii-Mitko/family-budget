@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import mongoose from "mongoose";
 
 const uri = process.env.MONGODB_URI;
@@ -18,7 +19,6 @@ const globalForMongoose = globalThis as typeof globalThis & {
   mongoose?: MongooseCache;
 };
 
-// Кеш у globalThis, щоб у dev-режимі (HMR) не створювати нові підключення
 const cache = (globalForMongoose.mongoose ??= { conn: null, promise: null });
 
 export async function connectDB(): Promise<typeof mongoose> {
@@ -26,8 +26,25 @@ export async function connectDB(): Promise<typeof mongoose> {
     return cache.conn;
   }
 
-  cache.promise ??= mongoose.connect(MONGODB_URI);
-  cache.conn = await cache.promise;
+  cache.promise ??= mongoose
+    .connect(MONGODB_URI, {
+      maxIdleTimeMS: 5000,
+      serverSelectionTimeoutMS: 10_000,
+      connectTimeoutMS: 10_000,
+      bufferCommands: false,
+    })
+    .then((instance) => {
+      attachDatabasePool(instance.connection.getClient());
+      return instance;
+    });
+
+  try {
+    cache.conn = await cache.promise;
+  } catch (error) {
+    // Невдале підключення не кешуємо, інакше екземпляр залишиться зламаним
+    cache.promise = null;
+    throw error;
+  }
 
   return cache.conn;
 }
