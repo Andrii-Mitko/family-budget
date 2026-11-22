@@ -10,12 +10,13 @@ export type BudgetInput = {
 };
 
 export type BudgetSummary = {
+  // Залишок до кінця періоду після всіх витрат
   remaining: number;
-  totalDays: number;
-  elapsedDays: number;
+  // Скільки днів лишилось, включно із сьогодні
+  daysLeft: number;
+  // Скільки можна витрачати на день
   dailyLimit: number;
-  spentToDate: number;
-  availableToday: number;
+  spent: number;
 };
 
 const toUtc = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
@@ -32,27 +33,15 @@ export function calculateBudget({
   today,
   expenses,
 }: BudgetInput): BudgetSummary {
-  const totalDays = daysBetween(startDate, endDate);
-  const remaining = totalIncome - totalFixed;
-  const dailyLimit = remaining / totalDays;
-
-  // Сьогодні може бути поза періодом, тому обмежуємо 0..totalDays
-  const elapsedDays = Math.min(
-    Math.max(daysBetween(startDate, today), 0),
-    totalDays,
-  );
-
   // Порівняння ISO-рядків YYYY-MM-DD коректне лексикографічно
-  const spentToDate = expenses
-    .filter((item) => item.date >= startDate && item.date <= today)
+  const spent = expenses
+    .filter((item) => item.date >= startDate && item.date <= endDate)
     .reduce((sum, item) => sum + item.amount, 0);
 
-  return {
-    remaining,
-    totalDays,
-    elapsedDays,
-    dailyLimit,
-    spentToDate,
-    availableToday: dailyLimit * elapsedDays - spentToDate,
-  };
+  const remaining = totalIncome - totalFixed - spent;
+
+  // Мінімум 1, щоб не ділити на нуль в останній день
+  const daysLeft = Math.max(daysBetween(today, endDate), 1);
+
+  return { remaining, daysLeft, dailyLimit: remaining / daysLeft, spent };
 }
