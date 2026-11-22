@@ -19,7 +19,13 @@ export default function Header({ displayName }: HeaderProps) {
     <header className={styles.header}>
       <div className={styles.brand}>
         <Link href="/" className={styles.logo}>
-          Family Budget
+          <span className={styles.logoMark} aria-hidden="true">
+            F
+          </span>
+
+          <span>
+            Family <span className={styles.logoAccent}>Budget</span>
+          </span>
         </Link>
 
         <time className={styles.date} dateTime={getTodayIso()}>
@@ -28,7 +34,14 @@ export default function Header({ displayName }: HeaderProps) {
       </div>
 
       <div className={styles.user}>
-        <span className={styles.userName}>{displayName}</span>
+        <div className={styles.userInfo}>
+          <span className={styles.userAvatar} aria-hidden="true">
+            {displayName.trim().charAt(0).toUpperCase()}
+          </span>
+
+          <span className={styles.userName}>{displayName}</span>
+        </div>
+
         <LogoutButton />
       </div>
     </header>

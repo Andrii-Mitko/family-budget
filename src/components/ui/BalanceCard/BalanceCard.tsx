@@ -12,21 +12,24 @@ export default function BalanceCard({
   amount,
   description,
 }: BalanceCardProps) {
+  const isNegative = amount < 0;
+
   return (
-    <section className={styles.balance} aria-labelledby="balance-title">
-      <p className={styles.label} id="balance-title">
-        {label}
-      </p>
+    <section
+      className={`${styles.balance} ${isNegative ? styles.negative : ""}`}
+      aria-labelledby="balance-title"
+    >
+      <div className={styles.content}>
+        <p className={styles.label} id="balance-title">
+          {label}
+        </p>
 
-      <p
-        className={
-          amount < 0 ? `${styles.amount} ${styles.negative}` : styles.amount
-        }
-      >
-        {formatCurrency(amount)}
-      </p>
+        <p className={styles.amount}>{formatCurrency(amount)}</p>
 
-      <p className={styles.description}>{description}</p>
+        <p className={styles.description}>{description}</p>
+      </div>
+
+      <span className={styles.decoration} aria-hidden="true" />
     </section>
   );
 }
