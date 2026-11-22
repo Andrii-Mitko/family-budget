@@ -28,9 +28,9 @@ export default async function Home() {
         <Header displayName={user.displayName} />
 
         <BalanceCard
-          label="Доступно сьогодні"
-          amount={overview.availableToday}
-          description={`Ліміт на день: ${formatCurrency(overview.dailyLimit)} · залишок періоду: ${formatCurrency(overview.remaining)} до ${formatDate(overview.endDate)}`}
+          label="Ліміт на сьогодні"
+          amount={overview.dailyLimit}
+          description={`Залишилось ${formatCurrency(overview.remaining)} до ${formatDate(overview.endDate)}`}
         />
 
         <section className={styles.navigation}>
