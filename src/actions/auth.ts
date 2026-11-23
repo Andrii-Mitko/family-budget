@@ -6,6 +6,7 @@ import type { Types } from "mongoose";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { seedDefaultCategories } from "@/lib/default-categories";
 import { createFamily } from "@/lib/family";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
@@ -76,6 +77,15 @@ export async function registerAction(
     role: data.mode === "create" ? "owner" : "member",
     status: data.mode === "create" ? "active" : "pending",
   });
+
+  if (data.mode === "create") {
+    try {
+      await seedDefaultCategories(familyId, userId);
+    } catch (error) {
+      // Акаунт уже створено, тому не ламаємо реєстрацію, категорії можна додати вручну
+      console.error("Не вдалося створити категорії за замовчуванням", error);
+    }
+  }
 
   redirect(data.mode === "create" ? "/" : "/pending");
 }

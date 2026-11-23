@@ -4,6 +4,7 @@ export const GROUP_ICONS = [
   "🏠",
   "💊",
   "👕",
+  "🚌",
   "🎓",
   "🎮",
   "🍕",
