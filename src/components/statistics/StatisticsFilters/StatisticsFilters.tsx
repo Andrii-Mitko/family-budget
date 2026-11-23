@@ -1,27 +1,38 @@
 import Link from "next/link";
+import HiddenParams from "@/components/statistics/HiddenParams/HiddenParams";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
-import type { FilterGroup } from "@/lib/data/statistics";
+import type { FilterGroup, ItemOption } from "@/lib/data/statistics";
+import type { ParamList } from "@/lib/statistics-params";
 import type { StatisticsQuery } from "@/lib/validations/statistics";
 import styles from "./StatisticsFilters.module.css";
 
 type StatisticsFiltersProps = {
   query: StatisticsQuery;
-  options: FilterGroup[];
+  groups: FilterGroup[];
+  fixedOptions: ItemOption[];
+  // Параметри доходів, щоб не втратити їх при відправці форми
+  hiddenParams: ParamList;
+  resetHref: string;
 };
 
 export default function StatisticsFilters({
   query,
-  options,
+  groups,
+  fixedOptions,
+  hiddenParams,
+  resetHref,
 }: StatisticsFiltersProps) {
   return (
     <form method="get" className={styles.form}>
+      <HiddenParams params={hiddenParams} />
+
       <div className={styles.dates}>
         <Field label="Від" name="from" type="date" defaultValue={query.from} />
         <Field label="До" name="to" type="date" defaultValue={query.to} />
       </div>
 
-      {options.length > 0 && (
+      {(groups.length > 0 || fixedOptions.length > 0) && (
         <div>
           <p className={styles.hint}>
             Оберіть розділ повністю або окремі категорії. Якщо нічого не обрано,
@@ -29,7 +40,7 @@ export default function StatisticsFilters({
           </p>
 
           <div className={styles.groups}>
-            {options.map((group) => (
+            {groups.map((group) => (
               <div key={group.id} className={styles.group}>
                 <label className={`${styles.check} ${styles.groupCheck}`}>
                   <input
@@ -56,6 +67,32 @@ export default function StatisticsFilters({
                 ))}
               </div>
             ))}
+
+            {fixedOptions.length > 0 && (
+              <div className={styles.group}>
+                <label className={`${styles.check} ${styles.groupCheck}`}>
+                  <input
+                    type="checkbox"
+                    name="fixedAll"
+                    value="1"
+                    defaultChecked={query.includeFixed}
+                  />
+                  Постійні витрати
+                </label>
+
+                {fixedOptions.map((item) => (
+                  <label key={item.id} className={styles.check}>
+                    <input
+                      type="checkbox"
+                      name="fixed"
+                      value={item.id}
+                      defaultChecked={query.fixedIds.includes(item.id)}
+                    />
+                    {item.title}
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -63,7 +100,7 @@ export default function StatisticsFilters({
       <div className={styles.actions}>
         <Button type="submit">Показати</Button>
 
-        <Link href="/statistics" className={styles.reset}>
+        <Link href={resetHref} className={styles.reset}>
           Скинути
         </Link>
       </div>

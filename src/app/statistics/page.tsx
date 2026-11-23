@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import IncomeFilters from "@/components/statistics/IncomeFilters/IncomeFilters";
 import StatisticsFilters from "@/components/statistics/StatisticsFilters/StatisticsFilters";
 import StatTable from "@/components/statistics/StatTable/StatTable";
 import Header from "@/components/layout/Header/Header";
-import BalanceCard from "@/components/ui/BalanceCard/BalanceCard";
 import Section from "@/components/ui/Section/Section";
 import { getStatistics } from "@/lib/data/statistics";
-import { formatCurrency, formatDate, getTodayIso } from "@/lib/format";
+import { getTodayIso } from "@/lib/format";
 import { requireUser } from "@/lib/session";
+import { expenseParams, incomeParams, toHref } from "@/lib/statistics-params";
 import type { RawParams } from "@/lib/validations/statistics";
 import styles from "./page.module.css";
 
@@ -21,16 +22,16 @@ export default async function StatisticsPage({
   searchParams,
 }: StatisticsPageProps) {
   const user = await requireUser();
-  const data = await getStatistics(user.familyId, await searchParams);
-  const { query, income, fixed } = data;
+  const { expenses, income } = await getStatistics(
+    user.familyId,
+    await searchParams,
+  );
 
   const year = getTodayIso().slice(0, 4);
-  const period = `${formatDate(query.from)} – ${formatDate(query.to)}`;
 
-  // Постійні статті не мають категорії, тому з фільтром вони не рахуються
-  const hasFilter = query.groupIds.length > 0 || query.categoryIds.length > 0;
-  const isEmpty =
-    data.count === 0 && income.items.length === 0 && fixed.items.length === 0;
+  // Кожна зона зберігає параметри сусідньої, тому швидкі посилання їх додають
+  const keepIncome = incomeParams(income.query);
+  const keepExpenses = expenseParams(expenses.query);
 
   return (
     <main className={styles.main}>
@@ -43,115 +44,136 @@ export default async function StatisticsPage({
 
         <h1 className={styles.title}>Статистика</h1>
 
-        <nav className={styles.quick} aria-label="Швидкий вибір періоду">
-          <Link href="/statistics" className={styles.pill}>
-            Поточний період
-          </Link>
+        <section className={styles.zone} aria-labelledby="expenses-title">
+          <h2 id="expenses-title" className={styles.zoneTitle}>
+            Витрати
+          </h2>
 
-          <Link
-            href={`/statistics?from=${year}-01-01&to=${year}-12-31`}
-            className={styles.pill}
+          <nav
+            className={styles.quick}
+            aria-label="Швидкий вибір періоду витрат"
           >
-            Рік {year}
-          </Link>
-        </nav>
+            <Link href={toHref(keepIncome)} className={styles.pill}>
+              Поточний період
+            </Link>
 
-        <div className={styles.stack}>
-          <Section title="Фільтри">
-            <StatisticsFilters query={query} options={data.filterOptions} />
-          </Section>
+            <Link
+              href={toHref([
+                ["from", `${year}-01-01`],
+                ["to", `${year}-12-31`],
+                ...keepIncome,
+              ])}
+              className={styles.pill}
+            >
+              Рік {year}
+            </Link>
+          </nav>
 
-          <div className={styles.results}>
-            {hasFilter ? (
-              <p className={styles.note}>
-                З фільтром за категоріями доходи й постійні витрати не
-                враховуються
-              </p>
-            ) : (
-              <BalanceCard
-                label="Баланс за вибором"
-                amount={data.balance}
-                description={`Доходи ${formatCurrency(income.total)} − витрати ${formatCurrency(data.total)} − постійні ${formatCurrency(fixed.total)} · ${period}`}
+          <div className={styles.stack}>
+            <Section title="Фільтр по витратах">
+              <StatisticsFilters
+                query={expenses.query}
+                groups={expenses.groupOptions}
+                fixedOptions={expenses.fixedOptions}
+                hiddenParams={keepIncome}
+                resetHref={toHref(keepIncome)}
               />
-            )}
+            </Section>
 
-            <BalanceCard
-              label="Витрати за вибором"
-              amount={data.total}
-              description={`${period} · записів: ${data.count}`}
-            />
+            <div className={styles.results}>
+              {expenses.count === 0 ? (
+                <p className={styles.empty}>За цим вибором витрат немає</p>
+              ) : (
+                <>
+                  <Section title="Витрати по місяцях">
+                    <StatTable
+                      rows={expenses.months}
+                      total={expenses.total}
+                      labelHeader="Місяць"
+                    />
+                  </Section>
 
-            {isEmpty ? (
-              <p className={styles.empty}>За цим вибором даних немає</p>
-            ) : (
-              <>
-                {income.items.length > 0 && (
-                  <Section title="Доходи">
+                  <Section title="Витрати по розділах">
+                    <StatTable
+                      rows={expenses.groups}
+                      total={expenses.total}
+                      labelHeader="Розділ"
+                    />
+                  </Section>
+
+                  <Section title="Витрати по категоріях">
+                    <StatTable
+                      rows={expenses.categories}
+                      total={expenses.total}
+                      labelHeader="Категорія"
+                    />
+                  </Section>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.zone} aria-labelledby="income-title">
+          <h2 id="income-title" className={styles.zoneTitle}>
+            Доходи
+          </h2>
+
+          <nav
+            className={styles.quick}
+            aria-label="Швидкий вибір періоду доходів"
+          >
+            <Link href={toHref(keepExpenses)} className={styles.pill}>
+              Поточний період
+            </Link>
+
+            <Link
+              href={toHref([
+                ["ifrom", `${year}-01-01`],
+                ["ito", `${year}-12-31`],
+                ...keepExpenses,
+              ])}
+              className={styles.pill}
+            >
+              Рік {year}
+            </Link>
+          </nav>
+
+          <div className={styles.stack}>
+            <Section title="Фільтр по доходах">
+              <IncomeFilters
+                query={income.query}
+                options={income.options}
+                hiddenParams={keepExpenses}
+                resetHref={toHref(keepExpenses)}
+              />
+            </Section>
+
+            <div className={styles.results}>
+              {income.count === 0 ? (
+                <p className={styles.empty}>За цим вибором доходів немає</p>
+              ) : (
+                <>
+                  <Section title="Доходи по місяцях">
+                    <StatTable
+                      rows={income.months}
+                      total={income.total}
+                      labelHeader="Місяць"
+                    />
+                  </Section>
+
+                  <Section title="Доходи по статтях">
                     <StatTable
                       rows={income.items}
                       total={income.total}
                       labelHeader="Стаття"
                     />
-
-                    {income.months.length > 1 && (
-                      <StatTable
-                        rows={income.months}
-                        total={income.total}
-                        labelHeader="Місяць"
-                      />
-                    )}
                   </Section>
-                )}
-
-                {fixed.items.length > 0 && (
-                  <Section title="Постійні витрати">
-                    <StatTable
-                      rows={fixed.items}
-                      total={fixed.total}
-                      labelHeader="Стаття"
-                    />
-
-                    {fixed.months.length > 1 && (
-                      <StatTable
-                        rows={fixed.months}
-                        total={fixed.total}
-                        labelHeader="Місяць"
-                      />
-                    )}
-                  </Section>
-                )}
-
-                {data.count > 0 && (
-                  <>
-                    <Section title="Витрати по місяцях">
-                      <StatTable
-                        rows={data.months}
-                        total={data.total}
-                        labelHeader="Місяць"
-                      />
-                    </Section>
-
-                    <Section title="Витрати по розділах">
-                      <StatTable
-                        rows={data.groups}
-                        total={data.total}
-                        labelHeader="Розділ"
-                      />
-                    </Section>
-
-                    <Section title="Витрати по категоріях">
-                      <StatTable
-                        rows={data.categories}
-                        total={data.total}
-                        labelHeader="Категорія"
-                      />
-                    </Section>
-                  </>
-                )}
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </main>
   );
