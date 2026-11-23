@@ -1,0 +1,63 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.title {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.stack {
+  display: flex;
+  gap: 0.125rem;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+}
+
+/* Ширина сегмента задається flex-grow зі значення суми */
+.segment {
+  flex-basis: 0;
+  min-width: 0.25rem;
+  background-color: var(--color);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.percent {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}

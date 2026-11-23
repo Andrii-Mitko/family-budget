@@ -1,0 +1,72 @@
+.zone {
+  --zone-color: var(--color-accent);
+  --zone-tint: rgb(139 124 255 / 14%);
+
+  overflow: hidden;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card, 0 4px 20px rgb(0 0 0 / 18%));
+}
+
+/* Колір зони успадковують графіки всередині */
+.income {
+  --zone-color: var(--color-positive, #34d399);
+  --zone-tint: rgb(52 211 153 / 14%);
+}
+
+.header {
+  padding-top: 1.25rem;
+  padding-right: 1.25rem;
+  padding-bottom: 1.25rem;
+  padding-left: 1.25rem;
+  background-image: linear-gradient(125deg, var(--zone-tint), transparent 70%);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.amount {
+  margin-top: 0.5rem;
+  color: var(--zone-color);
+  font-size: clamp(1.875rem, 8vw, 2.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin-top: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.filter {
+  padding-right: 1.25rem;
+  padding-bottom: 1.25rem;
+  padding-left: 1.25rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 0.25rem;
+  padding-right: 1.25rem;
+  padding-bottom: 1.25rem;
+  padding-left: 1.25rem;
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  text-align: center;
+}

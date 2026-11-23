@@ -1,0 +1,66 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Багато місяців гортаються по горизонталі */
+.scroll {
+  overflow-x: auto;
+}
+
+.list {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  height: 10rem;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  flex-grow: 1;
+  flex-shrink: 0;
+  flex-basis: 3rem;
+  min-width: 3rem;
+}
+
+.value {
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  flex-grow: 1;
+  width: 100%;
+}
+
+.bar {
+  width: 100%;
+  height: var(--height);
+  min-height: 0.1875rem;
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+  background-color: var(--zone-color, var(--color-accent));
+}
+
+.zero {
+  opacity: 0.3;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
