@@ -11,6 +11,9 @@ import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
 import { Family } from "@/models/Family";
+import { closePastPeriods } from "@/lib/period-history";
+import { BudgetItem } from "@/models/BudgetItem";
+import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 
 export type StatRow = {
   id: string;
@@ -26,6 +29,12 @@ export type FilterGroup = {
   categories: { id: string; name: string; isHidden: boolean }[];
 };
 
+export type BudgetSection = {
+  total: number;
+  items: StatRow[];
+  months: StatRow[];
+};
+
 export type StatisticsData = {
   query: StatisticsQuery;
   total: number;
@@ -34,6 +43,19 @@ export type StatisticsData = {
   groups: StatRow[];
   categories: StatRow[];
   filterOptions: FilterGroup[];
+  // Постійні доходи й витрати з історії періодів
+  income: BudgetSection;
+  fixed: BudgetSection;
+  // Доходи мінус витрати мінус постійні витрати
+  balance: number;
+};
+
+type BudgetEntry = {
+  type: "income" | "fixed";
+  title: string;
+  amount: number;
+  // YYYY-MM
+  month: string;
 };
 
 type AggregateResult = {
@@ -74,11 +96,76 @@ function listMonths(from: string, to: string): string[] {
 const formatMonth = (key: string): string =>
   monthFormatter.format(new Date(`${key}-01T00:00:00Z`)).replace(" р.", "");
 
+async function getBudgetEntries(
+  id: Types.ObjectId,
+  query: StatisticsQuery,
+  startDay: number,
+): Promise<BudgetEntry[]> {
+  const currentFrom = getPeriodRange(getTodayIso(), startDay).startDate;
+  const isCurrentIncluded =
+    currentFrom >= query.from && currentFrom <= query.to;
+
+  const snapshots = await PeriodSnapshot.find({
+    familyId: id,
+    from: { $gte: query.from, $lte: query.to },
+  }).lean();
+
+  // Поточний період ще не закрито, тому беремо актуальні статті
+  const liveItems = isCurrentIncluded
+    ? await BudgetItem.find({ familyId: id }).lean()
+    : [];
+
+  return [
+    ...snapshots.flatMap((snapshot) =>
+      snapshot.items.map((item) => ({
+        type: item.type,
+        title: item.title,
+        amount: item.amount,
+        month: snapshot.from.slice(0, 7),
+      })),
+    ),
+    ...liveItems.map((item) => ({
+      type: item.type,
+      title: item.title,
+      amount: item.amount,
+      month: currentFrom.slice(0, 7),
+    })),
+  ];
+}
+
+function buildSection(
+  entries: BudgetEntry[],
+  monthKeys: string[],
+): BudgetSection {
+  const byTitle = new Map<string, number>();
+  const byMonth = new Map<string, number>();
+
+  for (const entry of entries) {
+    byTitle.set(entry.title, (byTitle.get(entry.title) ?? 0) + entry.amount);
+    byMonth.set(entry.month, (byMonth.get(entry.month) ?? 0) + entry.amount);
+  }
+
+  return {
+    total: entries.reduce((sum, entry) => sum + entry.amount, 0),
+    items: [...byTitle.entries()]
+      .map(([title, amount]) => ({ id: title, label: title, amount }))
+      .sort((first, second) => second.amount - first.amount),
+    months: monthKeys.map((key) => ({
+      id: key,
+      label: formatMonth(key),
+      amount: byMonth.get(key) ?? 0,
+    })),
+  };
+}
+
 export async function getStatistics(
   familyId: string,
   params: RawParams,
 ): Promise<StatisticsData> {
   await connectDB();
+
+  // Закриваємо минулі періоди до читання статистики
+  await closePastPeriods(familyId);
 
   const id = new Types.ObjectId(familyId);
 
@@ -191,13 +278,31 @@ export async function getStatistics(
     amount: monthTotals.get(key) ?? 0,
   }));
 
+  const startDay = family?.periodStartDay ?? 1;
+  const monthKeys = monthRows.map((row) => row.id);
+
+  // Постійні статті не мають категорії, тому з фільтром їх не показуємо
+  const entries = hasFilter ? [] : await getBudgetEntries(id, query, startDay);
+  const income = buildSection(
+    entries.filter((entry) => entry.type === "income"),
+    monthKeys,
+  );
+  const fixed = buildSection(
+    entries.filter((entry) => entry.type === "fixed"),
+    monthKeys,
+  );
+  const spent = monthRows.reduce((sum, row) => sum + row.amount, 0);
+
   return {
     query,
-    total: monthRows.reduce((sum, row) => sum + row.amount, 0),
+    total: spent,
     count: (result?.months ?? []).reduce((sum, item) => sum + item.count, 0),
     months: monthRows,
     groups: groupRows,
     categories: categoryRows,
+    income,
+    fixed,
+    balance: income.total - spent - fixed.total,
     filterOptions: groups.map((group) => ({
       id: group._id.toString(),
       name: group.name,

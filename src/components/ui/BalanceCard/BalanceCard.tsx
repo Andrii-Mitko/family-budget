@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { formatCurrency } from "@/lib/format";
 import styles from "./BalanceCard.module.css";
 
@@ -12,15 +13,17 @@ export default function BalanceCard({
   amount,
   description,
 }: BalanceCardProps) {
+  // Унікальний id, бо на сторінці може бути кілька карток
+  const titleId = useId();
   const isNegative = amount < 0;
 
   return (
     <section
       className={`${styles.balance} ${isNegative ? styles.negative : ""}`}
-      aria-labelledby="balance-title"
+      aria-labelledby={titleId}
     >
       <div className={styles.content}>
-        <p className={styles.label} id="balance-title">
+        <p className={styles.label} id={titleId}>
           {label}
         </p>
 

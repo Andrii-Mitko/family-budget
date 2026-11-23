@@ -53,6 +53,11 @@
   color: var(--color-text-secondary);
 }
 
+.note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
 @media (min-width: 768px) {
   .main {
     padding-top: 2.5rem;

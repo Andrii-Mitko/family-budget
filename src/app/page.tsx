@@ -7,9 +7,12 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { navigation } from "@/lib/navigation";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+import { closePastPeriods } from "@/lib/period-history";
 
 export default async function Home() {
   const user = await requireUser();
+
+  await closePastPeriods(user.familyId);
 
   const [overview, pendingCount] = await Promise.all([
     getBudgetOverview(user.familyId),

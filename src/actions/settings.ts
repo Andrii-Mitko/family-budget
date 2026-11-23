@@ -27,6 +27,7 @@ import { Expense } from "@/models/Expense";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
+import { closePastPeriods } from "@/lib/period-history";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -94,6 +95,8 @@ export async function savePeriodStartDayAction(
   }
 
   await connectDB();
+
+  await closePastPeriods(owner.familyId);
 
   await Family.updateOne(
     { _id: toId(owner.familyId) },
@@ -173,12 +176,14 @@ export async function deleteBudgetItemAction(
 
   await connectDB();
 
+  // Спочатку фіксуємо минулі періоди з цією статтею
+  await closePastPeriods(owner.familyId);
+
   // Фільтр по familyId не дає видалити чужий запис
   const item = await BudgetItem.findOneAndDelete({
     _id: id,
     familyId: toId(owner.familyId),
   });
-
   if (item) {
     await writeAudit({
       actor: owner,
@@ -638,6 +643,9 @@ export async function updateBudgetItemAction(
   const { id, title, amount } = parsed.data;
 
   await connectDB();
+
+  // Спочатку фіксуємо минулі періоди зі старою сумою
+  await closePastPeriods(owner.familyId);
 
   // Фільтр по familyId не дає змінити чужий запис; повертається стара версія
   const previous = await BudgetItem.findOneAndUpdate(

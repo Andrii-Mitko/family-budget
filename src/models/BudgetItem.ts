@@ -1,6 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
 
-// Постійні доходи (income) і постійні витрати (fixed) сім’ї
 export type BudgetItemDocument = {
   familyId: Types.ObjectId;
   type: "income" | "fixed";
@@ -8,6 +7,8 @@ export type BudgetItemDocument = {
   amount: number;
   createdBy: string;
   updatedBy: string;
+  // Додає Mongoose через timestamps
+  createdAt?: Date;
 };
 
 const budgetItemSchema = new Schema<BudgetItemDocument>(
