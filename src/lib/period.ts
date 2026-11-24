@@ -1,21 +1,19 @@
-const MS_IN_DAY = 86_400_000;
-
 export type PeriodRange = { startDate: string; endDate: string };
 
-const toIso = (date: Date): string => date.toISOString().slice(0, 10);
+const pad = (value: number): string => String(value).padStart(2, "0");
 
-// Період, що містить today (YYYY-MM-DD), для дня початку 1–28
-export function getPeriodRange(today: string, startDay: number): PeriodRange {
-  const [year, month, day] = today.split("-").map(Number);
-
-  // Якщо день початку ще не настав, період почався в попередньому місяці.
-  // Date.UTC сам коректно переходить через межу року
-  const startMonthIndex = day >= startDay ? month - 1 : month - 2;
-  const start = new Date(Date.UTC(year, startMonthIndex, startDay));
-  const nextStart = new Date(Date.UTC(year, startMonthIndex + 1, startDay));
+// Період завжди календарний: з 1 числа до останнього дня місяця.
+// Другий аргумент ігнорується, щоб не ламати наявні виклики
+export function getPeriodRange(
+  today: string,
+  _legacyStartDay?: number,
+): PeriodRange {
+  const [year, month] = today.split("-").map(Number);
+  // День 0 наступного місяця = останній день поточного
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return {
-    startDate: toIso(start),
-    endDate: toIso(new Date(nextStart.getTime() - MS_IN_DAY)),
+    startDate: `${year}-${pad(month)}-01`,
+    endDate: `${year}-${pad(month)}-${pad(lastDay)}`,
   };
 }

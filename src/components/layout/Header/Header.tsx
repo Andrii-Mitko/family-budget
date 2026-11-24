@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import LogoutButton from "@/components/forms/LogoutButton/LogoutButton";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import styles from "./Header.module.css";
 
 type HeaderProps = {
   displayName: string;
+  // Нові заявки на вступ, показуємо бейдж на шестерні
+  pendingCount?: number;
 };
 
-export default function Header({ displayName }: HeaderProps) {
+export default function Header({ displayName, pendingCount = 0 }: HeaderProps) {
   const today = new Intl.DateTimeFormat("uk-UA", {
     weekday: "long",
     day: "numeric",
@@ -44,6 +47,28 @@ export default function Header({ displayName }: HeaderProps) {
 
         <LogoutButton />
       </div>
+
+      <Link
+        href="/settings"
+        className={styles.settings}
+        aria-label={
+          pendingCount > 0
+            ? `Налаштування, нових заявок: ${pendingCount}`
+            : "Налаштування"
+        }
+      >
+        <Settings
+          className={styles.settingsIcon}
+          size={22}
+          aria-hidden="true"
+        />
+
+        {pendingCount > 0 && (
+          <span className={styles.badge} aria-hidden="true">
+            {pendingCount}
+          </span>
+        )}
+      </Link>
     </header>
   );
 }

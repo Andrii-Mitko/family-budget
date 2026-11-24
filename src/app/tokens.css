@@ -1,34 +1,46 @@
 :root {
   /* Background */
-  --color-background: #10131d;
-  --color-surface: #191f2e;
-  --color-surface-secondary: #222a3b;
-  --color-surface-hover: #2a3448;
+  --color-background: #0c0f1d;
+  --color-surface: #161a33;
+  --color-surface-secondary: #20254a;
+  --color-surface-hover: #2a3060;
 
   /* Text */
-  --color-text: #f1f3f9;
-  --color-text-secondary: #929cb0;
-  --color-text-muted: #69758b;
+  --color-text: #f5f6ff;
+  --color-text-secondary: #a3acd0;
+  --color-text-muted: #747ea6;
 
   /* Financial */
-  --color-positive: #35c995;
-  --color-positive-bg: #173c35;
-  --color-negative: #ff7185;
-  --color-negative-bg: #402631;
+  --color-positive: #2ee6a8;
+  --color-positive-bg: #12403a;
+  --color-negative: #ff6b8b;
+  --color-negative-bg: #45203a;
 
   /* Accent */
-  --color-accent: #8b7cff;
-  --color-accent-hover: #a195ff;
-  --color-accent-secondary: #43bfea;
-  --color-warning: #f5b94c;
+  --color-accent: #9a7bff;
+  --color-accent-hover: #b39cff;
+  --color-accent-secondary: #22d3ee;
+  --color-pink: #f472b6;
+  --color-orange: #fb923c;
+  --color-warning: #fbbf24;
+
+  /* Gradients */
+  --gradient-accent: linear-gradient(135deg, #9a7bff 0%, #22d3ee 100%);
+  --gradient-warm: linear-gradient(135deg, #f472b6 0%, #fb923c 100%);
+  --gradient-surface: linear-gradient(145deg, #232957 0%, #161a33 100%);
+  --gradient-page: radial-gradient(
+    circle at 15% 0%,
+    rgb(154 123 255 / 22%) 0%,
+    transparent 45%
+  );
 
   /* Borders */
-  --color-border: #30394c;
-  --color-border-hover: #46516a;
+  --color-border: #2f3566;
+  --color-border-hover: #5a52b8;
 
   /* Controls */
-  --color-input-bg: #141a27;
-  --color-button-secondary: #2a3448;
+  --color-input-bg: #11142a;
+  --color-button-secondary: #2a3060;
 
   /* Typography */
   --font-size-xs: 0.75rem;
@@ -51,8 +63,9 @@
   --radius-full: 999px;
 
   /* Shadows */
-  --shadow-card: 0 4px 20px rgb(0 0 0 / 18%);
-  --shadow-dropdown: 0 12px 32px rgb(0 0 0 / 30%);
+  --shadow-card: 0 6px 24px rgb(5 6 20 / 35%);
+  --shadow-glow: 0 0 24px rgb(154 123 255 / 35%);
+  --shadow-dropdown: 0 12px 32px rgb(0 0 0 / 40%);
 
   /* Transitions */
   --transition-fast: 150ms ease;

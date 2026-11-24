@@ -1,14 +1,20 @@
 .header {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand settings"
+    "user user";
+  align-items: start;
   gap: 1.25rem;
   margin-bottom: 2rem;
 }
 
 .brand {
   display: flex;
+  grid-area: brand;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .logo {
@@ -28,23 +34,31 @@
   place-items: center;
   border-radius: var(--radius-md);
   background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  box-shadow: var(--shadow-glow);
   color: #ffffff;
   font-size: 1.25rem;
 }
 
+/* Градієнтний текст замість суцільного кольору */
 .logoAccent {
   color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .date {
   padding-left: 0.25rem;
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   text-transform: capitalize;
 }
 
 .user {
   display: flex;
+  grid-area: user;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -63,27 +77,110 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid var(--color-border);
   border-radius: 50%;
-  background-color: var(--color-surface-secondary);
-  color: var(--color-accent-secondary);
+  background-color: var(--color-pink);
+  background-image: var(--gradient-warm);
+  color: #ffffff;
   font-weight: 700;
 }
 
 .userName {
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.settings {
+  position: relative;
+  display: grid;
+  grid-area: settings;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
+  border-radius: var(--radius-md);
+
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.settingsIcon {
+  transition: transform var(--transition-normal);
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding-left: 5px;
+  padding-right: 5px;
+  place-items: center;
+
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+
+  background-color: var(--color-pink);
+  background-image: var(--gradient-warm);
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-background);
+  border-right-color: var(--color-background);
+  border-bottom-color: var(--color-background);
+  border-left-color: var(--color-background);
+  border-radius: var(--radius-full);
+}
+
+@media (hover: hover) {
+  .settings:hover {
+    color: var(--color-accent-hover);
+    border-top-color: var(--color-border-hover);
+    border-right-color: var(--color-border-hover);
+    border-bottom-color: var(--color-border-hover);
+    border-left-color: var(--color-border-hover);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .settings:hover .settingsIcon {
+    transform: rotate(60deg);
+  }
+}
+
 @media (min-width: 768px) {
   .header {
-    flex-direction: row;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand user settings";
     align-items: center;
-    justify-content: space-between;
+    column-gap: 1.25rem;
     margin-bottom: 2.5rem;
   }
 

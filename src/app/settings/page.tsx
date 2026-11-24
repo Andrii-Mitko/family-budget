@@ -6,7 +6,6 @@ import {
   approveMemberAction,
   deleteBudgetItemAction,
   rejectMemberAction,
-  savePeriodStartDayAction,
   setMemberRoleAction,
   updateDisplayNameAction,
   regenerateInviteCodeAction,
@@ -17,13 +16,12 @@ import Header from "@/components/layout/Header/Header";
 import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import Section from "@/components/ui/Section/Section";
 import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
-import { formatCurrency, formatDate, getTodayIso } from "@/lib/format";
+import { formatCurrency } from "@/lib/format";
 import {
   canManageAdmins,
   canManageSettings,
   roleLabels,
 } from "@/lib/permissions";
-import { getPeriodRange } from "@/lib/period";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 import Button from "@/components/ui/Button/Button";
@@ -47,7 +45,6 @@ export default async function SettingsPage() {
 
   const pending = data.members.filter((member) => member.status === "pending");
   const active = data.members.filter((member) => member.status === "active");
-  const range = getPeriodRange(getTodayIso(), data.periodStartDay);
 
   const renderItems = (items: SettingsItem[]) =>
     items.length === 0 ? (
@@ -154,30 +151,6 @@ export default async function SettingsPage() {
               variant="primary"
             />
           </Section>
-
-          {isOwner && (
-            <Section
-              title="Період"
-              description={`Зараз: ${formatDate(range.startDate)} – ${formatDate(range.endDate)}. Вкажіть число, з якого починається період: 24 означає з 24-го по 23-є.`}
-            >
-              <ActionForm
-                action={savePeriodStartDayAction}
-                fields={[
-                  {
-                    name: "periodStartDay",
-                    label: "День початку періоду (1–28)",
-                    type: "number",
-                    inputMode: "numeric",
-                    min: 1,
-                    max: 28,
-                    defaultValue: data.periodStartDay,
-                  },
-                ]}
-                submitLabel="Зберегти період"
-                variant="primary"
-              />
-            </Section>
-          )}
 
           {isOwner && (
             <Section

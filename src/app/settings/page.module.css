@@ -11,25 +11,47 @@
   justify-content: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0.625rem 1rem;
+  padding-top: 0.625rem;
+  padding-right: 1rem;
+  padding-bottom: 0.625rem;
+  padding-left: 1rem;
 
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
+  text-decoration-line: none;
 
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  text-decoration: none;
+  background-color: var(--color-surface);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
+  border-radius: var(--radius-md);
 
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
+/* Градієнтний заголовок */
 .title {
   margin-bottom: 1.5rem;
-  font-size: 1.5rem;
+  font-size: var(--font-size-2xl);
+
+  color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .grid {
@@ -38,16 +60,52 @@
 }
 
 .empty {
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
+/* Код запрошення: виділений блок із пунктирною рамкою */
 .code {
-  font-size: 1.75rem;
+  margin-bottom: 1rem;
+  padding-top: 0.875rem;
+  padding-right: 1rem;
+  padding-bottom: 0.875rem;
+  padding-left: 1rem;
+
+  font-size: var(--font-size-2xl);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.15em;
-  color: var(--color-accent);
+  text-align: center;
+  color: var(--color-accent-hover);
   user-select: all;
+
+  background-color: var(--color-input-bg);
+  background-image: var(--gradient-page);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: dashed;
+  border-right-style: dashed;
+  border-bottom-style: dashed;
+  border-left-style: dashed;
+  border-top-color: var(--color-border-hover);
+  border-right-color: var(--color-border-hover);
+  border-bottom-color: var(--color-border-hover);
+  border-left-color: var(--color-border-hover);
+  border-radius: var(--radius-md);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--color-text);
+    background-color: var(--color-surface-secondary);
+    border-top-color: var(--color-border-hover);
+    border-right-color: var(--color-border-hover);
+    border-bottom-color: var(--color-border-hover);
+    border-left-color: var(--color-border-hover);
+  }
 }
 
 @media (min-width: 768px) {
@@ -55,15 +113,13 @@
     padding-top: 2.5rem;
   }
 
+  .title {
+    font-size: var(--font-size-3xl);
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
     align-items: start;
-  }
-
-  .back:hover {
-    color: var(--color-text);
-    border-color: var(--color-primary);
-    background-color: var(--color-background-secondary);
   }
 }

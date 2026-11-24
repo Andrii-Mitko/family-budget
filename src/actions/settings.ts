@@ -15,7 +15,6 @@ import {
   groupSchema,
   memberRoleSchema,
   objectIdSchema,
-  periodStartDaySchema,
   renameSchema,
   groupUpdateSchema,
   budgetItemUpdateSchema,
@@ -24,7 +23,6 @@ import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
-import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
 import { closePastPeriods } from "@/lib/period-history";
@@ -81,40 +79,7 @@ export async function updateDisplayNameAction(
   return { success: true };
 }
 
-/* ---------- Глава сім’ї: період, доходи, постійні витрати ---------- */
-
-export async function savePeriodStartDayAction(
-  _prevState: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const owner = await requireOwner();
-  const parsed = periodStartDaySchema.safeParse(Object.fromEntries(formData));
-
-  if (!parsed.success) {
-    return invalid(parsed.error, formData);
-  }
-
-  await connectDB();
-
-  await closePastPeriods(owner.familyId);
-
-  await Family.updateOne(
-    { _id: toId(owner.familyId) },
-    { periodStartDay: parsed.data.periodStartDay },
-  );
-
-  await writeAudit({
-    actor: owner,
-    action: "family.setPeriodStartDay",
-    entity: "Family",
-    entityId: owner.familyId,
-    details: parsed.data,
-  });
-
-  revalidateAll();
-
-  return { success: true };
-}
+/* ---------- Глава сім’ї: доходи, постійні витрати ---------- */
 
 export async function regenerateInviteCodeAction(): Promise<void> {
   const owner = await requireOwner();
