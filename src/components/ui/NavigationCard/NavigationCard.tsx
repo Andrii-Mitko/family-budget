@@ -8,12 +8,13 @@ export default function NavigationCard({
   description,
   href,
   icon: Icon,
+  tone,
   badge,
 }: NavigationItem) {
   return (
-    <Link href={href} className={styles.link}>
+    <Link href={href} className={styles.link} data-tone={tone}>
       <span className={styles.icon} aria-hidden="true">
-        <Icon size={22} />
+        <Icon size={24} />
       </span>
 
       <span className={styles.content}>

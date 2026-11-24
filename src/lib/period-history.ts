@@ -3,7 +3,6 @@ import { connectDB } from "@/lib/db";
 import { getTodayIso } from "@/lib/format";
 import { getPeriodRange, type PeriodRange } from "@/lib/period";
 import { BudgetItem } from "@/models/BudgetItem";
-import { Family } from "@/models/Family";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 
 const MAX_PERIODS = 120;
@@ -23,29 +22,25 @@ export async function closePastPeriods(familyId: string): Promise<void> {
 
   const id = new Types.ObjectId(familyId);
 
-  const [family, firstItem] = await Promise.all([
-    Family.findById(id).select("periodStartDay").lean(),
-    BudgetItem.findOne({ familyId: id })
-      .sort({ createdAt: 1 })
-      .select("createdAt")
-      .lean(),
-  ]);
+  const firstItem = await BudgetItem.findOne({ familyId: id })
+    .sort({ createdAt: 1 })
+    .select("createdAt")
+    .lean();
 
   if (!firstItem?.createdAt) {
     return;
   }
 
-  const startDay = family?.periodStartDay ?? 1;
   const earliest = toIso(firstItem.createdAt);
-  const current = getPeriodRange(getTodayIso(), startDay);
+  const current = getPeriodRange(getTodayIso());
 
   // Закриті періоди: від попереднього до того, де з’явилась перша стаття
   const periods: PeriodRange[] = [];
-  let cursor = getPeriodRange(shiftIso(current.startDate, -1), startDay);
+  let cursor = getPeriodRange(shiftIso(current.startDate, -1));
 
   while (cursor.endDate >= earliest && periods.length < MAX_PERIODS) {
     periods.push(cursor);
-    cursor = getPeriodRange(shiftIso(cursor.startDate, -1), startDay);
+    cursor = getPeriodRange(shiftIso(cursor.startDate, -1));
   }
 
   if (periods.length === 0) {

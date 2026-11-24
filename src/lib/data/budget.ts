@@ -5,7 +5,6 @@ import { getTodayIso } from "@/lib/format";
 import { getPeriodRange, type PeriodRange } from "@/lib/period";
 import { BudgetItem } from "@/models/BudgetItem";
 import { Expense } from "@/models/Expense";
-import { Family } from "@/models/Family";
 
 export type BudgetOverview = BudgetSummary & PeriodRange;
 
@@ -17,8 +16,7 @@ export async function getBudgetOverview(
   const id = new Types.ObjectId(familyId);
   const today = getTodayIso();
 
-  const family = await Family.findById(id).select("periodStartDay").lean();
-  const range = getPeriodRange(today, family?.periodStartDay ?? 1);
+  const range = getPeriodRange(today);
 
   const [totals, expenses] = await Promise.all([
     BudgetItem.aggregate<{ _id: "income" | "fixed"; total: number }>([

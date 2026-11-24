@@ -131,9 +131,8 @@ async function getBudgetEntries(
   familyId: Types.ObjectId,
   type: BudgetType,
   range: { from: string; to: string },
-  startDay: number,
 ): Promise<BudgetEntry[]> {
-  const currentFrom = getPeriodRange(getTodayIso(), startDay).startDate;
+  const currentFrom = getPeriodRange(getTodayIso()).startDate;
   const isCurrentIncluded =
     currentFrom >= range.from && currentFrom <= range.to;
 
@@ -241,7 +240,7 @@ async function getExpenseStatistics(
       .sort({ name: 1 })
       .lean(),
     getItemOptions(id, "fixed"),
-    getBudgetEntries(id, "fixed", query, startDay),
+    getBudgetEntries(id, "fixed", query),
   ]);
 
   const hasFilter =
@@ -412,7 +411,7 @@ async function getIncomeStatistics(
 ): Promise<IncomeStatistics> {
   const [options, allEntries] = await Promise.all([
     getItemOptions(id, "income"),
-    getBudgetEntries(id, "income", query, startDay),
+    getBudgetEntries(id, "income", query),
   ]);
 
   // Якщо нічого не обрано, враховуються всі статті
@@ -463,7 +462,7 @@ export async function getStatistics(
 
   const family = await Family.findById(id).select("periodStartDay").lean();
   const startDay = family?.periodStartDay ?? 1;
-  const defaults = getPeriodRange(getTodayIso(), startDay);
+  const defaults = getPeriodRange(getTodayIso());
 
   const [expenses, income] = await Promise.all([
     getExpenseStatistics(id, parseStatisticsQuery(params, defaults), startDay),
