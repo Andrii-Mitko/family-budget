@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { normalizeInviteCode } from "@/lib/invite-code";
 
-const login = z
+// Пошту нормалізуємо, щоб A@mail.com і a@mail.com не були різними акаунтами
+const email = z
   .string()
   .trim()
   .toLowerCase()
-  .min(3, "Мінімум 3 символи")
-  .max(30, "Не більше 30 символів")
-  .regex(/^[a-z0-9_.]+$/, "Лише латиниця, цифри, _ та .");
+  .pipe(z.email("Невірна адреса електронної пошти"));
 
 const password = z.string().min(8, "Мінімум 8 символів").max(72);
 
@@ -25,20 +24,20 @@ export const registerSchema = z.discriminatedUnion("mode", [
     mode: z.literal("create"),
     familyName,
     displayName,
-    login,
+    email,
     password,
   }),
   z.object({
     mode: z.literal("join"),
     inviteCode,
     displayName,
-    login,
+    email,
     password,
   }),
 ]);
 
 export const loginSchema = z.object({
-  login,
+  email,
   password: z.string().min(1, "Введіть пароль"),
 });
 

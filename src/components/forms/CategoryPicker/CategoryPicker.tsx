@@ -83,6 +83,7 @@ export default function CategoryPicker({ groups, today }: CategoryPickerProps) {
         }}
       >
         <form
+          key={selected?.id}
           ref={formRef}
           action={formAction}
           className={styles.form}

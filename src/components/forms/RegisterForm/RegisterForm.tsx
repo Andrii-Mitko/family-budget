@@ -81,11 +81,13 @@ export default function RegisterForm() {
       />
 
       <Field
-        label="Логін"
-        name="login"
-        autoComplete="username"
-        defaultValue={values.login}
-        error={errors.login?.[0]}
+        label="Електронна пошта"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        defaultValue={values.email}
+        error={errors.email?.[0]}
         required
       />
 

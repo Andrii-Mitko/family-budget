@@ -4,36 +4,87 @@
 }
 
 .label {
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--color-text-secondary);
 }
 
-/* Інпут: темний фон, видима рамка, мале заокруглення */
+/* Вдавлене поле: темний фон, внутрішня тінь зверху, світла грань знизу */
 .input {
   width: 100%;
   min-height: 2.75rem;
   padding-top: 0.5rem;
-  padding-right: 0.75rem;
+  padding-right: 0.875rem;
   padding-bottom: 0.5rem;
-  padding-left: 0.75rem;
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-input-bg);
+  padding-left: 0.875rem;
+
   color: var(--color-text);
+
+  background-color: var(--color-input-bg);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pressed);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
 }
 
 .input:focus-visible {
-  border-color: var(--color-accent);
+  border-top-color: var(--color-accent);
+  border-right-color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  border-left-color: var(--color-accent);
   outline-offset: 0;
+  box-shadow:
+    var(--shadow-pressed),
+    0 0 0 3px rgb(154 123 255 / 25%);
 }
 
 .input[aria-invalid="true"] {
-  border-color: var(--color-negative);
+  border-top-color: var(--color-negative);
+  border-right-color: var(--color-negative);
+  border-bottom-color: var(--color-negative);
+  border-left-color: var(--color-negative);
+}
+
+.input[aria-invalid="true"]:focus-visible {
+  box-shadow:
+    var(--shadow-pressed),
+    0 0 0 3px rgb(255 107 139 / 25%);
 }
 
 .error {
   font-size: 0.8125rem;
   color: var(--color-negative);
+}
+
+@media (hover: hover) {
+  .input:hover:not(:focus-visible):not([aria-invalid="true"]) {
+    border-top-color: var(--color-border-hover);
+    border-right-color: var(--color-border-hover);
+    border-bottom-color: var(--color-border-hover);
+    border-left-color: var(--color-border-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
 }

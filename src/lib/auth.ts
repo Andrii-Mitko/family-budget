@@ -1,7 +1,6 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { username } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 
@@ -37,5 +36,5 @@ export const auth = betterAuth({
   database: mongodbAdapter(client.db()),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
   // nextCookies має бути останнім у списку
-  plugins: [username(), nextCookies()],
+  plugins: [nextCookies()],
 });

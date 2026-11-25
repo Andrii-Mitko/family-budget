@@ -25,7 +25,8 @@ export async function registerAction(
   }
 
   const { data } = parsed;
-  const { displayName, login, password } = data;
+
+  const { displayName, email, password } = data;
 
   await connectDB();
 
@@ -49,12 +50,7 @@ export async function registerAction(
 
   try {
     const result = await auth.api.signUpEmail({
-      body: {
-        name: displayName,
-        email: `${login}@family-budget.local`,
-        password,
-        username: login,
-      },
+      body: { name: displayName, email, password },
     });
     userId = result.user.id;
   } catch {
@@ -64,7 +60,7 @@ export async function registerAction(
     }
 
     return {
-      error: "Не вдалося зареєструватись. Можливо, логін зайнятий",
+      error: "Не вдалося зареєструватись. Можливо, ця пошта вже використана",
       values,
     };
   }
@@ -102,13 +98,12 @@ export async function loginAction(
   }
 
   try {
-    await auth.api.signInUsername({
-      body: { username: parsed.data.login, password: parsed.data.password },
+    await auth.api.signInEmail({
+      body: { email: parsed.data.email, password: parsed.data.password },
     });
   } catch {
-    return { error: "Невірний логін або пароль", values };
+    return { error: "Невірна пошта або пароль", values };
   }
-
   // Якщо статус не active, requireUser перекине на /pending
   redirect("/");
 }
