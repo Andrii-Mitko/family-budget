@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { loginAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
@@ -39,6 +40,10 @@ export default function LoginForm() {
         error={errors.password?.[0]}
         required
       />
+
+      <Link href="/forgot-password" className={styles.link}>
+        Забули пароль?
+      </Link>
 
       {state.error && (
         <p role="alert" className={styles.error}>

@@ -6,6 +6,7 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
+  .max(100, "Не більше 100 символів")
   .pipe(z.email("Невірна адреса електронної пошти"));
 
 const password = z.string().min(8, "Мінімум 8 символів").max(72);
@@ -41,15 +42,11 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Введіть пароль"),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
-
-export const forgotPasswordSchema = z.object({
-  email,
-});
+export const forgotPasswordSchema = z.object({ email });
 
 export const resetPasswordSchema = z
   .object({
+    token: z.string().min(1),
     password,
     confirmPassword: z.string(),
   })
@@ -58,5 +55,5 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;

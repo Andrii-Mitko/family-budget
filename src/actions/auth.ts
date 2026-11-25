@@ -9,10 +9,14 @@ import { connectDB } from "@/lib/db";
 import { seedDefaultCategories } from "@/lib/default-categories";
 import { createFamily } from "@/lib/family";
 import { getFormValues, type FormState } from "@/lib/form-state";
-import { loginSchema, registerSchema } from "@/lib/validations/auth";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "@/lib/validations/auth";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
-import { forgotPasswordSchema } from "@/lib/validations/auth";
 
 export async function registerAction(
   _prevState: FormState,
@@ -26,7 +30,6 @@ export async function registerAction(
   }
 
   const { data } = parsed;
-
   const { displayName, email, password } = data;
 
   await connectDB();
@@ -105,8 +108,14 @@ export async function loginAction(
   } catch {
     return { error: "Невірна пошта або пароль", values };
   }
+
   // Якщо статус не active, requireUser перекине на /pending
   redirect("/");
+}
+
+export async function logoutAction(): Promise<void> {
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/login");
 }
 
 export async function forgotPasswordAction(
@@ -114,37 +123,45 @@ export async function forgotPasswordAction(
   formData: FormData,
 ): Promise<FormState> {
   const values = getFormValues(formData);
-  const parsed = forgotPasswordSchema.safeParse(values);
+  const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return {
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
-      values,
-    };
-  }
-
-  const baseURL = process.env.BETTER_AUTH_URL;
-
-  if (!baseURL) {
-    console.error("Не задано BETTER_AUTH_URL");
-    return { error: "Не вдалося обробити запит", values };
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
   try {
     await auth.api.requestPasswordReset({
-      body: {
-        email: parsed.data.email,
-        redirectTo: new URL("/reset-password", baseURL).toString(),
-      },
+      body: { email: parsed.data.email, redirectTo: "/reset-password" },
     });
   } catch (error) {
-    console.error("Помилка запиту відновлення пароля:", error);
+    // Не розкриваємо, чи існує така пошта, але збій пошти лишаємо в логах
+    console.error("Не вдалося надіслати лист відновлення", error);
   }
 
   return { success: true };
 }
 
-export async function logoutAction(): Promise<void> {
-  await auth.api.signOut({ headers: await headers() });
+export async function resetPasswordAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = getFormValues(formData);
+  const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  try {
+    await auth.api.resetPassword({
+      body: { newPassword: parsed.data.password, token: parsed.data.token },
+    });
+  } catch {
+    return {
+      error: "Посилання недійсне або застаріло. Запросіть нове",
+      values,
+    };
+  }
+
   redirect("/login");
 }

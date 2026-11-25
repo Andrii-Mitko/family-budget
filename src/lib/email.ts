@@ -12,9 +12,10 @@ export async function sendEmail({
   htmlContent,
 }: SendEmailParams): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.EMAIL_FROM;
 
-  if (!apiKey) {
-    throw new Error("Не задано BREVO_API_KEY");
+  if (!apiKey || !senderEmail) {
+    throw new Error("Не задано BREVO_API_KEY або EMAIL_FROM");
   }
 
   const response = await fetch(BREVO_API_URL, {
@@ -25,10 +26,7 @@ export async function sendEmail({
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      sender: {
-        name: "Family Budget",
-        email: "andreymit123.1975@gmail.com",
-      },
+      sender: { name: "Family Budget", email: senderEmail },
       to: [{ email: to }],
       subject,
       htmlContent,
@@ -37,8 +35,8 @@ export async function sendEmail({
   });
 
   if (!response.ok) {
-    const error = await response.text();
-    console.error("Brevo email error:", error);
+    // Причину відмови Brevo лишаємо в логах, назовні не віддаємо
+    console.error("Brevo email error:", await response.text());
     throw new Error("Не вдалося надіслати електронний лист");
   }
 }
