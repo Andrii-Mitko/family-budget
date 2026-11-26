@@ -7,7 +7,6 @@ import {
   deleteBudgetItemAction,
   rejectMemberAction,
   setMemberRoleAction,
-  updateDisplayNameAction,
   regenerateInviteCodeAction,
 } from "@/actions/settings";
 import ActionForm from "@/components/forms/ActionForm/ActionForm";
@@ -135,22 +134,6 @@ export default async function SettingsPage() {
               )}
             </Section>
           )}
-          <Section title="Профіль">
-            <ActionForm
-              action={updateDisplayNameAction}
-              fields={[
-                {
-                  name: "displayName",
-                  label: "Ваше ім’я",
-                  defaultValue: user.displayName,
-                  autoComplete: "name",
-                  maxLength: 50,
-                },
-              ]}
-              submitLabel="Зберегти ім’я"
-              variant="primary"
-            />
-          </Section>
 
           {isOwner && (
             <Section

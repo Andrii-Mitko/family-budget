@@ -1,16 +1,22 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Settings } from "lucide-react";
-import LogoutButton from "@/components/forms/LogoutButton/LogoutButton";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import styles from "./Header.module.css";
+import Avatar from "@/components/ui/Avatar/Avatar";
 
 type HeaderProps = {
+  avatarUrl?: string | null;
   displayName: string;
   // Нові заявки на вступ, показуємо бейдж на шестерні
   pendingCount?: number;
 };
 
-export default function Header({ displayName, pendingCount = 0 }: HeaderProps) {
+export default function Header({
+  displayName,
+  avatarUrl,
+  pendingCount = 0,
+}: HeaderProps) {
   const today = new Intl.DateTimeFormat("uk-UA", {
     weekday: "long",
     day: "numeric",
@@ -22,9 +28,14 @@ export default function Header({ displayName, pendingCount = 0 }: HeaderProps) {
     <header className={styles.header}>
       <div className={styles.brand}>
         <Link href="/" className={styles.logo}>
-          <span className={styles.logoMark} aria-hidden="true">
-            F
-          </span>
+          <Image
+            className={styles.logoImage}
+            src="/favicon.svg"
+            alt=""
+            width={32}
+            height={32}
+            priority
+          />
 
           <span>
             Family <span className={styles.logoAccent}>Budget</span>
@@ -36,17 +47,10 @@ export default function Header({ displayName, pendingCount = 0 }: HeaderProps) {
         </time>
       </div>
 
-      <div className={styles.user}>
-        <div className={styles.userInfo}>
-          <span className={styles.userAvatar} aria-hidden="true">
-            {displayName.trim().charAt(0).toUpperCase()}
-          </span>
-
-          <span className={styles.userName}>{displayName}</span>
-        </div>
-
-        <LogoutButton />
-      </div>
+      <Link href="/profile" className={styles.profile} aria-label="Профіль">
+        <Avatar name={displayName} src={avatarUrl} />
+        <span className={styles.userName}>{displayName}</span>
+      </Link>
 
       <Link
         href="/settings"

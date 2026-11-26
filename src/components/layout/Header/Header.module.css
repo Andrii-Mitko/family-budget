@@ -27,19 +27,6 @@
   color: var(--color-text);
 }
 
-.logoMark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent);
-  background-image: var(--gradient-accent);
-  box-shadow: var(--shadow-glow);
-  color: #ffffff;
-  font-size: 1.25rem;
-}
-
 /* Градієнтний текст замість суцільного кольору */
 .logoAccent {
   color: var(--color-accent);
@@ -54,34 +41,6 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   text-transform: capitalize;
-}
-
-.user {
-  display: flex;
-  grid-area: user;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.userInfo {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-}
-
-.userAvatar {
-  display: grid;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 50%;
-  background-color: var(--color-pink);
-  background-image: var(--gradient-warm);
-  color: #ffffff;
-  font-weight: 700;
 }
 
 .userName {
@@ -160,6 +119,27 @@
   border-radius: var(--radius-full);
 }
 
+.profile {
+  display: flex;
+  grid-area: user;
+  align-items: center;
+  column-gap: 0.5rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration-line: none;
+}
+
+/* Mobile-first: ім'я приховане на малих екранах */
+.userName {
+  display: none;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (hover: hover) {
   .settings:hover {
     color: var(--color-accent-hover);
@@ -186,5 +166,9 @@
 
   .brand {
     gap: 0.35rem;
+  }
+
+  .userName {
+    display: block;
   }
 }
