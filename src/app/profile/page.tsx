@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header/Header";
 import Section from "@/components/ui/Section/Section";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+import AvatarPicker from "@/components/forms/AvatarPicker/AvatarPicker";
 
 export const metadata: Metadata = { title: "Профіль — Family Budget" };
 
@@ -23,6 +24,10 @@ export default async function ProfilePage() {
         </Link>
 
         <h1 className={styles.title}>Профіль</h1>
+
+        <Section title="Аватар" wide>
+          <AvatarPicker name={user.displayName} avatar={user.avatar} />
+        </Section>
 
         <div className={styles.grid}>
           <Section title="Ім’я">

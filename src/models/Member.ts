@@ -11,6 +11,8 @@ export type MemberDocument = {
   // id користувача в Better Auth
   userId: string;
   displayName: string;
+  // "preset:cat" або URL фото в Cloudinary
+  avatar: string | null;
   role: Role;
   status: MemberStatus;
   reviewedBy?: string;
@@ -26,6 +28,7 @@ const memberSchema = new Schema<MemberDocument>(
     },
     userId: { type: String, required: true, unique: true },
     displayName: { type: String, required: true, trim: true, maxlength: 50 },
+    avatar: { type: String, default: null },
     role: { type: String, enum: ROLES, default: "member" },
     status: { type: String, enum: MEMBER_STATUSES, default: "pending" },
     reviewedBy: { type: String },

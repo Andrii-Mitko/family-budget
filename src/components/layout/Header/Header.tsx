@@ -4,6 +4,7 @@ import { Settings } from "lucide-react";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import styles from "./Header.module.css";
 import Avatar from "@/components/ui/Avatar/Avatar";
+import { getCurrentUser } from "@/lib/session";
 
 type HeaderProps = {
   avatarUrl?: string | null;
@@ -12,11 +13,11 @@ type HeaderProps = {
   pendingCount?: number;
 };
 
-export default function Header({
+export default async function Header({
   displayName,
-  avatarUrl,
   pendingCount = 0,
 }: HeaderProps) {
+  const user = await getCurrentUser();
   const today = new Intl.DateTimeFormat("uk-UA", {
     weekday: "long",
     day: "numeric",
@@ -48,7 +49,7 @@ export default function Header({
       </div>
 
       <Link href="/profile" className={styles.profile} aria-label="Профіль">
-        <Avatar name={displayName} src={avatarUrl} />
+        <Avatar name={displayName} src={user?.avatar} />
         <span className={styles.userName}>{displayName}</span>
       </Link>
 
