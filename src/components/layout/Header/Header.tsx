@@ -7,7 +7,6 @@ import Avatar from "@/components/ui/Avatar/Avatar";
 import { getCurrentUser } from "@/lib/session";
 
 type HeaderProps = {
-  avatarUrl?: string | null;
   displayName: string;
   // Нові заявки на вступ, показуємо бейдж на шестерні
   pendingCount?: number;
@@ -48,7 +47,7 @@ export default async function Header({
         </time>
       </div>
 
-      <Link href="/profile" className={styles.profile} aria-label="Профіль">
+      <Link href="/profile" className={styles.profile}>
         <Avatar name={displayName} src={user?.avatar} />
         <span className={styles.userName}>{displayName}</span>
       </Link>

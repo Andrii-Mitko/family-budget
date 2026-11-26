@@ -43,15 +43,6 @@
   text-transform: capitalize;
 }
 
-.userName {
-  overflow: hidden;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: var(--color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .settings {
   position: relative;
   display: grid;
@@ -125,13 +116,12 @@
   align-items: center;
   column-gap: 0.5rem;
   min-width: 0;
+  min-height: 44px;
   color: inherit;
   text-decoration-line: none;
 }
 
-/* Mobile-first: ім'я приховане на малих екранах */
 .userName {
-  display: none;
   overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: 700;
