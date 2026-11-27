@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import {
   addBudgetItemAction,
   addGroupAction,
@@ -16,11 +17,7 @@ import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import Section from "@/components/ui/Section/Section";
 import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
 import { formatCurrency } from "@/lib/format";
-import {
-  canManageAdmins,
-  canManageSettings,
-  roleLabels,
-} from "@/lib/permissions";
+import { canManageAdmins, canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 import Button from "@/components/ui/Button/Button";
@@ -30,13 +27,21 @@ import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
 import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
 
-export const metadata: Metadata = { title: "Налаштування — Family Budget" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("settings");
+
+  return { title: `${t("title")} — Family Budget` };
+}
 
 const sum = (items: SettingsItem[]): number =>
   items.reduce((total, item) => total + item.amount, 0);
 
 export default async function SettingsPage() {
-  const user = await requireUser();
+  const [t, tc, user] = await Promise.all([
+    getTranslations("settings"),
+    getTranslations("common"),
+    requireUser(),
+  ]);
   const data = await getSettingsData(user);
 
   const isAdmin = canManageSettings(user.role);
@@ -47,7 +52,7 @@ export default async function SettingsPage() {
 
   const renderItems = (items: SettingsItem[]) =>
     items.length === 0 ? (
-      <p className={styles.empty}>Поки порожньо</p>
+      <p className={styles.empty}>{t("empty")}</p>
     ) : (
       <ul>
         {items.map((item) => (
@@ -61,7 +66,7 @@ export default async function SettingsPage() {
               <IdForm
                 action={deleteBudgetItemAction}
                 id={item.id}
-                label="Видалити"
+                label={tc("delete")}
                 variant="danger"
                 icon="trash"
                 size="sm"
@@ -73,10 +78,10 @@ export default async function SettingsPage() {
     );
 
   const itemFields = [
-    { name: "title", label: "Назва", maxLength: 100 },
+    { name: "title", label: t("itemTitle"), maxLength: 100 },
     {
       name: "amount",
-      label: "Сума, ₴",
+      label: t("itemAmount"),
       type: "number" as const,
       inputMode: "decimal" as const,
       step: "0.01",
@@ -90,27 +95,27 @@ export default async function SettingsPage() {
         <Header displayName={user.displayName} />
 
         <Link href="/" className={styles.back}>
-          ← На головну
+          {tc("back")}
         </Link>
 
-        <h1 className={styles.title}>Налаштування</h1>
+        <h1 className={styles.title}>{t("title")}</h1>
 
         <div className={styles.grid}>
           {isAdmin && pending.length > 0 && (
-            <Section title="Заявки на приєднання" wide>
+            <Section title={t("requests")} wide>
               <ul>
                 {pending.map((member) => (
                   <ItemRow key={member.id} title={member.displayName}>
                     <IdForm
                       action={approveMemberAction}
                       id={member.id}
-                      label="Прийняти"
+                      label={t("approve")}
                       variant="primary"
                     />
                     <IdForm
                       action={rejectMemberAction}
                       id={member.id}
-                      label="Відхилити"
+                      label={t("reject")}
                       variant="danger"
                     />
                   </ItemRow>
@@ -118,17 +123,15 @@ export default async function SettingsPage() {
               </ul>
             </Section>
           )}
+
           {isAdmin && data.inviteCode && (
-            <Section
-              title="Запрошення в сім’ю"
-              description="Передайте код людині, яка має приєднатись. Вхід у сім’ю лише за кодом, а заявку потрібно підтвердити."
-            >
+            <Section title={t("inviteTitle")} description={t("inviteText")}>
               <p className={styles.code}>{formatInviteCode(data.inviteCode)}</p>
 
               {isOwner && (
                 <form action={regenerateInviteCodeAction}>
                   <Button type="submit" variant="secondary" size="sm">
-                    Згенерувати новий код
+                    {t("regenerateCode")}
                   </Button>
                 </form>
               )}
@@ -137,8 +140,10 @@ export default async function SettingsPage() {
 
           {isOwner && (
             <Section
-              title="Доходи"
-              description={`Разом: ${formatCurrency(sum(data.income))}. Наприклад: зарплата, аванс.`}
+              title={t("income")}
+              description={t("incomeDescription", {
+                total: formatCurrency(sum(data.income)),
+              })}
             >
               {renderItems(data.income)}
 
@@ -146,15 +151,17 @@ export default async function SettingsPage() {
                 action={addBudgetItemAction}
                 hidden={{ type: "income" }}
                 fields={itemFields}
-                submitLabel="Додати дохід"
+                submitLabel={t("addIncome")}
               />
             </Section>
           )}
 
           {isOwner && (
             <Section
-              title="Постійні витрати"
-              description={`Разом: ${formatCurrency(sum(data.fixed))}. Наприклад: квартплата, кредит.`}
+              title={t("fixed")}
+              description={t("fixedDescription", {
+                total: formatCurrency(sum(data.fixed)),
+              })}
             >
               {renderItems(data.fixed)}
 
@@ -162,30 +169,30 @@ export default async function SettingsPage() {
                 action={addBudgetItemAction}
                 hidden={{ type: "fixed" }}
                 fields={itemFields}
-                submitLabel="Додати витрату"
+                submitLabel={t("addFixed")}
               />
             </Section>
           )}
 
           {isAdmin && (
             <Section
-              title="Розділи й категорії"
-              description="Натисніть на розділ, щоб розгорнути або згорнути його. Категорію з витратами можна лише приховати (значок ока), решту можна видалити."
+              title={t("groupsTitle")}
+              description={t("groupsText")}
               wide
             >
               {data.groups.length > 0 ? (
                 <CategoryList groups={data.groups} />
               ) : (
-                <p className={styles.empty}>Розділів ще немає</p>
+                <p className={styles.empty}>{t("noGroups")}</p>
               )}
 
               <AddInline
                 action={addGroupAction}
                 variant="primary"
-                buttonLabel="Новий розділ"
-                fieldLabel="Назва нового розділу"
-                placeholder="Назва розділу"
-                submitLabel="Додати розділ"
+                buttonLabel={t("newGroup")}
+                fieldLabel={t("newGroupLabel")}
+                placeholder={t("newGroupPlaceholder")}
+                submitLabel={t("addGroup")}
               >
                 <IconPicker />
               </AddInline>
@@ -193,13 +200,13 @@ export default async function SettingsPage() {
           )}
 
           {isAdmin && (
-            <Section title="Учасники" wide>
+            <Section title={t("members")} wide>
               <ul>
                 {active.map((member) => (
                   <ItemRow
                     key={member.id}
                     title={member.displayName}
-                    meta={roleLabels[member.role]}
+                    meta={t(`roles.${member.role}`)}
                   >
                     {isOwner && member.role !== "owner" && (
                       <IdForm
@@ -210,8 +217,8 @@ export default async function SettingsPage() {
                         }}
                         label={
                           member.role === "admin"
-                            ? "Забрати права керуючого"
-                            : "Зробити керуючим"
+                            ? t("revokeAdmin")
+                            : t("makeAdmin")
                         }
                       />
                     )}

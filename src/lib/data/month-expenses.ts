@@ -27,32 +27,40 @@ export type MonthExpensesData = {
   days: MonthDay[];
 };
 
+type MonthExpensesOptions = {
+  // Тег для Intl: uk-UA або en-US
+  locale: string;
+  // Назва для витрат, категорію яких видалено
+  uncategorizedLabel: string;
+};
+
 type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
-
-const timeFormatter = new Intl.DateTimeFormat("uk-UA", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
-
-// Дата вже "календарна" (YYYY-MM-DD), тому форматуємо в UTC, щоб не зсунути день
-const dayFormatter = new Intl.DateTimeFormat("uk-UA", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-
-const monthFormatter = new Intl.DateTimeFormat("uk-UA", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export async function getMonthExpensesData(
   user: CurrentUser,
+  { locale, uncategorizedLabel }: MonthExpensesOptions,
 ): Promise<MonthExpensesData> {
   await connectDB();
+
+  const timeFormatter = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  });
+
+  // Дата вже "календарна" (YYYY-MM-DD), тому форматуємо в UTC, щоб не зсунути день
+  const dayFormatter = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+
+  const monthFormatter = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
   const familyId = new Types.ObjectId(user.familyId);
   const today = getTodayIso();
@@ -91,7 +99,7 @@ export async function getMonthExpensesData(
       id: row._id.toString(),
       time: timeFormatter.format(row.createdAt),
       amount: row.amount,
-      categoryName: names.get(row.categoryId.toString()) ?? "Без категорії",
+      categoryName: names.get(row.categoryId.toString()) ?? uncategorizedLabel,
     });
   }
 

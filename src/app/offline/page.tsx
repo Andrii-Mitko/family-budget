@@ -1,7 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import styles from "./page.module.css";
 
-export default function OfflinePage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("offline");
+
+  return { title: `${t("title")} — Family Budget` };
+}
+
+export default async function OfflinePage() {
+  const t = await getTranslations("offline");
+
   return (
     <main className={styles.main}>
       <div className={styles.card}>
@@ -24,15 +34,12 @@ export default function OfflinePage() {
           </svg>
         </span>
 
-        <h1>Немає підключення</h1>
+        <h1>{t("title")}</h1>
 
-        <p>
-          Перевірте підключення до інтернету та спробуйте відкрити Family Budget
-          ще раз.
-        </p>
+        <p>{t("text")}</p>
 
         <Link href="/" className={styles.button}>
-          Спробувати ще раз
+          {t("retry")}
         </Link>
       </div>
     </main>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { deleteExpenseAction } from "@/actions/expenses";
 import CategoryPicker from "@/components/forms/CategoryPicker/CategoryPicker";
 import Header from "@/components/layout/Header/Header";
@@ -12,10 +13,18 @@ import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 import IdForm from "@/components/forms/IdForm/IdForm";
 
-export const metadata: Metadata = { title: "Додати витрати — Family Budget" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("expenses");
+
+  return { title: `${t("title")} — Family Budget` };
+}
 
 export default async function ExpensesPage() {
-  const user = await requireUser();
+  const [t, tc, user] = await Promise.all([
+    getTranslations("expenses"),
+    getTranslations("common"),
+    requireUser(),
+  ]);
   const data = await getExpensesPageData(user);
   const isAdmin = canManageSettings(user.role);
 
@@ -25,35 +34,37 @@ export default async function ExpensesPage() {
         <Header displayName={user.displayName} />
 
         <Link href="/" className={styles.back}>
-          ← На головну
+          {tc("back")}
         </Link>
 
-        <h1 className={styles.title}>Додати витрати</h1>
+        <h1 className={styles.title}>{t("title")}</h1>
 
         <div className={styles.stack}>
-          <Section title="Оберіть категорію">
+          <Section title={t("pickCategory")}>
             {data.groups.length > 0 ? (
               <CategoryPicker groups={data.groups} today={getTodayIso()} />
             ) : (
               <p className={styles.empty}>
-                Категорій ще немає.{" "}
+                {t("noCategories")}{" "}
                 {isAdmin ? (
                   <Link href="/settings" className={styles.link}>
-                    Додайте їх у налаштуваннях
+                    {t("addInSettings")}
                   </Link>
                 ) : (
-                  "Керуючий має додати їх у налаштуваннях."
+                  t("askAdmin")
                 )}
               </p>
             )}
           </Section>
 
           <Section
-            title="Сьогодні"
-            description={`Разом: ${formatCurrency(data.dayTotal)}`}
+            title={t("today")}
+            description={t("todayTotal", {
+              total: formatCurrency(data.dayTotal),
+            })}
           >
             {data.expenses.length === 0 ? (
-              <p className={styles.empty}>Витрат ще немає</p>
+              <p className={styles.empty}>{t("noExpenses")}</p>
             ) : (
               <ul>
                 {data.expenses.map((expense) => (
@@ -66,7 +77,7 @@ export default async function ExpensesPage() {
                       <IdForm
                         action={deleteExpenseAction}
                         id={expense.id}
-                        label="Видалити витрату"
+                        label={t("deleteExpense")}
                         variant="danger"
                         icon="trash"
                       />

@@ -1,20 +1,42 @@
 export const TIME_ZONE = "Europe/Kyiv";
 
-const currencyFormatter = new Intl.NumberFormat("uk-UA", {
-  style: "currency",
-  currency: "UAH",
-  maximumFractionDigits: 0,
-});
+const DEFAULT_LOCALE = "uk-UA";
 
-export const formatCurrency = (value: number): string =>
-  currencyFormatter.format(value);
+// Форматтери кешуємо за локаллю, щоб не створювати їх на кожен виклик
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
+
+export const formatCurrency = (
+  value: number,
+  locale: string = DEFAULT_LOCALE,
+): string => {
+  let formatter = currencyFormatters.get(locale);
+
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "UAH",
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 0,
+    });
+    currencyFormatters.set(locale, formatter);
+  }
+
+  return formatter.format(value);
+};
 
 // Сьогоднішня дата у форматі YYYY-MM-DD за київським часом (en-CA дає саме такий формат)
 export const getTodayIso = (): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
 
-// YYYY-MM-DD → DD.MM.YYYY
-export const formatDate = (iso: string): string => {
-  const [year, month, day] = iso.split("-");
-  return `${day}.${month}.${year}`;
-};
+// YYYY-MM-DD → 27.11.2026 (uk) / 11/27/2026 (en)
+export const formatDate = (
+  iso: string,
+  locale: string = DEFAULT_LOCALE,
+): string =>
+  new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    // Дата календарна, UTC не зсуває день
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T12:00:00Z`));

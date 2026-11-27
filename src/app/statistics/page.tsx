@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import Header from "@/components/layout/Header/Header";
 import BreakdownChart from "@/components/statistics/BreakdownChart/BreakdownChart";
 import IncomeFilters from "@/components/statistics/IncomeFilters/IncomeFilters";
@@ -15,7 +16,11 @@ import { expenseParams, incomeParams, toHref } from "@/lib/statistics-params";
 import type { RawParams } from "@/lib/validations/statistics";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { title: "Статистика — Family Budget" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("statistics");
+
+  return { title: `${t("title")} — Family Budget` };
+}
 
 type StatisticsPageProps = {
   searchParams: Promise<RawParams>;
@@ -24,11 +29,13 @@ type StatisticsPageProps = {
 export default async function StatisticsPage({
   searchParams,
 }: StatisticsPageProps) {
-  const user = await requireUser();
-  const { expenses, income } = await getStatistics(
-    user.familyId,
-    await searchParams,
-  );
+  const [t, tc, user, params] = await Promise.all([
+    getTranslations("statistics"),
+    getTranslations("common"),
+    requireUser(),
+    searchParams,
+  ]);
+  const { expenses, income } = await getStatistics(user.familyId, params);
 
   // Кожна форма зберігає параметри сусідньої, щоб відправка не скидала її
   const keepIncome = incomeParams(income.query);
@@ -40,21 +47,21 @@ export default async function StatisticsPage({
         <Header displayName={user.displayName} />
 
         <Link href="/" className={styles.back}>
-          ← На головну
+          {tc("back")}
         </Link>
 
-        <h1 className={styles.title}>Статистика</h1>
+        <h1 className={styles.title}>{t("title")}</h1>
 
         <div className={styles.zones}>
           <StatisticsZone
-            title="Витрати"
+            title={t("expenses")}
             icon="💸"
             tone="expense"
             total={expenses.total}
             period={`${formatDate(expenses.query.from)} – ${formatDate(expenses.query.to)}`}
             count={expenses.count}
-            filterTitle="Фільтр по витратах"
-            emptyText="За цим вибором витрат немає"
+            filterTitle={t("expensesFilter")}
+            emptyText={t("expensesEmpty")}
             filter={
               <StatisticsFilters
                 query={expenses.query}
@@ -66,29 +73,29 @@ export default async function StatisticsPage({
             }
           >
             {expenses.months.length > 1 && (
-              <MonthBars title="По місяцях" rows={expenses.months} />
+              <MonthBars title={t("byMonth")} rows={expenses.months} />
             )}
 
-            <BreakdownChart title="По розділах" rows={expenses.groups} />
+            <BreakdownChart title={t("byGroups")} rows={expenses.groups} />
 
-            <Disclosure summary="Категорії">
+            <Disclosure summary={t("categories")}>
               <StatTable
                 rows={expenses.categories}
                 total={expenses.total}
-                labelHeader="Категорія"
+                labelHeader={t("category")}
               />
             </Disclosure>
           </StatisticsZone>
 
           <StatisticsZone
-            title="Доходи"
+            title={t("income")}
             icon="💰"
             tone="income"
             total={income.total}
             period={`${formatDate(income.query.from)} – ${formatDate(income.query.to)}`}
             count={income.count}
-            filterTitle="Фільтр по доходах"
-            emptyText="За цим вибором доходів немає"
+            filterTitle={t("incomeFilter")}
+            emptyText={t("incomeEmpty")}
             filter={
               <IncomeFilters
                 query={income.query}
@@ -99,10 +106,10 @@ export default async function StatisticsPage({
             }
           >
             {income.months.length > 1 && (
-              <MonthBars title="По місяцях" rows={income.months} />
+              <MonthBars title={t("byMonth")} rows={income.months} />
             )}
 
-            <BreakdownChart title="По статтях" rows={income.items} />
+            <BreakdownChart title={t("byItems")} rows={income.items} />
           </StatisticsZone>
         </div>
       </div>

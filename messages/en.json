@@ -24,5 +24,85 @@
     "invalidEmail": "Invalid email",
     "passwordTooShort": "Password must be at least 8 characters",
     "unknown": "Something went wrong. Please try again"
-  }
+  },
+  "common": {
+    "back": "← Back to home",
+    "delete": "Delete"
+  },
+  "statistics": {
+    "title": "Statistics",
+    "expenses": "Expenses",
+    "expensesFilter": "Expenses filter",
+    "expensesEmpty": "No expenses for this selection",
+    "income": "Income",
+    "incomeFilter": "Income filter",
+    "incomeEmpty": "No income for this selection",
+    "byMonth": "By month",
+    "byGroups": "By groups",
+    "byItems": "By items",
+    "categories": "Categories",
+    "category": "Category"
+  },
+  "settings": {
+    "title": "Settings",
+    "empty": "Nothing here yet",
+    "itemTitle": "Title",
+    "itemAmount": "Amount, ₴",
+    "requests": "Join requests",
+    "approve": "Approve",
+    "reject": "Reject",
+    "inviteTitle": "Family invitation",
+    "inviteText": "Share the code with the person who should join. Joining is possible only with the code, and the request must be approved.",
+    "regenerateCode": "Generate new code",
+    "income": "Income",
+    "incomeDescription": "Total: {total}. For example: salary, advance.",
+    "addIncome": "Add income",
+    "fixed": "Fixed expenses",
+    "fixedDescription": "Total: {total}. For example: rent, loan.",
+    "addFixed": "Add expense",
+    "groupsTitle": "Groups and categories",
+    "groupsText": "Tap a group to expand or collapse it. A category with expenses can only be hidden (eye icon), the rest can be deleted.",
+    "noGroups": "No groups yet",
+    "newGroup": "New group",
+    "newGroupLabel": "New group name",
+    "newGroupPlaceholder": "Group name",
+    "addGroup": "Add group",
+    "members": "Members",
+    "makeAdmin": "Make manager",
+    "revokeAdmin": "Remove manager rights",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Manager",
+      "member": "Member"
+    }
+  },
+  "pending": {
+    "metaTitle": "Pending",
+    "rejectedTitle": "Request rejected",
+    "rejectedText": "The family administrator rejected your request.",
+    "waitingTitle": "Waiting for approval",
+    "waitingText": "The family administrator must approve your request. After that you will get access to the budget."
+  },
+  "offline": {
+    "title": "No connection",
+    "text": "Check your internet connection and try opening Family Budget again.",
+    "retry": "Try again"
+  },
+  "month": {
+    "metaTitle": "Monthly expenses",
+    "count": "Entries: {count}",
+    "empty": "No expenses this month yet"
+  },
+  "expenses": {
+    "title": "Add expenses",
+    "pickCategory": "Choose a category",
+    "noCategories": "No categories yet.",
+    "addInSettings": "Add them in settings",
+    "askAdmin": "A manager must add them in settings.",
+    "today": "Today",
+    "todayTotal": "Total: {total}",
+    "noExpenses": "No expenses yet",
+    "deleteExpense": "Delete expense"
+  },
+  "uncategorized": "Uncategorized"
 }
