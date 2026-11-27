@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { zakon } from "./fonts";
 import "./globals.css";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
+import NextTopLoader from "nextjs-toploader";
 
 export const metadata: Metadata = {
   title: "Family Budget",
@@ -27,6 +28,12 @@ export default function RootLayout({
       <body>
         <ServiceWorkerRegistration />
         {children}
+        <NextTopLoader
+          color="var(--color-accent)"
+          height={3}
+          showSpinner={false}
+          shadow={false}
+        />
       </body>
     </html>
   );
