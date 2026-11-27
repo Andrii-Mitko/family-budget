@@ -104,5 +104,10 @@
     "noExpenses": "No expenses yet",
     "deleteExpense": "Delete expense"
   },
+  "home": {
+    "dailyLimit": "Limit for today",
+    "remaining": "{remaining} left until {date}",
+    "navigation": "Main navigation"
+  },
   "uncategorized": "Uncategorized"
 }

@@ -104,5 +104,11 @@
     "noExpenses": "Витрат ще немає",
     "deleteExpense": "Видалити витрату"
   },
+  "home": {
+  "dailyLimit": "Ліміт на сьогодні",
+  "remaining": "Залишилось {remaining} до {date}",
+  "navigation": "Основна навігація"
+},
   "uncategorized": "Без категорії"
+  
 }
