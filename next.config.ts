@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     // За замовчуванням ліміт 1 МБ, фото не пройде
     serverActions: { bodySizeLimit: "5mb" },
   },
+  reactCompiler: true,
 };
 
 export default nextConfig;

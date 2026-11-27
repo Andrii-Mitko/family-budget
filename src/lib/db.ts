@@ -1,14 +1,5 @@
-import { attachDatabasePool } from "@vercel/functions";
 import mongoose from "mongoose";
-
-const uri = process.env.MONGODB_URI;
-
-if (!uri) {
-  throw new Error("Не задано MONGODB_URI у .env.local");
-}
-
-// Після перевірки тип звужено до string
-const MONGODB_URI: string = uri;
+import { mongoClient } from "@/lib/mongo-client";
 
 type MongooseCache = {
   conn: typeof mongoose | null;
@@ -26,22 +17,16 @@ export async function connectDB(): Promise<typeof mongoose> {
     return cache.conn;
   }
 
-  cache.promise ??= mongoose
-    .connect(MONGODB_URI, {
-      maxIdleTimeMS: 5000,
-      serverSelectionTimeoutMS: 10_000,
-      connectTimeoutMS: 10_000,
-      bufferCommands: false,
-    })
-    .then((instance) => {
-      attachDatabasePool(instance.connection.getClient());
-      return instance;
-    });
+  // Mongoose використовує той самий клієнт, що й better-auth
+  cache.promise ??= mongoClient.connect().then(() => {
+    mongoose.connection.setClient(mongoClient);
+    return mongoose;
+  });
 
   try {
     cache.conn = await cache.promise;
   } catch (error) {
-    // Невдале підключення не кешуємо, інакше екземпляр залишиться зламаним
+    // Невдале підключення не кешуємо
     cache.promise = null;
     throw error;
   }
