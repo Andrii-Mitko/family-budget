@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Settings } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
+import { intlLocales, isLocale, defaultLocale } from "@/i18n/config";
 import styles from "./Header.module.css";
 import Avatar from "@/components/ui/Avatar/Avatar";
 import { getCurrentUser } from "@/lib/session";
@@ -16,8 +18,15 @@ export default async function Header({
   displayName,
   pendingCount = 0,
 }: HeaderProps) {
-  const user = await getCurrentUser();
-  const today = new Intl.DateTimeFormat("uk-UA", {
+  const [t, locale, user] = await Promise.all([
+    getTranslations("header"),
+    getLocale(),
+    getCurrentUser(),
+  ]);
+
+  const intlLocale = intlLocales[isLocale(locale) ? locale : defaultLocale];
+
+  const today = new Intl.DateTimeFormat(intlLocale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -57,8 +66,8 @@ export default async function Header({
         className={styles.settings}
         aria-label={
           pendingCount > 0
-            ? `Налаштування, нових заявок: ${pendingCount}`
-            : "Налаштування"
+            ? t("settingsWithPending", { count: pendingCount })
+            : t("settings")
         }
       >
         <Settings

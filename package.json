@@ -19,6 +19,7 @@
     "mongodb": "^7.9.1",
     "mongoose": "^9.12.3",
     "next": "^16.4.6",
+    "next-intl": "^4.16.2",
     "nextjs-toploader": "^3.9.17",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

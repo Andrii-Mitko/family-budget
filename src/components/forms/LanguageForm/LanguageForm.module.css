@@ -1,0 +1,35 @@
+.label {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5rem;
+}
+
+.select {
+  padding-top: 0.625rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.625rem;
+  padding-left: 0.75rem;
+  background-color: transparent;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border, #e5e7eb);
+  border-right-color: var(--color-border, #e5e7eb);
+  border-bottom-color: var(--color-border, #e5e7eb);
+  border-left-color: var(--color-border, #e5e7eb);
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .select {
+    max-width: 20rem;
+  }
+}

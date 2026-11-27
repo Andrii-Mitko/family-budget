@@ -3,6 +3,8 @@ import { zakon } from "./fonts";
 import "./globals.css";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import NextTopLoader from "nextjs-toploader";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 
 export const metadata: Metadata = {
   title: "Family Budget",
@@ -18,22 +20,24 @@ export const viewport: Viewport = {
   themeColor: "#111827",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="uk" className={zakon.variable}>
+    <html lang={locale} className={zakon.variable}>
       <body>
-        <ServiceWorkerRegistration />
-        {children}
         <NextTopLoader
           color="var(--color-accent)"
           height={3}
           showSpinner={false}
           shadow={false}
         />
+        <ServiceWorkerRegistration />
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { useActionState, useId, type ComponentPropsWithoutRef } from "react";
 import { Check, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
@@ -50,11 +51,21 @@ export default function ActionForm({
   submitIcon,
 }: ActionFormProps) {
   const uid = useId();
+  const t = useTranslations("errors");
   const [state, formAction, pending] = useActionState(action, initialState);
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
   const Icon = submitIcon ? icons[submitIcon] : null;
+
+  // Код помилки → переклад; невідомий код показуємо як є
+  const translateError = (code: string | undefined): string | undefined => {
+    if (!code) {
+      return undefined;
+    }
+
+    return t.has(code) ? t(code) : code;
+  };
 
   return (
     <form
@@ -74,7 +85,7 @@ export default function ActionForm({
             name={name}
             id={`${uid}-${name}`}
             defaultValue={values[name] ?? defaultValue}
-            error={errors[name]?.[0]}
+            error={translateError(errors[name]?.[0])}
             required
             {...field}
           />
@@ -82,7 +93,7 @@ export default function ActionForm({
 
         {state.error && (
           <p role="alert" className={styles.error}>
-            {state.error}
+            {translateError(state.error)}
           </p>
         )}
       </div>

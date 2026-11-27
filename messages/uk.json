@@ -1,0 +1,28 @@
+{
+  "profile": {
+    "metaTitle": "Профіль",
+    "back": "← На головну",
+    "title": "Профіль",
+    "avatar": "Аватар",
+    "name": "Ім’я",
+    "nameLabel": "Ваше ім’я",
+    "saveName": "Зберегти ім’я",
+    "languageTitle": "Мова",
+    "language": "Мова інтерфейсу",
+    "account": "Акаунт"
+  },
+  "header": {
+    "settings": "Налаштування",
+    "settingsWithPending": "Налаштування, нових заявок: {count}"
+  },
+  "account": {
+    "logout": "Вийти"
+  },
+  "errors": {
+    "required": "Обов’язкове поле",
+    "nameTooLong": "Ім’я занадто довге",
+    "invalidEmail": "Некоректний email",
+    "passwordTooShort": "Пароль має містити щонайменше 8 символів",
+    "unknown": "Щось пішло не так. Спробуйте ще раз"
+  }
+}

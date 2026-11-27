@@ -1,0 +1,28 @@
+{
+  "profile": {
+    "metaTitle": "Profile",
+    "back": "← Back to home",
+    "title": "Profile",
+    "avatar": "Avatar",
+    "name": "Name",
+    "nameLabel": "Your name",
+    "saveName": "Save name",
+    "languageTitle": "Language",
+    "language": "Interface language",
+    "account": "Account"
+  },
+  "header": {
+    "settings": "Settings",
+    "settingsWithPending": "Settings, new requests: {count}"
+  },
+  "account": {
+    "logout": "Log out"
+  },
+  "errors": {
+    "required": "This field is required",
+    "nameTooLong": "Name is too long",
+    "invalidEmail": "Invalid email",
+    "passwordTooShort": "Password must be at least 8 characters",
+    "unknown": "Something went wrong. Please try again"
+  }
+}

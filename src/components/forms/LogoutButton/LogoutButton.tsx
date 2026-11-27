@@ -1,11 +1,14 @@
+import { getTranslations } from "next-intl/server";
 import { logoutAction } from "@/actions/auth";
 import Button from "@/components/ui/Button/Button";
 
-export default function LogoutButton() {
+export default async function LogoutButton() {
+  const t = await getTranslations("account");
+
   return (
     <form action={logoutAction}>
       <Button type="submit" variant="secondary">
-        Вийти
+        {t("logout")}
       </Button>
     </form>
   );
