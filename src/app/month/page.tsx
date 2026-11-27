@@ -47,7 +47,7 @@ export default async function MonthPage() {
         ) : (
           <div className={styles.days}>
             {data.days.map((day) => (
-              <DayGroup key={day.date} day={day} />
+              <DayGroup key={day.date} day={day} locale={locale} />
             ))}
           </div>
         )}

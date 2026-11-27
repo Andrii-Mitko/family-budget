@@ -102,13 +102,27 @@
     "today": "Сьогодні",
     "todayTotal": "Разом: {total}",
     "noExpenses": "Витрат ще немає",
-    "deleteExpense": "Видалити витрату"
+    "deleteExpense": "Видалити витрату",
+    "uncategorized": "Без категорії"
   },
   "home": {
-  "dailyLimit": "Ліміт на сьогодні",
-  "remaining": "Залишилось {remaining} до {date}",
-  "navigation": "Основна навігація"
-},
+    "dailyLimit": "Ліміт на сьогодні",
+    "remaining": "Залишилось {remaining} до {date}",
+    "navigation": "Основна навігація"
+  },
+  "nav": {
+    "expenses": {
+      "title": "Додати витрати",
+      "description": "Оберіть категорію й введіть суму"
+    },
+    "month": {
+      "title": "Витрати за місяць",
+      "description": "Усі записи поточного місяця по днях"
+    },
+    "statistics": {
+      "title": "Статистика",
+      "description": "Витрати за період, категоріями та розділами"
+    }
+  },
   "uncategorized": "Без категорії"
-  
 }

@@ -6,12 +6,15 @@ type BalanceCardProps = {
   label: string;
   amount: number;
   description: string;
+  // Тег для Intl: uk-UA або en-US
+  locale?: string;
 };
 
 export default function BalanceCard({
   label,
   amount,
   description,
+  locale,
 }: BalanceCardProps) {
   // Унікальний id, бо на сторінці може бути кілька карток
   const titleId = useId();
@@ -27,7 +30,7 @@ export default function BalanceCard({
           {label}
         </p>
 
-        <p className={styles.amount}>{formatCurrency(amount)}</p>
+        <p className={styles.amount}>{formatCurrency(amount, locale)}</p>
 
         <p className={styles.description}>{description}</p>
       </div>

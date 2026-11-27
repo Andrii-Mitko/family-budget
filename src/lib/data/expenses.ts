@@ -29,18 +29,26 @@ export type ExpensesPageData = {
   dayTotal: number;
 };
 
-type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
+type ExpensesPageOptions = {
+  // Тег для Intl: uk-UA або en-US
+  locale: string;
+  // Назва для витрат, категорію яких видалено
+  uncategorizedLabel: string;
+};
 
-const timeFormatter = new Intl.DateTimeFormat("uk-UA", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
+type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
 
 export async function getExpensesPageData(
   user: CurrentUser,
+  { locale, uncategorizedLabel }: ExpensesPageOptions,
 ): Promise<ExpensesPageData> {
   await connectDB();
+
+  const timeFormatter = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  });
 
   const familyId = new Types.ObjectId(user.familyId);
 
@@ -84,7 +92,7 @@ export async function getExpensesPageData(
       .filter((group) => group.categories.length > 0),
     expenses: rows.map((row) => ({
       id: row._id.toString(),
-      categoryName: names.get(row.categoryId.toString()) ?? "Без категорії",
+      categoryName: names.get(row.categoryId.toString()) ?? uncategorizedLabel,
       amount: row.amount,
       authorName: row.createdByName,
       time: timeFormatter.format(row.createdAt),

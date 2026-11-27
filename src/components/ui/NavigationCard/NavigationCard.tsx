@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { NavigationItem } from "@/lib/navigation";
 import styles from "./NavigationCard.module.css";
+import type { NavigationCardProps } from "@/lib/navigation";
 
 export default function NavigationCard({
   title,
@@ -10,7 +10,7 @@ export default function NavigationCard({
   icon: Icon,
   tone,
   badge,
-}: NavigationItem) {
+}: NavigationCardProps) {
   return (
     <Link href={href} className={styles.link} data-tone={tone}>
       <span className={styles.icon} aria-hidden="true">

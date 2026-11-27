@@ -12,6 +12,7 @@ import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 import IdForm from "@/components/forms/IdForm/IdForm";
+import { getIntlLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("expenses");
@@ -20,12 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ExpensesPage() {
-  const [t, tc, user] = await Promise.all([
+  const [t, tc, user, locale] = await Promise.all([
     getTranslations("expenses"),
     getTranslations("common"),
     requireUser(),
+    getIntlLocale(),
   ]);
-  const data = await getExpensesPageData(user);
+  const data = await getExpensesPageData(user, {
+    locale,
+    uncategorizedLabel: t("uncategorized"),
+  });
   const isAdmin = canManageSettings(user.role);
 
   return (

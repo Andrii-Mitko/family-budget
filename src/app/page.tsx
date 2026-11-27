@@ -34,6 +34,7 @@ export default async function Home() {
         <BalanceCard
           label={t("dailyLimit")}
           amount={overview.dailyLimit}
+          locale={locale}
           description={t("remaining", {
             remaining: formatCurrency(overview.remaining, locale),
             date: formatDate(overview.endDate, locale),
@@ -43,9 +44,13 @@ export default async function Home() {
         <section className={styles.navigation}>
           <nav aria-label={t("navigation")}>
             <ul className={styles.navigationList}>
-              {navigation.map((item) => (
+              {navigation.map(({ key, ...item }) => (
                 <li key={item.href}>
-                  <NavigationCard {...item} />
+                  <NavigationCard
+                    {...item}
+                    title={t(`nav.${key}.title`)}
+                    description={t(`nav.${key}.description`)}
+                  />
                 </li>
               ))}
             </ul>

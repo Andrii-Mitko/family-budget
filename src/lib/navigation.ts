@@ -2,9 +2,12 @@ import { CalendarDays, ChartColumn, Plus, type LucideIcon } from "lucide-react";
 
 export type NavigationTone = "green" | "cyan" | "orange" | "violet";
 
+// Ключі з messages → home.nav
+export type NavigationKey = "expenses" | "month" | "statistics";
+
+// Дані для меню: без текстів, вони беруться з messages
 export type NavigationItem = {
-  title: string;
-  description: string;
+  key: NavigationKey;
   href: string;
   icon: LucideIcon;
   // Колір іконки та підсвітки картки
@@ -12,24 +15,17 @@ export type NavigationItem = {
   badge?: number;
 };
 
+// Те, що отримує сама картка
+export type NavigationCardProps = Omit<NavigationItem, "key"> & {
+  title: string;
+  description: string;
+};
+
 export const navigation: NavigationItem[] = [
+  { key: "expenses", href: "/expenses", icon: Plus, tone: "green" },
+  { key: "month", href: "/month", icon: CalendarDays, tone: "cyan" },
   {
-    title: "Додати витрати",
-    description: "Оберіть категорію й введіть суму",
-    href: "/expenses",
-    icon: Plus,
-    tone: "green",
-  },
-  {
-    title: "Витрати за місяць",
-    description: "Усі записи поточного місяця по днях",
-    href: "/month",
-    icon: CalendarDays,
-    tone: "cyan",
-  },
-  {
-    title: "Статистика",
-    description: "Витрати за період, категоріями та розділами",
+    key: "statistics",
     href: "/statistics",
     icon: ChartColumn,
     tone: "orange",
