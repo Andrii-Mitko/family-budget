@@ -1,3 +1,15 @@
+.root {
+  display: grid;
+  row-gap: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+  column-gap: 0.5rem;
+}
+
 .list {
   display: grid;
   align-items: start;

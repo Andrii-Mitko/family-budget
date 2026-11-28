@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Button from "@/components/ui/Button/Button";
 import styles from "./FacetFilter.module.css";
 
 export type FacetItem = { id: string; label: string };
@@ -60,6 +61,22 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
+  const buildSelection = (getSelection: (facet: Facet) => Selection) =>
+    Object.fromEntries(facets.map((facet) => [facet.id, getSelection(facet)]));
+
+  // Для розділів з allName вибираємо розділ цілим, для решти всі пункти
+  const selectAll = () =>
+    setSelection(
+      buildSelection((facet) =>
+        facet.allName
+          ? { all: true, ids: [] }
+          : { all: false, ids: facet.items.map((item) => item.id) },
+      ),
+    );
+
+  const clearAll = () =>
+    setSelection(buildSelection(() => ({ all: false, ids: [] })));
+
   const toggleAll = (facet: Facet, checked: boolean) => {
     if (facet.allName) {
       update(facet.id, { all: checked, ids: [] });
@@ -92,99 +109,110 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
   };
 
   return (
-    <div className={styles.list}>
-      {facets.map((facet) => {
-        const current = selection[facet.id];
-        const selectedCount = current.all
-          ? facet.items.length
-          : current.ids.length;
-        const isAllChecked =
-          current.all ||
-          (facet.items.length > 0 && selectedCount === facet.items.length);
-        const isPartial = !isAllChecked && selectedCount > 0;
-        const isOpen = expanded.includes(facet.id);
-        const panelId = `${uid}-${facet.id}`;
+    <div className={styles.root}>
+      <div className={styles.actions}>
+        <Button type="button" variant="secondary" size="sm" onClick={selectAll}>
+          {t("selectAll")}
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={clearAll}>
+          {t("clearAll")}
+        </Button>
+      </div>
 
-        return (
-          <div key={facet.id} className={styles.facet}>
-            {/* Значення форми беремо зі стану, тому згорнутий розділ теж відправляється */}
-            {current.all && facet.allName ? (
-              <input
-                type="hidden"
-                name={facet.allName}
-                value={facet.allValue}
-              />
-            ) : (
-              current.ids.map((id) => (
+      <div className={styles.list}>
+        {facets.map((facet) => {
+          const current = selection[facet.id];
+          const selectedCount = current.all
+            ? facet.items.length
+            : current.ids.length;
+          const isAllChecked =
+            current.all ||
+            (facet.items.length > 0 && selectedCount === facet.items.length);
+          const isPartial = !isAllChecked && selectedCount > 0;
+          const isOpen = expanded.includes(facet.id);
+          const panelId = `${uid}-${facet.id}`;
+
+          return (
+            <div key={facet.id} className={styles.facet}>
+              {/* Значення форми беремо зі стану, тому згорнутий розділ теж відправляється */}
+              {current.all && facet.allName ? (
                 <input
-                  key={id}
                   type="hidden"
-                  name={facet.itemName}
-                  value={id}
+                  name={facet.allName}
+                  value={facet.allValue}
                 />
-              ))
-            )}
-
-            <div className={styles.header}>
-              <label className={styles.allLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={isAllChecked}
-                  ref={(element) => {
-                    if (element) {
-                      element.indeterminate = isPartial;
-                    }
-                  }}
-                  onChange={(event) => toggleAll(facet, event.target.checked)}
-                />
-                <span className={styles.title}>{facet.title}</span>
-              </label>
-
-              {selectedCount > 0 && (
-                <span className={styles.count}>
-                  {selectedCount}/{facet.items.length}
-                </span>
+              ) : (
+                current.ids.map((id) => (
+                  <input
+                    key={id}
+                    type="hidden"
+                    name={facet.itemName}
+                    value={id}
+                  />
+                ))
               )}
 
-              <button
-                type="button"
-                className={styles.toggle}
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                aria-label={t(isOpen ? "collapse" : "expand", {
-                  name: facet.title,
-                })}
-                onClick={() => toggleOpen(facet.id)}
-              >
-                <ChevronDown
-                  className={styles.chevron}
-                  size={20}
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            {isOpen && (
-              <div id={panelId} className={styles.panel}>
-                {facet.items.map((item) => (
-                  <label key={item.id} className={styles.item}>
-                    <input
-                      type="checkbox"
-                      className={styles.checkbox}
-                      checked={current.all || current.ids.includes(item.id)}
-                      onChange={(event) =>
-                        toggleItem(facet, item.id, event.target.checked)
+              <div className={styles.header}>
+                <label className={styles.allLabel}>
+                  <input
+                    type="checkbox"
+                    className={styles.checkbox}
+                    checked={isAllChecked}
+                    ref={(element) => {
+                      if (element) {
+                        element.indeterminate = isPartial;
                       }
-                    />
-                    {item.label}
-                  </label>
-                ))}
+                    }}
+                    onChange={(event) => toggleAll(facet, event.target.checked)}
+                  />
+                  <span className={styles.title}>{facet.title}</span>
+                </label>
+
+                {selectedCount > 0 && (
+                  <span className={styles.count}>
+                    {selectedCount}/{facet.items.length}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  className={styles.toggle}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  aria-label={t(isOpen ? "collapse" : "expand", {
+                    name: facet.title,
+                  })}
+                  onClick={() => toggleOpen(facet.id)}
+                >
+                  <ChevronDown
+                    className={styles.chevron}
+                    size={20}
+                    aria-hidden="true"
+                  />
+                </button>
               </div>
-            )}
-          </div>
-        );
-      })}
+
+              {isOpen && (
+                <div id={panelId} className={styles.panel}>
+                  {facet.items.map((item) => (
+                    <label key={item.id} className={styles.item}>
+                      <input
+                        type="checkbox"
+                        className={styles.checkbox}
+                        checked={current.all || current.ids.includes(item.id)}
+                        onChange={(event) =>
+                          toggleItem(facet, item.id, event.target.checked)
+                        }
+                      />
+                      {item.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
