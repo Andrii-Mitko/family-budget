@@ -25,6 +25,22 @@ const toUtc = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 export const daysBetween = (from: string, to: string): number =>
   Math.round((toUtc(to) - toUtc(from)) / MS_IN_DAY) + 1;
 
+// Середня тривалість місяця в днях
+const DAYS_IN_MONTH = 365.25 / 12;
+
+export const monthsBetween = (from: string, to: string): number =>
+  daysBetween(from, to) / DAYS_IN_MONTH;
+
+// Для періоду коротшого за місяць середнє не рахуємо, воно було б оманливим
+export const averagePerMonth = (
+  total: number,
+  from: string,
+  to: string,
+): number | undefined => {
+  const months = monthsBetween(from, to);
+  return months < 1 ? undefined : total / months;
+};
+
 export function calculateBudget({
   totalIncome,
   totalFixed,

@@ -58,7 +58,9 @@
       "clearAll": "Зняти вибір",
       "reset": "Скинути фільтр",
       "activeCount": "{count, plural, one {# фільтр} few {# фільтри} many {# фільтрів} other {# фільтра}}",
-      "noActive": "без обмежень"
+      "noActive": "без обмежень",
+      "averagePerMonth": "Середнє на місяць",
+      "perMonthValue": "{amount} / міс."
     }
   },
   "settings": {

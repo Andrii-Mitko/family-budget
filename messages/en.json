@@ -58,7 +58,9 @@
       "selectAll": "Select all",
       "clearAll": "Clear selection",
       "activeCount": "{count, plural, one {# filter} other {# filters}}",
-      "noActive": "no restrictions"
+      "noActive": "no restrictions",
+      "averagePerMonth": "Average per month",
+      "perMonthValue": "{amount} / mo"
     }
   },
   "settings": {

@@ -9,6 +9,8 @@ type StatisticsZoneProps = {
   icon: string;
   tone: "expense" | "income";
   total: number;
+  // Середнє за місяць у вибраному періоді, не задано для періоду коротшого за місяць
+  averagePerMonth?: number;
   period: string;
   count: number;
   filterTitle: string;
@@ -26,6 +28,7 @@ export default async function StatisticsZone({
   icon,
   tone,
   total,
+  averagePerMonth,
   period,
   count,
   filterTitle,
@@ -36,6 +39,7 @@ export default async function StatisticsZone({
   children,
 }: StatisticsZoneProps) {
   const t = await getTranslations("statistics.filters");
+  const ts = await getTranslations("statistics");
 
   const summary = (
     <span className={styles.filterSummary}>
@@ -59,6 +63,13 @@ export default async function StatisticsZone({
         </h2>
 
         <p className={styles.amount}>{formatCurrency(total)}</p>
+
+        {averagePerMonth !== undefined && (
+          <p className={styles.average}>
+            {ts("averagePerMonth")}:{" "}
+            <strong>{formatCurrency(averagePerMonth)}</strong>
+          </p>
+        )}
 
         <p className={styles.meta}>
           {period} · записів: {count}

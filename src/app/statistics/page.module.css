@@ -52,6 +52,24 @@
   row-gap: 1.25rem;
 }
 
+.average {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.average strong {
+  color: var(--color-text);
+}
+
+.perMonth {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
 @media (hover: hover) {
   .back:hover {
     color: var(--color-text);

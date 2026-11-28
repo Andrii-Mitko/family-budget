@@ -21,6 +21,7 @@ import {
   toHref,
 } from "@/lib/statistics-params";
 import type { RawParams } from "@/lib/validations/statistics";
+import { averagePerMonth } from "@/lib/budget";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,6 +66,11 @@ export default async function StatisticsPage({
             icon="💸"
             tone="expense"
             total={expenses.total}
+            averagePerMonth={averagePerMonth(
+              expenses.total,
+              expenses.query.from,
+              expenses.query.to,
+            )}
             period={`${formatDate(expenses.query.from)} – ${formatDate(expenses.query.to)}`}
             count={expenses.count}
             filterTitle={t("expensesFilter")}
@@ -95,6 +101,8 @@ export default async function StatisticsPage({
                 rows={expenses.categories}
                 total={expenses.total}
                 labelHeader={t("category")}
+                from={expenses.query.from}
+                to={expenses.query.to}
               />
             </Disclosure>
           </StatisticsZone>
@@ -104,6 +112,11 @@ export default async function StatisticsPage({
             icon="💰"
             tone="income"
             total={income.total}
+            averagePerMonth={averagePerMonth(
+              income.total,
+              income.query.from,
+              income.query.to,
+            )}
             period={`${formatDate(income.query.from)} – ${formatDate(income.query.to)}`}
             count={income.count}
             filterTitle={t("incomeFilter")}

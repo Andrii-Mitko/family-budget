@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import { getTranslations } from "next-intl/server";
+import { averagePerMonth } from "@/lib/budget";
 import type { StatRow } from "@/lib/data/statistics";
 import { formatCurrency } from "@/lib/format";
 import styles from "./StatTable.module.css";
@@ -7,13 +9,19 @@ type StatTableProps = {
   rows: StatRow[];
   total: number;
   labelHeader: string;
+  // Період фільтра, потрібен для середнього на місяць
+  from: string;
+  to: string;
 };
 
-export default function StatTable({
+export default async function StatTable({
   rows,
   total,
   labelHeader,
+  from,
+  to,
 }: StatTableProps) {
+  const t = await getTranslations("statistics");
   const maxAmount = Math.max(...rows.map((row) => row.amount), 0);
 
   return (
@@ -35,6 +43,7 @@ export default function StatTable({
             const percent =
               total > 0 ? Math.round((row.amount / total) * 100) : 0;
             const width = maxAmount > 0 ? (row.amount / maxAmount) * 100 : 0;
+            const average = averagePerMonth(row.amount, from, to);
 
             return (
               <tr key={row.id}>
@@ -57,6 +66,12 @@ export default function StatTable({
                   className={`${styles.cell} ${styles.right} ${styles.amount}`}
                 >
                   {formatCurrency(row.amount)}
+
+                  {average !== undefined && (
+                    <span className={styles.perMonth}>
+                      {t("perMonthValue", { amount: formatCurrency(average) })}
+                    </span>
+                  )}
                 </td>
               </tr>
             );
