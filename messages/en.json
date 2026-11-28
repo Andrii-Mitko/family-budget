@@ -41,7 +41,21 @@
     "byGroups": "By groups",
     "byItems": "By items",
     "categories": "Categories",
-    "category": "Category"
+    "category": "Category",
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "hint": "Select a whole group or individual categories. If nothing is selected, everything is included.",
+      "incomeHint": "Select individual income items. If nothing is selected, everything is included.",
+      "incomeItems": "Income items",
+      "show": "Show",
+      "reset": "Reset",
+      "fixed": "Fixed expenses",
+      "hiddenGroup": "(hidden)",
+      "hiddenCategory": "(hidden)",
+      "expand": "Expand: {name}",
+      "collapse": "Collapse: {name}"
+    }
   },
   "settings": {
     "title": "Settings",
