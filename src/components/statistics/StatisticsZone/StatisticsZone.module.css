@@ -70,3 +70,24 @@
   color: var(--color-text-secondary);
   text-align: center;
 }
+
+.filterSummary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  row-gap: 0.125rem;
+  min-width: 0;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.filterMeta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* Фільтр застосовано: підсвічуємо кольором зони */
+.filterMeta[data-active="true"] {
+  color: var(--zone-color);
+}

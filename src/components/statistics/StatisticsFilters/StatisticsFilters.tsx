@@ -83,7 +83,9 @@ export default async function StatisticsFilters({
       )}
 
       <div className={styles.actions}>
-        <Button type="submit">{t("show")}</Button>
+        <Button type="submit" variant="primary">
+          {t("show")}
+        </Button>
 
         <Link href={resetHref} className={styles.reset}>
           {t("reset")}

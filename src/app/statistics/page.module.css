@@ -9,17 +9,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  column-gap: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0.625rem 1rem;
+  padding-top: 0.625rem;
+  padding-right: 1rem;
+  padding-bottom: 0.625rem;
+  padding-left: 1rem;
 
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-secondary);
+  text-decoration-line: none;
 
-  border: 1px solid var(--color-border);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
   border-radius: 0.5rem;
-  text-decoration: none;
 
   transition:
     color 0.2s ease,
@@ -35,17 +49,22 @@
 .zones {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  row-gap: 1.25rem;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--color-text);
+    background-color: var(--color-background-secondary);
+    border-top-color: var(--color-primary);
+    border-right-color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+    border-left-color: var(--color-primary);
+  }
 }
 
 @media (min-width: 768px) {
   .main {
     padding-top: 2.5rem;
-  }
-
-  .back:hover {
-    color: var(--color-text);
-    border-color: var(--color-primary);
-    background-color: var(--color-background-secondary);
   }
 }

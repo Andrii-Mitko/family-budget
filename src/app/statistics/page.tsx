@@ -12,7 +12,14 @@ import Disclosure from "@/components/ui/Disclosure/Disclosure";
 import { getStatistics } from "@/lib/data/statistics";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
-import { expenseParams, incomeParams, toHref } from "@/lib/statistics-params";
+import {
+  countExpenseFilters,
+  countIncomeFilters,
+  expenseParams,
+  formatShortRange,
+  incomeParams,
+  toHref,
+} from "@/lib/statistics-params";
 import type { RawParams } from "@/lib/validations/statistics";
 import styles from "./page.module.css";
 
@@ -61,6 +68,11 @@ export default async function StatisticsPage({
             period={`${formatDate(expenses.query.from)} – ${formatDate(expenses.query.to)}`}
             count={expenses.count}
             filterTitle={t("expensesFilter")}
+            filterRange={formatShortRange(
+              expenses.query.from,
+              expenses.query.to,
+            )}
+            activeFilters={countExpenseFilters(expenses.query)}
             emptyText={t("expensesEmpty")}
             filter={
               <StatisticsFilters
@@ -95,6 +107,8 @@ export default async function StatisticsPage({
             period={`${formatDate(income.query.from)} – ${formatDate(income.query.to)}`}
             count={income.count}
             filterTitle={t("incomeFilter")}
+            filterRange={formatShortRange(income.query.from, income.query.to)}
+            activeFilters={countIncomeFilters(income.query)}
             emptyText={t("incomeEmpty")}
             filter={
               <IncomeFilters

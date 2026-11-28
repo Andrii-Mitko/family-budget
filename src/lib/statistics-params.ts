@@ -24,3 +24,19 @@ export const toHref = (params: ParamList): string => {
   const search = new URLSearchParams(params).toString();
   return search ? `/statistics?${search}` : "/statistics";
 };
+
+export const countExpenseFilters = (query: StatisticsQuery): number =>
+  query.groupIds.length +
+  query.categoryIds.length +
+  query.fixedIds.length +
+  (query.includeFixed ? 1 : 0);
+
+export const countIncomeFilters = (query: IncomeQuery): number =>
+  query.itemIds.length;
+
+// "2026-11-01" -> "01.11"
+const shortDate = (iso: string): string =>
+  `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+
+export const formatShortRange = (from: string, to: string): string =>
+  `${shortDate(from)}–${shortDate(to)}`;

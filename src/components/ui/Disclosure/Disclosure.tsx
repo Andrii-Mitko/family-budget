@@ -15,6 +15,7 @@ export default function Disclosure({
   return (
     <details className={styles.disclosure} open={defaultOpen}>
       <summary className={styles.summary}>{summary}</summary>
+
       <div className={styles.content}>{children}</div>
     </details>
   );

@@ -49,14 +49,16 @@
       "incomeHint": "Select individual income items. If nothing is selected, everything is included.",
       "incomeItems": "Income items",
       "show": "Show",
-      "reset": "Reset",
+      "reset": "Reset filter",
       "fixed": "Fixed expenses",
       "hiddenGroup": "(hidden)",
       "hiddenCategory": "(hidden)",
       "expand": "Expand: {name}",
       "collapse": "Collapse: {name}",
       "selectAll": "Select all",
-      "clearAll": "Clear selection"
+      "clearAll": "Clear selection",
+      "activeCount": "{count, plural, one {# filter} other {# filters}}",
+      "noActive": "no restrictions"
     }
   },
   "settings": {

@@ -11,23 +11,89 @@
 
 .hint {
   margin-bottom: 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
+  padding-top: 0.625rem;
+  padding-right: 0.875rem;
+  padding-bottom: 0.625rem;
+  padding-left: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-text);
+  background-color: var(--color-surface-secondary);
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-left-color: var(--color-accent);
+  border-radius: var(--radius-md);
 }
 
 .actions {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: stretch;
+  row-gap: 0.75rem;
+  column-gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.875rem;
+  padding-right: 0.875rem;
+  padding-bottom: 0.875rem;
+  padding-left: 0.875rem;
+  background-color: var(--color-surface);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border-hover);
+  border-right-color: var(--color-border-hover);
+  border-bottom-color: var(--color-border-hover);
+  border-left-color: var(--color-border-hover);
+  border-radius: var(--radius-md);
+}
+
+.actions > * {
+  flex: 1;
 }
 
 .reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--color-text-secondary);
-  text-decoration-line: underline;
+  text-decoration-line: none;
+  background-color: transparent;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+@media (hover: hover) {
+  .reset:hover {
+    color: var(--color-text);
+    border-top-color: var(--color-border-hover);
+    border-right-color: var(--color-border-hover);
+    border-bottom-color: var(--color-border-hover);
+    border-left-color: var(--color-border-hover);
+  }
 }
 
 @media (min-width: 480px) {
-  .dates {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .actions > * {
+    flex: 0 0 auto;
   }
 }

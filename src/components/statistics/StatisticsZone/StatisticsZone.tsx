@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 import Disclosure from "@/components/ui/Disclosure/Disclosure";
 import { formatCurrency } from "@/lib/format";
 import styles from "./StatisticsZone.module.css";
@@ -11,12 +12,16 @@ type StatisticsZoneProps = {
   period: string;
   count: number;
   filterTitle: string;
+  // Короткий діапазон дат, наприклад "01.11–30.11"
+  filterRange: string;
+  // Кількість обраних розділів, категорій і статей
+  activeFilters: number;
   filter: ReactNode;
   emptyText: string;
   children: ReactNode;
 };
 
-export default function StatisticsZone({
+export default async function StatisticsZone({
   title,
   icon,
   tone,
@@ -24,10 +29,27 @@ export default function StatisticsZone({
   period,
   count,
   filterTitle,
+  filterRange,
+  activeFilters,
   filter,
   emptyText,
   children,
 }: StatisticsZoneProps) {
+  const t = await getTranslations("statistics.filters");
+
+  const summary = (
+    <span className={styles.filterSummary}>
+      <span>{filterTitle}</span>
+
+      <span className={styles.filterMeta} data-active={activeFilters > 0}>
+        {filterRange} ·{" "}
+        {activeFilters > 0
+          ? t("activeCount", { count: activeFilters })
+          : t("noActive")}
+      </span>
+    </span>
+  );
+
   return (
     <section className={`${styles.zone} ${styles[tone]}`} aria-label={title}>
       <header className={styles.header}>
@@ -44,7 +66,7 @@ export default function StatisticsZone({
       </header>
 
       <div className={styles.filter}>
-        <Disclosure summary={filterTitle}>{filter}</Disclosure>
+        <Disclosure summary={summary}>{filter}</Disclosure>
       </div>
 
       <div className={styles.body}>
