@@ -130,6 +130,13 @@
   white-space: nowrap;
 }
 
+.logoImage {
+  display: block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
 @media (hover: hover) {
   .settings:hover {
     color: var(--color-accent-hover);
