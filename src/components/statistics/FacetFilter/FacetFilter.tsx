@@ -10,13 +10,15 @@ export type FacetItem = { id: string; label: string };
 export type Facet = {
   id: string;
   title: string;
-  // Імена параметрів форми: весь розділ і окремі пункти
-  allName: string;
-  allValue: string;
+  // Параметр «весь розділ». Якщо не задано, кожен пункт відправляється окремо
+  allName?: string;
+  allValue?: string;
   itemName: string;
   items: FacetItem[];
   initialAll: boolean;
   initialIds: string[];
+  // Відкрити розділ одразу, навіть без вибору
+  defaultOpen?: boolean;
 };
 
 type Selection = { all: boolean; ids: string[] };
@@ -33,7 +35,7 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
     Object.fromEntries(
       facets.map((facet) => [
         facet.id,
-        facet.initialAll
+        facet.initialAll && facet.allName
           ? { all: true, ids: [] }
           : { all: false, ids: facet.initialIds },
       ]),
@@ -43,7 +45,10 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
   // Розділи з вибором відкриті одразу
   const [expanded, setExpanded] = useState<string[]>(() =>
     facets
-      .filter((facet) => facet.initialAll || facet.initialIds.length > 0)
+      .filter(
+        (facet) =>
+          facet.defaultOpen || facet.initialAll || facet.initialIds.length > 0,
+      )
       .map((facet) => facet.id),
   );
 
@@ -55,8 +60,17 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
-  const toggleAll = (facet: Facet, checked: boolean) =>
-    update(facet.id, { all: checked, ids: [] });
+  const toggleAll = (facet: Facet, checked: boolean) => {
+    if (facet.allName) {
+      update(facet.id, { all: checked, ids: [] });
+      return;
+    }
+
+    update(facet.id, {
+      all: false,
+      ids: checked ? facet.items.map((item) => item.id) : [],
+    });
+  };
 
   const toggleItem = (facet: Facet, itemId: string, checked: boolean) => {
     const current = selection[facet.id];
@@ -67,8 +81,9 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
       ? [...new Set([...base, itemId])]
       : base.filter((id) => id !== itemId);
 
-    // Усі пункти обрано вручну, отже обрано розділ
-    const isEverything = ids.length > 0 && ids.length === facet.items.length;
+    // Усі пункти обрано вручну: для розділів із allName це вибір розділу
+    const isEverything =
+      Boolean(facet.allName) && ids.length === facet.items.length;
 
     update(
       facet.id,
@@ -83,14 +98,17 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
         const selectedCount = current.all
           ? facet.items.length
           : current.ids.length;
-        const isPartial = !current.all && selectedCount > 0;
+        const isAllChecked =
+          current.all ||
+          (facet.items.length > 0 && selectedCount === facet.items.length);
+        const isPartial = !isAllChecked && selectedCount > 0;
         const isOpen = expanded.includes(facet.id);
         const panelId = `${uid}-${facet.id}`;
 
         return (
           <div key={facet.id} className={styles.facet}>
             {/* Значення форми беремо зі стану, тому згорнутий розділ теж відправляється */}
-            {current.all ? (
+            {current.all && facet.allName ? (
               <input
                 type="hidden"
                 name={facet.allName}
@@ -112,7 +130,7 @@ export default function FacetFilter({ facets }: FacetFilterProps) {
                 <input
                   type="checkbox"
                   className={styles.checkbox}
-                  checked={current.all}
+                  checked={isAllChecked}
                   ref={(element) => {
                     if (element) {
                       element.indeterminate = isPartial;

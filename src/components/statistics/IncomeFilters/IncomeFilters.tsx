@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import FacetFilter from "@/components/statistics/FacetFilter/FacetFilter";
 import HiddenParams from "@/components/statistics/HiddenParams/HiddenParams";
 import styles from "@/components/statistics/StatisticsFilters/StatisticsFilters.module.css";
 import Button from "@/components/ui/Button/Button";
@@ -15,49 +17,56 @@ type IncomeFiltersProps = {
   resetHref: string;
 };
 
-export default function IncomeFilters({
+export default async function IncomeFilters({
   query,
   options,
   hiddenParams,
   resetHref,
 }: IncomeFiltersProps) {
+  const t = await getTranslations("statistics.filters");
+
   return (
     <form method="get" className={styles.form}>
       <HiddenParams params={hiddenParams} />
 
       <div className={styles.dates}>
-        <Field label="Від" name="ifrom" type="date" defaultValue={query.from} />
-        <Field label="До" name="ito" type="date" defaultValue={query.to} />
+        <Field
+          label={t("from")}
+          name="ifrom"
+          type="date"
+          defaultValue={query.from}
+        />
+        <Field label={t("to")} name="ito" type="date" defaultValue={query.to} />
       </div>
 
       {options.length > 0 && (
         <div>
-          <p className={styles.hint}>
-            Оберіть окремі статті доходу. Якщо нічого не обрано, враховуються
-            всі.
-          </p>
+          <p className={styles.hint}>{t("incomeHint")}</p>
 
-          <div className={styles.groups}>
-            {options.map((item) => (
-              <label key={item.id} className={styles.check}>
-                <input
-                  type="checkbox"
-                  name="income"
-                  value={item.id}
-                  defaultChecked={query.itemIds.includes(item.id)}
-                />
-                {item.title}
-              </label>
-            ))}
-          </div>
+          <FacetFilter
+            facets={[
+              {
+                id: "income",
+                title: t("incomeItems"),
+                itemName: "income",
+                items: options.map((item) => ({
+                  id: item.id,
+                  label: item.title,
+                })),
+                initialAll: false,
+                initialIds: query.itemIds,
+                defaultOpen: true,
+              },
+            ]}
+          />
         </div>
       )}
 
       <div className={styles.actions}>
-        <Button type="submit">Показати</Button>
+        <Button type="submit">{t("show")}</Button>
 
         <Link href={resetHref} className={styles.reset}>
-          Скинути
+          {t("reset")}
         </Link>
       </div>
     </form>

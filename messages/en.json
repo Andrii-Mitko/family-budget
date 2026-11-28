@@ -153,6 +153,8 @@
     "hiddenGroup": "(hidden)",
     "hiddenCategory": "(hidden)",
     "expand": "Expand: {name}",
-    "collapse": "Collapse: {name}"
+    "collapse": "Collapse: {name}",
+    "incomeHint": "Select individual income items. If nothing is selected, everything is included.",
+    "incomeItems": "Income items"
   }
 }
