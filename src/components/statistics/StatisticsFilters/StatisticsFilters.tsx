@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import FacetFilter, {
+  type Facet,
+} from "@/components/statistics/FacetFilter/FacetFilter";
 import HiddenParams from "@/components/statistics/HiddenParams/HiddenParams";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
@@ -16,92 +20,73 @@ type StatisticsFiltersProps = {
   resetHref: string;
 };
 
-export default function StatisticsFilters({
+export default async function StatisticsFilters({
   query,
   groups,
   fixedOptions,
   hiddenParams,
   resetHref,
 }: StatisticsFiltersProps) {
+  const t = await getTranslations("statistics.filters");
+
+  const facets: Facet[] = groups.map((group) => ({
+    id: group.id,
+    title: group.isHidden ? `${group.name} ${t("hiddenGroup")}` : group.name,
+    allName: "group",
+    allValue: group.id,
+    itemName: "category",
+    items: group.categories.map((category) => ({
+      id: category.id,
+      label: category.isHidden
+        ? `${category.name} ${t("hiddenCategory")}`
+        : category.name,
+    })),
+    initialAll: query.groupIds.includes(group.id),
+    initialIds: query.categoryIds.filter((id) =>
+      group.categories.some((category) => category.id === id),
+    ),
+  }));
+
+  if (fixedOptions.length > 0) {
+    facets.push({
+      id: "fixed",
+      title: t("fixed"),
+      allName: "fixedAll",
+      allValue: "1",
+      itemName: "fixed",
+      items: fixedOptions.map((item) => ({ id: item.id, label: item.title })),
+      initialAll: query.includeFixed,
+      initialIds: query.fixedIds,
+    });
+  }
+
   return (
     <form method="get" className={styles.form}>
       <HiddenParams params={hiddenParams} />
 
       <div className={styles.dates}>
-        <Field label="Від" name="from" type="date" defaultValue={query.from} />
-        <Field label="До" name="to" type="date" defaultValue={query.to} />
+        <Field
+          label={t("from")}
+          name="from"
+          type="date"
+          defaultValue={query.from}
+        />
+        <Field label={t("to")} name="to" type="date" defaultValue={query.to} />
       </div>
 
-      {(groups.length > 0 || fixedOptions.length > 0) && (
+      {facets.length > 0 && (
         <div>
-          <p className={styles.hint}>
-            Оберіть розділ повністю або окремі категорії. Якщо нічого не обрано,
-            враховуються всі.
-          </p>
+          <p className={styles.hint}>{t("hint")}</p>
 
-          <div className={styles.groups}>
-            {groups.map((group) => (
-              <div key={group.id} className={styles.group}>
-                <label className={`${styles.check} ${styles.groupCheck}`}>
-                  <input
-                    type="checkbox"
-                    name="group"
-                    value={group.id}
-                    defaultChecked={query.groupIds.includes(group.id)}
-                  />
-                  {group.name}
-                  {group.isHidden ? " (прихований)" : ""}
-                </label>
-
-                {group.categories.map((category) => (
-                  <label key={category.id} className={styles.check}>
-                    <input
-                      type="checkbox"
-                      name="category"
-                      value={category.id}
-                      defaultChecked={query.categoryIds.includes(category.id)}
-                    />
-                    {category.name}
-                    {category.isHidden ? " (прихована)" : ""}
-                  </label>
-                ))}
-              </div>
-            ))}
-
-            {fixedOptions.length > 0 && (
-              <div className={styles.group}>
-                <label className={`${styles.check} ${styles.groupCheck}`}>
-                  <input
-                    type="checkbox"
-                    name="fixedAll"
-                    value="1"
-                    defaultChecked={query.includeFixed}
-                  />
-                  Постійні витрати
-                </label>
-
-                {fixedOptions.map((item) => (
-                  <label key={item.id} className={styles.check}>
-                    <input
-                      type="checkbox"
-                      name="fixed"
-                      value={item.id}
-                      defaultChecked={query.fixedIds.includes(item.id)}
-                    />
-                    {item.title}
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
+          <FacetFilter facets={facets} />
         </div>
       )}
 
       <div className={styles.actions}>
-        <Button type="submit">Показати</Button>
+        <Button type="submit">{t("show")}</Button>
 
         <Link href={resetHref} className={styles.reset}>
-          Скинути
+          {t("reset")}
         </Link>
       </div>
     </form>

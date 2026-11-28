@@ -142,5 +142,17 @@
     "hasAccount": "Already have an account?",
     "signIn": "Log in",
     "install": "Install the app"
+  },
+  "filters": {
+    "from": "From",
+    "to": "To",
+    "hint": "Select a whole group or individual categories. If nothing is selected, everything is included.",
+    "show": "Show",
+    "reset": "Reset",
+    "fixed": "Fixed expenses",
+    "hiddenGroup": "(hidden)",
+    "hiddenCategory": "(hidden)",
+    "expand": "Expand: {name}",
+    "collapse": "Collapse: {name}"
   }
 }

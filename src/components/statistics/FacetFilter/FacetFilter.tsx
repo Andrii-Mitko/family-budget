@@ -1,0 +1,172 @@
+"use client";
+
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
+import styles from "./FacetFilter.module.css";
+
+export type FacetItem = { id: string; label: string };
+
+export type Facet = {
+  id: string;
+  title: string;
+  // Імена параметрів форми: весь розділ і окремі пункти
+  allName: string;
+  allValue: string;
+  itemName: string;
+  items: FacetItem[];
+  initialAll: boolean;
+  initialIds: string[];
+};
+
+type Selection = { all: boolean; ids: string[] };
+
+type FacetFilterProps = {
+  facets: Facet[];
+};
+
+export default function FacetFilter({ facets }: FacetFilterProps) {
+  const t = useTranslations("statistics.filters");
+  const uid = useId();
+
+  const [selection, setSelection] = useState<Record<string, Selection>>(() =>
+    Object.fromEntries(
+      facets.map((facet) => [
+        facet.id,
+        facet.initialAll
+          ? { all: true, ids: [] }
+          : { all: false, ids: facet.initialIds },
+      ]),
+    ),
+  );
+
+  // Розділи з вибором відкриті одразу
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    facets
+      .filter((facet) => facet.initialAll || facet.initialIds.length > 0)
+      .map((facet) => facet.id),
+  );
+
+  const update = (id: string, next: Selection) =>
+    setSelection((prev) => ({ ...prev, [id]: next }));
+
+  const toggleOpen = (id: string) =>
+    setExpanded((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+
+  const toggleAll = (facet: Facet, checked: boolean) =>
+    update(facet.id, { all: checked, ids: [] });
+
+  const toggleItem = (facet: Facet, itemId: string, checked: boolean) => {
+    const current = selection[facet.id];
+    // Якщо був обраний весь розділ, розгортаємо його у список пунктів
+    const base = current.all ? facet.items.map((item) => item.id) : current.ids;
+
+    const ids = checked
+      ? [...new Set([...base, itemId])]
+      : base.filter((id) => id !== itemId);
+
+    // Усі пункти обрано вручну, отже обрано розділ
+    const isEverything = ids.length > 0 && ids.length === facet.items.length;
+
+    update(
+      facet.id,
+      isEverything ? { all: true, ids: [] } : { all: false, ids },
+    );
+  };
+
+  return (
+    <div className={styles.list}>
+      {facets.map((facet) => {
+        const current = selection[facet.id];
+        const selectedCount = current.all
+          ? facet.items.length
+          : current.ids.length;
+        const isPartial = !current.all && selectedCount > 0;
+        const isOpen = expanded.includes(facet.id);
+        const panelId = `${uid}-${facet.id}`;
+
+        return (
+          <div key={facet.id} className={styles.facet}>
+            {/* Значення форми беремо зі стану, тому згорнутий розділ теж відправляється */}
+            {current.all ? (
+              <input
+                type="hidden"
+                name={facet.allName}
+                value={facet.allValue}
+              />
+            ) : (
+              current.ids.map((id) => (
+                <input
+                  key={id}
+                  type="hidden"
+                  name={facet.itemName}
+                  value={id}
+                />
+              ))
+            )}
+
+            <div className={styles.header}>
+              <label className={styles.allLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={current.all}
+                  ref={(element) => {
+                    if (element) {
+                      element.indeterminate = isPartial;
+                    }
+                  }}
+                  onChange={(event) => toggleAll(facet, event.target.checked)}
+                />
+                <span className={styles.title}>{facet.title}</span>
+              </label>
+
+              {selectedCount > 0 && (
+                <span className={styles.count}>
+                  {selectedCount}/{facet.items.length}
+                </span>
+              )}
+
+              <button
+                type="button"
+                className={styles.toggle}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                aria-label={t(isOpen ? "collapse" : "expand", {
+                  name: facet.title,
+                })}
+                onClick={() => toggleOpen(facet.id)}
+              >
+                <ChevronDown
+                  className={styles.chevron}
+                  size={20}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {isOpen && (
+              <div id={panelId} className={styles.panel}>
+                {facet.items.map((item) => (
+                  <label key={item.id} className={styles.item}>
+                    <input
+                      type="checkbox"
+                      className={styles.checkbox}
+                      checked={current.all || current.ids.includes(item.id)}
+                      onChange={(event) =>
+                        toggleItem(facet, item.id, event.target.checked)
+                      }
+                    />
+                    {item.label}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

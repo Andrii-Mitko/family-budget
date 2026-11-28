@@ -16,6 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("title"),
     description: t("description"),
     applicationName: SITE_NAME,
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/favicon-96.png", sizes: "96x96", type: "image/png" },
+      ],
+      apple: "/apple-icon.png",
+    },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
