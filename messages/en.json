@@ -54,7 +54,9 @@
       "hiddenGroup": "(hidden)",
       "hiddenCategory": "(hidden)",
       "expand": "Expand: {name}",
-      "collapse": "Collapse: {name}"
+      "collapse": "Collapse: {name}",
+      "selectAll": "Select all",
+      "clearAll": "Clear selection"
     }
   },
   "settings": {

@@ -54,7 +54,9 @@
       "hiddenGroup": "(прихований)",
       "hiddenCategory": "(прихована)",
       "expand": "Розгорнути: {name}",
-      "collapse": "Згорнути: {name}"
+      "collapse": "Згорнути: {name}",
+      "selectAll": "Вибрати все",
+      "clearAll": "Скинути вибір"
     }
   },
   "settings": {
