@@ -91,7 +91,8 @@
   "month": {
     "metaTitle": "Monthly expenses",
     "count": "Entries: {count}",
-    "empty": "No expenses this month yet"
+    "empty": "No expenses this month yet",
+    "uncategorized": "Uncategorized"
   },
   "expenses": {
     "title": "Add expenses",
@@ -108,21 +109,20 @@
   "home": {
     "dailyLimit": "Limit for today",
     "remaining": "{remaining} left until {date}",
-    "navigation": "Main navigation"
-  },
-  "nav": {
-    "expenses": {
-      "title": "Add expenses",
-      "description": "Choose a category and enter the amount"
-    },
-    "month": {
-      "title": "Monthly expenses",
-      "description": "All entries of the current month by day"
-    },
-    "statistics": {
-      "title": "Statistics",
-      "description": "Expenses by period, categories and groups"
+    "navigation": "Main navigation",
+    "nav": {
+      "expenses": {
+        "title": "Add expenses",
+        "description": "Choose a category and enter the amount"
+      },
+      "month": {
+        "title": "Monthly expenses",
+        "description": "All entries of the current month by day"
+      },
+      "statistics": {
+        "title": "Statistics",
+        "description": "Expenses by period, categories and groups"
+      }
     }
-  },
-  "uncategorized": "Uncategorized"
+  }
 }
