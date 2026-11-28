@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "5mb" },
   },
   reactCompiler: true,
+  async headers() {
+    return [
+      {
+        source:
+          "/:path(expenses|month|statistics|settings|profile|pending|offline|reset-password|forgot-password)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

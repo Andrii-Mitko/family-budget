@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import RegisterForm from "@/components/forms/RegisterForm/RegisterForm";
 import { getCurrentUser } from "@/lib/session";
 import styles from "@/app/layout.module.css";
 
-export const metadata: Metadata = { title: "Реєстрація — Family Budget" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+
+  return {
+    title: t("registerTitle"),
+    description: t("registerDescription"),
+    alternates: { canonical: "/register" },
+  };
+}
 
 export default async function RegisterPage() {
-  const user = await getCurrentUser();
+  const [t, user] = await Promise.all([
+    getTranslations("auth"),
+    getCurrentUser(),
+  ]);
 
   if (user) {
     redirect(user.status === "active" ? "/" : "/pending");
@@ -16,19 +28,20 @@ export default async function RegisterPage() {
 
   return (
     <>
-      <h1 className={styles.title}>Реєстрація</h1>
+      <h1 className={styles.title}>{t("registerTitle")}</h1>
 
       <RegisterForm />
 
       <p className={styles.footer}>
-        Вже є акаунт?{" "}
+        {t("hasAccount")}{" "}
         <Link href="/login" className={styles.link}>
-          Увійти
+          {t("signIn")}
         </Link>
       </p>
+
       <p className={styles.footer}>
         <Link href="/install" className={styles.link}>
-          Встановити застосунок
+          {t("install")}
         </Link>
       </p>
     </>

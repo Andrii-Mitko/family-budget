@@ -124,5 +124,23 @@
         "description": "Expenses by period, categories and groups"
       }
     }
+  },
+  "meta": {
+    "title": "Family Budget — family expense tracker",
+    "description": "Family budget online: daily spending limit, income and expense tracking by category, statistics for any period.",
+    "appTitle": "Budget",
+    "loginTitle": "Log in — Family Budget",
+    "loginDescription": "Log in to Family Budget to manage your family budget together.",
+    "registerTitle": "Sign up — Family Budget",
+    "registerDescription": "Create a family or join with a code and start a shared budget."
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Sign up",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "hasAccount": "Already have an account?",
+    "signIn": "Log in",
+    "install": "Install the app"
   }
 }

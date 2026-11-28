@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ResetPasswordForm from "@/components/forms/ResetPasswordForm/ResetPasswordForm";
 
-export const metadata: Metadata = { title: "Новий пароль — Family Budget" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string; error?: string }>;

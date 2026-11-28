@@ -1,20 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import { zakon } from "./fonts";
-import "./globals.css";
-import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import NextTopLoader from "nextjs-toploader";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { zakon } from "./fonts";
+import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Family Budget",
-  description: "Family Budget — облік сімейного бюджету",
-  appleWebApp: {
-    capable: true,
-    title: "Бюджет",
-    statusBarStyle: "black",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, locale] = await Promise.all([getTranslations("meta"), getLocale()]);
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    // Суфікс " — Family Budget" уже є в заголовках сторінок
+    title: t("title"),
+    description: t("description"),
+    applicationName: SITE_NAME,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "uk" ? "uk_UA" : "en_US",
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/og.png"],
+    },
+    appleWebApp: {
+      capable: true,
+      title: t("appTitle"),
+      statusBarStyle: "black",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#111827",
