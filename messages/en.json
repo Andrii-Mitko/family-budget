@@ -94,7 +94,10 @@
       "owner": "Owner",
       "admin": "Manager",
       "member": "Member"
-    }
+    },
+    "installTitle": "App",
+    "installText": "Install Family Budget on your phone or computer to open it like a regular app.",
+    "installLink": "Download the app"
   },
   "pending": {
     "metaTitle": "Pending",

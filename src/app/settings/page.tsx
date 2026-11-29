@@ -19,13 +19,14 @@ import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
 import { formatCurrency } from "@/lib/format";
 import { canManageAdmins, canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
-import styles from "./page.module.css";
 import Button from "@/components/ui/Button/Button";
 import { formatInviteCode } from "@/lib/invite-code";
 import CategoryList from "@/components/settings/CategoryList/CategoryList";
 import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
 import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
+import InstallButton from "@/components/install/InstallButton/InstallButton";
+import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -137,6 +138,10 @@ export default async function SettingsPage() {
               )}
             </Section>
           )}
+
+          <Section title={t("installTitle")} description={t("installText")}>
+            <InstallButton />
+          </Section>
 
           {isOwner && (
             <Section

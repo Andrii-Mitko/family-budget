@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  column-gap: 0.5rem;
   margin-bottom: 1rem;
   padding-top: 0.625rem;
   padding-right: 1rem;
@@ -67,10 +67,7 @@
 /* Код запрошення: виділений блок із пунктирною рамкою */
 .code {
   margin-bottom: 1rem;
-  padding-top: 0.875rem;
-  padding-right: 1rem;
-  padding-bottom: 0.875rem;
-  padding-left: 1rem;
+  padding: 0.875rem 1rem;
 
   font-size: var(--font-size-2xl);
   font-weight: 700;
@@ -82,18 +79,27 @@
 
   background-color: var(--color-input-bg);
   background-image: var(--gradient-page);
-  border-top-width: 1px;
-  border-right-width: 1px;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-  border-top-style: dashed;
-  border-right-style: dashed;
-  border-bottom-style: dashed;
-  border-left-style: dashed;
-  border-top-color: var(--color-border-hover);
-  border-right-color: var(--color-border-hover);
-  border-bottom-color: var(--color-border-hover);
-  border-left-color: var(--color-border-hover);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-md);
+}
+
+.install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-top: 0.625rem;
+  padding-right: 1rem;
+  padding-bottom: 0.625rem;
+  padding-left: 1rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration-line: none;
+
+  background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
   border-radius: var(--radius-md);
 }
 
@@ -121,5 +127,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
     align-items: start;
+  }
+
+  .install {
+    align-self: flex-start;
   }
 }

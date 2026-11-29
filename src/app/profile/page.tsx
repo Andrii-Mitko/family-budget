@@ -36,11 +36,11 @@ export default async function ProfilePage() {
 
         <h1 className={styles.title}>{t("title")}</h1>
 
-        <Section title={t("avatar")} wide>
-          <AvatarPicker name={user.displayName} avatar={user.avatar} />
-        </Section>
-
         <div className={styles.grid}>
+          <Section title={t("avatar")} wide>
+            <AvatarPicker name={user.displayName} avatar={user.avatar} />
+          </Section>
+
           <Section title={t("name")}>
             <ActionForm
               action={updateDisplayNameAction}
