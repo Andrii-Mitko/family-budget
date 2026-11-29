@@ -16,11 +16,14 @@ export type PickerGroup = {
 
 export type ExpenseListItem = {
   id: string;
+  categoryId: string;
   categoryName: string;
   amount: number;
+  date: string;
   authorName: string;
   time: string;
   canDelete: boolean;
+  canEdit: boolean;
 };
 
 export type ExpensesPageData = {
@@ -90,15 +93,22 @@ export async function getExpensesPageData(
           })),
       }))
       .filter((group) => group.categories.length > 0),
-    expenses: rows.map((row) => ({
-      id: row._id.toString(),
-      categoryName: names.get(row.categoryId.toString()) ?? uncategorizedLabel,
-      amount: row.amount,
-      authorName: row.createdByName,
-      time: timeFormatter.format(row.createdAt),
-      // Видаляти може автор або керуючий
-      canDelete: isAdmin || row.createdBy === user.userId,
-    })),
+    expenses: rows.map((row) => {
+      const canManage = isAdmin || row.createdBy === user.userId;
+
+      return {
+        id: row._id.toString(),
+        categoryId: row.categoryId.toString(),
+        categoryName:
+          names.get(row.categoryId.toString()) ?? uncategorizedLabel,
+        amount: row.amount,
+        date: row.date,
+        authorName: row.createdByName,
+        time: timeFormatter.format(row.createdAt),
+        canDelete: canManage,
+        canEdit: canManage,
+      };
+    }),
     dayTotal: rows.reduce((sum, row) => sum + row.amount, 0),
   };
 }

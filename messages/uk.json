@@ -30,7 +30,9 @@
   "common": {
     "back": "← На головну",
     "delete": "Видалити",
-    "loading": "Завантаження..."
+    "loading": "Завантаження...",
+    "cancel": "Скасувати",
+    "save": "Зберегти"
   },
   "statistics": {
     "title": "Статистика",
@@ -130,7 +132,11 @@
     "todayTotal": "Разом: {total}",
     "noExpenses": "Витрат ще немає",
     "deleteExpense": "Видалити витрату",
-    "uncategorized": "Без категорії"
+    "uncategorized": "Без категорії",
+    "editExpense": "Редагувати витрату",
+    "amount": "Сума, ₴",
+    "date": "Дата",
+    "category": "Категорія"
   },
   "home": {
     "dailyLimit": "Ліміт на сьогодні",

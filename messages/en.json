@@ -30,7 +30,9 @@
   "common": {
     "back": "← Back to home",
     "delete": "Delete",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "statistics": {
     "title": "Statistics",
@@ -130,7 +132,11 @@
     "todayTotal": "Total: {total}",
     "noExpenses": "No expenses yet",
     "deleteExpense": "Delete expense",
-    "uncategorized": "Uncategorized"
+    "uncategorized": "Uncategorized",
+    "editExpense": "Edit expense",
+    "amount": "Amount, $",
+    "date": "Date",
+    "category": "Category"
   },
   "home": {
     "dailyLimit": "Limit for today",

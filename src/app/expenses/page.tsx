@@ -10,9 +10,10 @@ import { getExpensesPageData } from "@/lib/data/expenses";
 import { formatCurrency, getTodayIso } from "@/lib/format";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
-import styles from "./page.module.css";
 import IdForm from "@/components/forms/IdForm/IdForm";
 import { getIntlLocale } from "@/i18n/server";
+import ExpenseEditForm from "@/components/forms/ExpenseEditForm/ExpenseEditForm";
+import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("expenses");
@@ -79,6 +80,22 @@ export default async function ExpensesPage() {
                     title={expense.categoryName}
                     meta={`${formatCurrency(expense.amount)} · ${expense.authorName}, ${expense.time}`}
                   >
+                    {expense.canEdit && (
+                      <ExpenseEditForm
+                        expense={expense}
+                        groups={data.groups}
+                        today={getTodayIso()}
+                        labels={{
+                          edit: t("editExpense"),
+                          amount: t("amount"),
+                          date: t("date"),
+                          category: t("category"),
+                          cancel: tc("cancel"),
+                          save: tc("save"),
+                        }}
+                      />
+                    )}
+
                     {expense.canDelete && (
                       <IdForm
                         action={deleteExpenseAction}

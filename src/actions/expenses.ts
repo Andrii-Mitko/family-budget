@@ -16,6 +16,7 @@ import { Expense } from "@/models/Expense";
 const revalidate = (): void => {
   revalidatePath("/");
   revalidatePath("/expenses");
+  revalidatePath("/reports");
 };
 
 export async function addExpenseAction(
@@ -71,6 +72,91 @@ export async function addExpenseAction(
       category: category.name,
       amount: parsed.data.amount,
       date: parsed.data.date,
+    },
+  });
+
+  revalidate();
+
+  return { success: true };
+}
+
+export async function updateExpenseAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  const values = getFormValues(formData);
+
+  const parsed = expenseSchema
+    .extend({ id: objectIdSchema })
+    .safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (parsed.data.date > getTodayIso()) {
+    return {
+      fieldErrors: { date: ["Дата не може бути в майбутньому"] },
+      values,
+    };
+  }
+
+  await connectDB();
+
+  const familyId = new Types.ObjectId(user.familyId);
+
+  const expense = await Expense.findOne({
+    _id: parsed.data.id,
+    familyId,
+  });
+
+  if (!expense) {
+    return { error: "Витрату не знайдено", values };
+  }
+
+  // Редагувати може лише автор або керуючий
+  if (!canManageSettings(user.role) && expense.createdBy !== user.userId) {
+    return { error: "Недостатньо прав для редагування витрати", values };
+  }
+
+  // Категорія повинна належати цій сім'ї та бути активною
+  const category = await Category.findOne({
+    _id: parsed.data.categoryId,
+    familyId,
+    isHidden: false,
+  });
+
+  if (!category) {
+    return { error: "Категорію не знайдено", values };
+  }
+
+  const previous = {
+    categoryId: expense.categoryId.toString(),
+    amount: expense.amount,
+    date: expense.date,
+  };
+
+  expense.categoryId = category._id;
+  expense.amount = parsed.data.amount;
+  expense.date = parsed.data.date;
+  expense.updatedBy = user.userId;
+
+  await expense.save();
+
+  await writeAudit({
+    actor: user,
+    action: "expense.update",
+    entity: "Expense",
+    entityId: expense._id.toString(),
+    details: {
+      previous,
+      updated: {
+        categoryId: category._id.toString(),
+        category: category.name,
+        amount: parsed.data.amount,
+        date: parsed.data.date,
+      },
     },
   });
 
