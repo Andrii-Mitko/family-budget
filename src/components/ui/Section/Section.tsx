@@ -8,6 +8,7 @@ type SectionProps = {
   title: string;
   description?: string;
   wide?: boolean;
+  defaultOpen?: boolean;
   children: ReactNode;
 };
 
@@ -15,9 +16,11 @@ export default function Section({
   title,
   description,
   wide = false,
+  defaultOpen = false,
   children,
 }: SectionProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
   const panelId = useId();
 
   return (

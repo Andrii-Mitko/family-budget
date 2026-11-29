@@ -45,7 +45,7 @@ export default async function ExpensesPage() {
         <h1 className={styles.title}>{t("title")}</h1>
 
         <div className={styles.stack}>
-          <Section title={t("pickCategory")}>
+          <Section title={t("pickCategory")} defaultOpen>
             {data.groups.length > 0 ? (
               <CategoryPicker groups={data.groups} today={getTodayIso()} />
             ) : (
@@ -67,6 +67,7 @@ export default async function ExpensesPage() {
             description={t("todayTotal", {
               total: formatCurrency(data.dayTotal),
             })}
+            defaultOpen
           >
             {data.expenses.length === 0 ? (
               <p className={styles.empty}>{t("noExpenses")}</p>
