@@ -30,6 +30,22 @@ export const auth = betterAuth({
       );
     },
   },
+
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 60,
+    customRules: {
+      "/sign-in/email": { window: 600, max: 10 },
+      "/sign-up/email": { window: 3600, max: 5 },
+      // Назва шляху залежить від версії, зайвий запис нічого не ламає
+      "/request-password-reset": { window: 900, max: 3 },
+      "/forget-password": { window: 900, max: 3 },
+      "/reset-password": { window: 900, max: 5 },
+    },
+  },
+
   // nextCookies має бути останнім у списку
   plugins: [nextCookies()],
 });

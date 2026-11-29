@@ -23,7 +23,8 @@
     "nameTooLong": "Name is too long",
     "invalidEmail": "Invalid email",
     "passwordTooShort": "Password must be at least 8 characters",
-    "unknown": "Something went wrong. Please try again"
+    "unknown": "Something went wrong. Please try again",
+    "tooManyRequests": "Too many attempts. Please try again later."
   },
   "common": {
     "back": "← Back to home",

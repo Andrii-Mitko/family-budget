@@ -17,6 +17,23 @@ import {
 } from "@/lib/validations/auth";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
+import { getTranslations } from "next-intl/server";
+import {
+  clearRateLimit,
+  getClientIp,
+  hashKey,
+  isRateLimited,
+  limits,
+} from "@/lib/rate-limit";
+
+// Спільна відповідь, коли ліміт вичерпано
+async function tooManyRequests(
+  values: FormState["values"],
+): Promise<FormState> {
+  const t = await getTranslations("errors");
+
+  return { error: t("tooManyRequests"), values };
+}
 
 export async function registerAction(
   _prevState: FormState,
@@ -27,6 +44,10 @@ export async function registerAction(
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (await isRateLimited([limits.register, await getClientIp()])) {
+    return tooManyRequests(values);
   }
 
   const { data } = parsed;
@@ -101,6 +122,17 @@ export async function loginAction(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
+  const emailKey = hashKey(parsed.data.email);
+
+  if (
+    await isRateLimited(
+      [limits.login, await getClientIp()],
+      [limits.loginEmail, emailKey],
+    )
+  ) {
+    return tooManyRequests(values);
+  }
+
   try {
     await auth.api.signInEmail({
       body: { email: parsed.data.email, password: parsed.data.password },
@@ -108,6 +140,9 @@ export async function loginAction(
   } catch {
     return { error: "Невірна пошта або пароль", values };
   }
+
+  // Успішний вхід обнуляє лічильник для цього email
+  await clearRateLimit(limits.loginEmail, emailKey);
 
   // Якщо статус не active, requireUser перекине на /pending
   redirect("/");
@@ -127,6 +162,15 @@ export async function forgotPasswordAction(
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (
+    await isRateLimited(
+      [limits.forgotPassword, await getClientIp()],
+      [limits.forgotPassword, hashKey(parsed.data.email)],
+    )
+  ) {
+    return tooManyRequests(values);
   }
 
   try {
@@ -150,6 +194,10 @@ export async function resetPasswordAction(
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (await isRateLimited([limits.resetPassword, await getClientIp()])) {
+    return tooManyRequests(values);
   }
 
   try {

@@ -9,6 +9,8 @@ import type { FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
 import { avatarFileSchema, presetSchema } from "@/lib/validations/avatar";
 import { Member } from "@/models/Member";
+import { getTranslations } from "next-intl/server";
+import { isRateLimited, limits } from "@/lib/rate-limit";
 
 const saveAvatar = async (userId: string, avatar: string | null) => {
   await connectDB();
@@ -29,6 +31,12 @@ export async function uploadAvatarAction(
   formData: FormData,
 ): Promise<FormState> {
   const user = await requireUser();
+
+  if (await isRateLimited([limits.avatarUpload, user.userId])) {
+    const t = await getTranslations("errors");
+    return { error: t("tooManyRequests") };
+  }
+
   const parsed = avatarFileSchema.safeParse(formData.get("avatar"));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
