@@ -24,7 +24,8 @@
     "invalidEmail": "Некоректний email",
     "passwordTooShort": "Пароль має містити щонайменше 8 символів",
     "unknown": "Щось пішло не так. Спробуйте ще раз",
-    "tooManyRequests": "Забагато спроб. Спробуйте пізніше."
+    "tooManyRequests": "Забагато спроб. Спробуйте пізніше.",
+    "invalidImage": "Файл не є зображенням JPG, PNG або WebP."
   },
   "common": {
     "back": "← На головну",

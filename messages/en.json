@@ -24,7 +24,8 @@
     "invalidEmail": "Invalid email",
     "passwordTooShort": "Password must be at least 8 characters",
     "unknown": "Something went wrong. Please try again",
-    "tooManyRequests": "Too many attempts. Please try again later."
+    "tooManyRequests": "Too many attempts. Please try again later.",
+    "invalidImage": "The file is not a JPG, PNG or WebP image."
   },
   "common": {
     "back": "← Back to home",

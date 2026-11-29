@@ -11,6 +11,7 @@ import { avatarFileSchema, presetSchema } from "@/lib/validations/avatar";
 import { Member } from "@/models/Member";
 import { getTranslations } from "next-intl/server";
 import { isRateLimited, limits } from "@/lib/rate-limit";
+import { detectImageType } from "@/lib/image-signature";
 
 const saveAvatar = async (userId: string, avatar: string | null) => {
   await connectDB();
@@ -41,6 +42,12 @@ export async function uploadAvatarAction(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const buffer = Buffer.from(await parsed.data.arrayBuffer());
+
+  // file.type надсилає клієнт і його можна підробити, тому дивимось на байти файлу
+  if (!detectImageType(buffer)) {
+    const t = await getTranslations("errors");
+    return { error: t("invalidImage") };
+  }
 
   try {
     const result = await new Promise<UploadApiResponse>((resolve, reject) => {
