@@ -105,6 +105,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+body:has([data-bottom-nav]) {
+  --bottom-nav-offset: calc(
+    var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)
+  );
+  padding-bottom: var(--bottom-nav-offset);
+}
+
 h1,
 h2,
 h3,
@@ -219,6 +226,10 @@ button {
   .container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
+  }
+
+  body:has([data-bottom-nav]) {
+    --bottom-nav-offset: 0px;
   }
 }
 

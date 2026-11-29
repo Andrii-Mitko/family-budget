@@ -27,7 +27,8 @@
   },
   "common": {
     "back": "← Back to home",
-    "delete": "Delete"
+    "delete": "Delete",
+    "loading": "Loading..."
   },
   "statistics": {
     "title": "Statistics",
@@ -179,5 +180,13 @@
     "collapse": "Collapse: {name}",
     "incomeHint": "Select individual income items. If nothing is selected, everything is included.",
     "incomeItems": "Income items"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "expenses": "Expenses",
+    "statistics": "Statistics",
+    "profile": "Profile",
+    "month": "Month"
   }
 }

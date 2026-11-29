@@ -1,6 +1,6 @@
 .main {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
   padding-top: 1.25rem;
   padding-bottom: 2.5rem;
 }

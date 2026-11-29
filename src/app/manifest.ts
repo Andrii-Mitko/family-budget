@@ -41,5 +41,16 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
+    shortcuts: [
+      {
+        name: "Додати витрату",
+        short_name: "Витрата",
+        url: "/expenses",
+      },
+      {
+        name: "Статистика",
+        url: "/statistics",
+      },
+    ],
   };
 }
