@@ -14,7 +14,6 @@ import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
-import { Family } from "@/models/Family";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 
 export type StatRow = {
@@ -132,13 +131,15 @@ async function getBudgetEntries(
   type: BudgetType,
   range: { from: string; to: string },
 ): Promise<BudgetEntry[]> {
-  const currentFrom = getPeriodRange(getTodayIso()).startDate;
+  const current = getPeriodRange(getTodayIso());
   const isCurrentIncluded =
-    currentFrom >= range.from && currentFrom <= range.to;
+    current.startDate <= range.to && current.endDate >= range.from;
 
+  // Усі періоди, що перетинаються з діапазоном, навіть якщо він починається посеред місяця
   const snapshots = await PeriodSnapshot.find({
     familyId,
-    from: { $gte: range.from, $lte: range.to },
+    from: { $lte: range.to },
+    to: { $gte: range.from },
   })
     .sort({ from: 1 })
     .lean();
@@ -162,11 +163,10 @@ async function getBudgetEntries(
       itemId: item._id.toString(),
       title: item.title,
       amount: item.amount,
-      month: currentFrom.slice(0, 7),
+      month: current.startDate.slice(0, 7),
     })),
   ];
 }
-
 // Усі статті для чекбоксів, разом із видаленими, що є в історії
 async function getItemOptions(
   familyId: Types.ObjectId,
@@ -460,8 +460,8 @@ export async function getStatistics(
 
   const id = new Types.ObjectId(familyId);
 
-  const family = await Family.findById(id).select("periodStartDay").lean();
-  const startDay = family?.periodStartDay ?? 1;
+  // Період календарний, тому місяць завжди починається з 1 числа
+  const startDay = 1;
   const defaults = getPeriodRange(getTodayIso());
 
   const [expenses, income] = await Promise.all([

@@ -1,9 +1,9 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
-import { getTodayIso } from "@/lib/format";
 import { getPeriodRange, type PeriodRange } from "@/lib/period";
 import { BudgetItem } from "@/models/BudgetItem";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
+import { TIME_ZONE, getTodayIso } from "@/lib/format";
 
 const MAX_PERIODS = 120;
 const MS_IN_DAY = 86_400_000;
@@ -15,7 +15,9 @@ function shiftIso(iso: string, days: number): string {
     .slice(0, 10);
 }
 
-const toIso = (date: Date): string => date.toISOString().slice(0, 10);
+// Дата в часовому поясі застосунку, а не в UTC
+const toIso = (date: Date): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date);
 
 export async function closePastPeriods(familyId: string): Promise<void> {
   await connectDB();

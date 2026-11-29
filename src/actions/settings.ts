@@ -27,6 +27,7 @@ import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
 import { closePastPeriods } from "@/lib/period-history";
 
+
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
 const toId = (id: string): Types.ObjectId => new Types.ObjectId(id);
