@@ -48,7 +48,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   overflow: hidden;
   min-height: 10rem;
   margin-bottom: 1.5rem;
@@ -64,6 +64,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.summaryContent {
+  position: relative;
+  z-index: 1;
+  text-align: center;
 }
 
 .summary::before {
@@ -82,9 +88,23 @@
   );
 }
 
-.summaryContent {
-  position: relative;
-  z-index: 1;
+.summaryDecoration {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9rem;
+  height: 9rem;
+  transform: translate(-50%, -50%);
+
+  background-color: var(--color-accent);
+  background-image: radial-gradient(
+    circle,
+    var(--color-accent) 0%,
+    transparent 70%
+  );
+
+  opacity: 0.12;
+  pointer-events: none;
 }
 
 .month {
@@ -110,25 +130,6 @@
 
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-.summaryDecoration {
-  position: absolute;
-  top: 50%;
-  right: -2rem;
-  width: 9rem;
-  height: 9rem;
-  transform: translateY(-50%);
-
-  background-color: var(--color-accent);
-  background-image: radial-gradient(
-    circle,
-    var(--color-accent) 0%,
-    transparent 70%
-  );
-
-  opacity: 0.12;
-  pointer-events: none;
 }
 
 .days {
