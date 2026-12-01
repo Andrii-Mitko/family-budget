@@ -1,16 +1,18 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
-import type { CurrentUser } from "@/lib/session";
-import { Category } from "@/models/Category";
-import { Expense, type ExpenseDocument } from "@/models/Expense";
+import { canManageSettings } from "@/lib/permissions";
 import { getPeriodRange } from "@/lib/period";
+import type { CurrentUser } from "@/lib/session";
+import type { ExpenseListItem, PickerGroup } from "@/lib/data/expenses";
+import { Category } from "@/models/Category";
+import { CategoryGroup } from "@/models/CategoryGroup";
+import { Expense, type ExpenseDocument } from "@/models/Expense";
 
-export type MonthExpenseItem = {
-  id: string;
-  time: string;
-  amount: number;
-  categoryName: string;
+// Той самий тип, що й на /expenses, плюс дані для іконки
+export type MonthExpenseItem = ExpenseListItem & {
+  groupId: string | null;
+  icon: string | null;
 };
 
 export type MonthDay = {
@@ -25,6 +27,7 @@ export type MonthExpensesData = {
   monthTotal: number;
   count: number;
   days: MonthDay[];
+  groups: PickerGroup[];
 };
 
 type MonthExpensesOptions = {
@@ -66,16 +69,39 @@ export async function getMonthExpensesData(
   const today = getTodayIso();
   const monthPrefix = today.slice(0, 7);
   const { startDate, endDate } = getPeriodRange(today);
+  const isAdmin = canManageSettings(user.role);
 
-  const [categories, rows] = await Promise.all([
-    Category.find({ familyId }).select("name").lean(),
+  const [allGroups, categories, rows] = await Promise.all([
+    CategoryGroup.find({ familyId })
+      .collation({ locale: "uk" })
+      .sort({ name: 1 })
+      .lean(),
+    Category.find({ familyId })
+      .collation({ locale: "uk" })
+      .sort({ name: 1 })
+      .lean(),
     Expense.find({ familyId, date: { $gte: startDate, $lte: endDate } })
       .sort({ date: -1, createdAt: -1 })
       .lean<ExpenseRow[]>(),
   ]);
 
+  // У вікні редагування показуємо лише видимі групи
+  const visibleGroups = allGroups.filter((group) => !group.isHidden);
+
   const names = new Map(
     categories.map((category) => [category._id.toString(), category.name]),
+  );
+
+  // Іконка й колір беруться з групи, тому потрібні й приховані групи
+  const groupById = new Map(
+    allGroups.map((group) => [group._id.toString(), group]),
+  );
+
+  const groupByCategory = new Map(
+    categories.map((category) => [
+      category._id.toString(),
+      groupById.get(category.groupId.toString()),
+    ]),
   );
 
   // Рядки вже відсортовані, тому Map зберігає порядок днів (нові зверху)
@@ -94,12 +120,23 @@ export async function getMonthExpensesData(
       daysMap.set(row.date, day);
     }
 
+    // String() потрібен, бо createdBy може бути ObjectId
+    const canManage = isAdmin || String(row.createdBy) === user.userId;
+    const group = groupByCategory.get(row.categoryId.toString());
+
     day.total += row.amount;
     day.expenses.push({
       id: row._id.toString(),
-      time: timeFormatter.format(row.createdAt),
-      amount: row.amount,
+      categoryId: row.categoryId.toString(),
       categoryName: names.get(row.categoryId.toString()) ?? uncategorizedLabel,
+      amount: row.amount,
+      date: row.date,
+      authorName: row.createdByName,
+      time: timeFormatter.format(row.createdAt),
+      canDelete: canManage,
+      canEdit: canManage,
+      groupId: group?._id.toString() ?? null,
+      icon: group?.icon ?? null,
     });
   }
 
@@ -108,5 +145,22 @@ export async function getMonthExpensesData(
     monthTotal: rows.reduce((sum, row) => sum + row.amount, 0),
     count: rows.length,
     days: [...daysMap.values()],
+    groups: visibleGroups
+      .map((group) => ({
+        id: group._id.toString(),
+        name: group.name,
+        icon: group.icon ?? null,
+        categories: categories
+          .filter(
+            (category) =>
+              !category.isHidden &&
+              category.groupId.toString() === group._id.toString(),
+          )
+          .map((category) => ({
+            id: category._id.toString(),
+            name: category.name,
+          })),
+      }))
+      .filter((group) => group.categories.length > 0),
   };
 }

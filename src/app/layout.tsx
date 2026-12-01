@@ -60,7 +60,11 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={zakon.variable}>
+    <html
+      lang={locale}
+      className={zakon.variable}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <NextTopLoader
           color="var(--color-accent)"

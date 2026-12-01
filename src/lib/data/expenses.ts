@@ -94,7 +94,8 @@ export async function getExpensesPageData(
       }))
       .filter((group) => group.categories.length > 0),
     expenses: rows.map((row) => {
-      const canManage = isAdmin || row.createdBy === user.userId;
+      const canManage =
+        isAdmin || String(row.createdBy) === String(user.userId);
 
       return {
         id: row._id.toString(),

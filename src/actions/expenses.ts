@@ -13,11 +13,19 @@ import { expenseSchema, objectIdSchema } from "@/lib/validations/budget";
 import { Category } from "@/models/Category";
 import { Expense } from "@/models/Expense";
 
+type SessionUser = Awaited<ReturnType<typeof requireUser>>;
+
+// Оновлює всі сторінки, де показуються витрати (разом з /month і /statistics)
 const revalidate = (): void => {
-  revalidatePath("/");
-  revalidatePath("/expenses");
-  revalidatePath("/reports");
+  revalidatePath("/", "layout");
 };
+
+// String() потрібен, бо createdBy може бути ObjectId
+const canModifyExpense = (
+  user: SessionUser,
+  expense: { createdBy: unknown },
+): boolean =>
+  canManageSettings(user.role) || String(expense.createdBy) === user.userId;
 
 export async function addExpenseAction(
   _prevState: FormState,
@@ -86,13 +94,17 @@ export async function updateExpenseAction(
 ): Promise<FormState> {
   const user = await requireUser();
   const values = getFormValues(formData);
+  const raw = Object.fromEntries(formData);
 
-  const parsed = expenseSchema
-    .extend({ id: objectIdSchema })
-    .safeParse(Object.fromEntries(formData));
+  const parsed = expenseSchema.safeParse(raw);
+  const id = objectIdSchema.safeParse(raw.id);
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (!id.success) {
+    return { error: "Невірний ідентифікатор витрати", values };
   }
 
   if (parsed.data.date > getTodayIso()) {
@@ -107,7 +119,7 @@ export async function updateExpenseAction(
   const familyId = new Types.ObjectId(user.familyId);
 
   const expense = await Expense.findOne({
-    _id: parsed.data.id,
+    _id: id.data,
     familyId,
   });
 
@@ -116,15 +128,17 @@ export async function updateExpenseAction(
   }
 
   // Редагувати може лише автор або керуючий
-  if (!canManageSettings(user.role) && expense.createdBy !== user.userId) {
+  if (!canModifyExpense(user, expense)) {
     return { error: "Недостатньо прав для редагування витрати", values };
   }
 
-  // Категорія повинна належати цій сім'ї та бути активною
+  // Поточну категорію дозволяємо, навіть якщо її вже приховали
+  const isSameCategory = String(expense.categoryId) === parsed.data.categoryId;
+
   const category = await Category.findOne({
     _id: parsed.data.categoryId,
     familyId,
-    isHidden: false,
+    ...(isSameCategory ? {} : { isHidden: false }),
   });
 
   if (!category) {
@@ -185,7 +199,7 @@ export async function deleteExpenseAction(formData: FormData): Promise<void> {
   }
 
   // Видалити може лише автор або керуючий
-  if (!canManageSettings(user.role) && expense.createdBy !== user.userId) {
+  if (!canModifyExpense(user, expense)) {
     return;
   }
 
