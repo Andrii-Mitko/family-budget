@@ -71,6 +71,12 @@ export default async function SettingsPage() {
                 variant="danger"
                 icon="trash"
                 size="sm"
+                confirm={{
+                  title: t("deleteItemTitle"),
+                  text: `${item.title} · ${formatCurrency(item.amount)}`,
+                  confirm: tc("delete"),
+                  cancel: tc("cancel"),
+                }}
               />
             }
           />
@@ -118,6 +124,12 @@ export default async function SettingsPage() {
                       id={member.id}
                       label={t("reject")}
                       variant="danger"
+                      confirm={{
+                        title: t("rejectTitle"),
+                        text: member.displayName,
+                        confirm: t("reject"),
+                        cancel: tc("cancel"),
+                      }}
                     />
                   </ItemRow>
                 ))}

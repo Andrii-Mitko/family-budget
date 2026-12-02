@@ -17,6 +17,9 @@ type DayGroupProps = {
   labels: {
     edit: string;
     delete: string;
+    deleteTitle: string;
+    deleteText: string;
+    deleteConfirm: string;
     amount: string;
     date: string;
     category: string;
@@ -100,6 +103,12 @@ export default function DayGroup({
                   variant="danger"
                   icon="trash"
                   bare
+                  confirm={{
+                    title: labels.deleteTitle,
+                    text: `${expense.categoryName} · ${formatCurrency(expense.amount, locale)}`,
+                    confirm: labels.deleteConfirm,
+                    cancel: labels.cancel,
+                  }}
                 />
               )}
             </div>

@@ -102,7 +102,9 @@
     },
     "installTitle": "App",
     "installText": "Install Family Budget on your phone or computer to open it like a regular app.",
-    "installLink": "Download the app"
+    "installLink": "Download the app",
+    "deleteItemTitle": "Delete item?",
+    "rejectTitle": "Reject request?"
   },
   "pending": {
     "metaTitle": "Pending",
@@ -136,7 +138,10 @@
     "editExpense": "Edit expense",
     "amount": "Amount, $",
     "date": "Date",
-    "category": "Category"
+    "category": "Category",
+    "deleteTitle": "Delete expense?",
+    "deleteText": "This action cannot be undone.",
+    "deleteConfirm": "Delete"
   },
   "home": {
     "dailyLimit": "Limit for today",

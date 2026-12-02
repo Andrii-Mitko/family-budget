@@ -48,6 +48,17 @@ export default function CategoryList({ groups }: CategoryListProps) {
                 variant="danger"
                 icon={group.isUsed ? "hide" : "trash"}
                 size="sm"
+                confirm={{
+                  title: group.isUsed
+                    ? `Приховати розділ «${group.name}»?`
+                    : `Видалити розділ «${group.name}»?`,
+                  // Невикористані категорії видаляються в обох випадках
+                  text: group.isUsed
+                    ? "Розділ буде приховано, витрати збережуться. Категорії без витрат буде видалено назавжди."
+                    : "Розділ і всі його категорії буде видалено назавжди.",
+                  confirm: group.isUsed ? "Приховати" : "Видалити",
+                  cancel: "Скасувати",
+                }}
               />
             )
           }
@@ -81,6 +92,17 @@ export default function CategoryList({ groups }: CategoryListProps) {
                         variant="danger"
                         icon={category.isUsed ? "hide" : "trash"}
                         size="sm"
+                        // Приховування оборотне, тому підтвердження лише для видалення
+                        confirm={
+                          category.isUsed
+                            ? undefined
+                            : {
+                                title: `Видалити категорію «${category.name}»?`,
+                                text: "Цю дію не можна скасувати.",
+                                confirm: "Видалити",
+                                cancel: "Скасувати",
+                              }
+                        }
                       />
                     )
                   }

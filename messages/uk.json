@@ -102,7 +102,9 @@
     },
     "installTitle": "Застосунок",
     "installText": "Встановіть Family Budget на телефон або комп’ютер, щоб відкривати його як звичайний застосунок.",
-    "installLink": "Завантажити застосунок"
+    "installLink": "Завантажити застосунок",
+    "deleteItemTitle": "Видалити статтю?",
+    "rejectTitle": "Відхилити заявку?"
   },
   "pending": {
     "metaTitle": "Очікування",
@@ -136,7 +138,10 @@
     "editExpense": "Редагувати витрату",
     "amount": "Сума, ₴",
     "date": "Дата",
-    "category": "Категорія"
+    "category": "Категорія",
+    "deleteTitle": "Видалити витрату?",
+    "deleteText": "Цю дію не можна скасувати.",
+    "deleteConfirm": "Видалити"
   },
   "home": {
     "dailyLimit": "Ліміт на сьогодні",

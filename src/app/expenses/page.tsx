@@ -103,6 +103,12 @@ export default async function ExpensesPage() {
                         label={t("deleteExpense")}
                         variant="danger"
                         icon="trash"
+                        confirm={{
+                          title: t("deleteTitle"),
+                          text: `${expense.categoryName} · ${formatCurrency(expense.amount)}`,
+                          confirm: t("deleteConfirm"),
+                          cancel: tc("cancel"),
+                        }}
                       />
                     )}
                   </ItemRow>

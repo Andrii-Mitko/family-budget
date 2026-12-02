@@ -23,6 +23,47 @@
   transform: scale(0.92);
 }
 
+.dialog {
+  width: calc(100% - 2rem);
+  max-width: 22rem;
+  padding: 0;
+  margin: auto;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-dropdown), var(--shadow-glow);
+}
+
+.dialog::backdrop {
+  background-color: rgb(5 6 20 / 70%);
+  backdrop-filter: blur(4px);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.dialogTitle {
+  font-size: var(--font-size-lg);
+}
+
+.dialogText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.dialogActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .bare:hover {
     color: var(--color-text);

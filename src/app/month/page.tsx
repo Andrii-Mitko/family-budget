@@ -35,6 +35,9 @@ export default async function MonthPage() {
   const labels = {
     edit: te("editExpense"),
     delete: te("deleteExpense"),
+    deleteTitle: te("deleteTitle"),
+    deleteText: te("deleteText"),
+    deleteConfirm: te("deleteConfirm"),
     amount: te("amount"),
     date: te("date"),
     category: te("category"),
