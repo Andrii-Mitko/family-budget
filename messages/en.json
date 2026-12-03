@@ -104,7 +104,10 @@
     "installText": "Install Family Budget on your phone or computer to open it like a regular app.",
     "installLink": "Download the app",
     "deleteItemTitle": "Delete item?",
-    "rejectTitle": "Reject request?"
+    "rejectTitle": "Reject request?",
+    "guideTitle": "Guide",
+    "guideText": "A step-by-step explanation of how to use the app.",
+    "guideLink": "Open the guide"
   },
   "pending": {
     "metaTitle": "Pending",
@@ -136,7 +139,7 @@
     "deleteExpense": "Delete expense",
     "uncategorized": "Uncategorized",
     "editExpense": "Edit expense",
-    "amount": "Amount, $",
+    "amount": "Amount, ₴",
     "date": "Date",
     "category": "Category",
     "deleteTitle": "Delete expense?",
@@ -201,5 +204,101 @@
     "statistics": "Statistics",
     "profile": "Profile",
     "month": "Month"
+  },
+  "guide": {
+    "title": "How to use the app",
+    "back": "← Back to settings",
+    "lead": "A short guide from sign-up to statistics. Pick a section in the contents or read it in order.",
+    "tocLabel": "Contents",
+    "sections": {
+      "start": {
+        "title": "Getting started",
+        "intro": "Family Budget is a shared budget for the whole family. You log in with email and password.",
+        "steps": [
+          "On the sign-up page, create a family. You become its owner.",
+          "If the family already exists, choose to join with a code and enter the code from the owner or a manager.",
+          "After joining with a code, wait for approval: a manager has to accept your request.",
+          "Forgot your password? Use password recovery on the login page and we will email you."
+        ]
+      },
+      "family": {
+        "title": "Family and roles",
+        "intro": "The owner and managers run the family. Regular members add expenses and view statistics.",
+        "steps": [
+          "The invitation code is in Settings → Family invitation. Share it with the person who should join.",
+          "When someone applies, a badge with the number of new requests appears on the gear icon in the header. In settings, press Approve or Reject.",
+          "If the code ended up in the wrong hands, the owner can generate a new one.",
+          "In the Members block, the owner can make someone a manager or remove those rights."
+        ]
+      },
+      "budget": {
+        "title": "Income and fixed expenses",
+        "intro": "The owner manages this data in settings. The budget period always starts on the 1st of the month.",
+        "steps": [
+          "In Settings → Income, add your sources: salary, advance, etc.",
+          "In Fixed expenses, add monthly payments: rent, loan, etc.",
+          "In a new month, income and fixed expenses carry over automatically and can be edited. The previous month stays in history with its original amounts.",
+          "The home page shows today’s limit and how much is left until the given date."
+        ]
+      },
+      "categories": {
+        "title": "Groups and categories",
+        "intro": "Expenses are grouped (Auto, Groceries, Health, etc.). The owner and managers can manage them.",
+        "steps": [
+          "Open Settings → Groups and categories. Tap a group to expand or collapse it.",
+          "Press New group, enter a name, pick an icon and add it.",
+          "A category that already has expenses can only be hidden (eye icon), so history and statistics are preserved. The rest can be deleted."
+        ]
+      },
+      "expenses": {
+        "title": "Adding an expense",
+        "intro": "Logging expenses is the main action in the app. It takes a few seconds.",
+        "steps": [
+          "Open Expenses (or the Add expenses card on the home page).",
+          "Choose a category and enter the amount.",
+          "Below you can see today’s expenses and their total. An expense can be edited (amount, date, category) or deleted.",
+          "If there are no categories yet, the owner or a manager has to add them."
+        ]
+      },
+      "month": {
+        "title": "Monthly expenses",
+        "intro": "All entries of the current month in one place.",
+        "steps": [
+          "Open Month in the navigation or the Monthly expenses card on the home page.",
+          "Entries are grouped by day, with their count at the top.",
+          "An entry without a category is labeled Uncategorized."
+        ]
+      },
+      "statistics": {
+        "title": "Statistics",
+        "intro": "Expenses and income for any period, by month, group and item.",
+        "steps": [
+          "Open Statistics. There are separate filters for expenses and for income.",
+          "Choose a period in the From and To fields. It can span several months or years.",
+          "Select a whole group or individual categories. Fixed expenses are a separate group where each item can be ticked. If nothing is selected, everything is included.",
+          "Select all and Clear selection change the choice quickly, Show applies the filter, Reset filter clears it.",
+          "You get totals by month, group and item, plus the average per month for the chosen period."
+        ]
+      },
+      "profile": {
+        "title": "Profile and language",
+        "intro": "Personal settings of each member.",
+        "steps": [
+          "Tap your name with the avatar in the header.",
+          "Change your name and choose an avatar: a ready-made one or your own photo (JPG, PNG, WebP).",
+          "Choose the interface language: Ukrainian or English.",
+          "The Log out button is there too."
+        ]
+      },
+      "install": {
+        "title": "Installing the app",
+        "intro": "You can install Family Budget on your phone or computer and open it like a regular app.",
+        "steps": [
+          "Open Settings → App and use the install button. It is also available on the login page.",
+          "After installation, the icon appears among your apps.",
+          "If the internet drops, the No connection page opens. Check your network and try again."
+        ]
+      }
+    }
   }
 }

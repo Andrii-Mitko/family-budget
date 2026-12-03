@@ -244,6 +244,11 @@ export default async function SettingsPage() {
               </ul>
             </Section>
           )}
+          <Section title={t("guideTitle")} description={t("guideText")}>
+            <Link href="/guide" className={styles.guideLink}>
+              {t("guideLink")}
+            </Link>
+          </Section>
         </div>
       </div>
     </main>

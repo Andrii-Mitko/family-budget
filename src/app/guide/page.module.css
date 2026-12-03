@@ -1,0 +1,159 @@
+.main {
+  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  padding: 0.625rem 1rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration-line: none;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.title {
+  margin-bottom: 0.5rem;
+  font-size: var(--font-size-2xl);
+
+  color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.lead {
+  margin-bottom: 1.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Зміст */
+.toc {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.15),
+    0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.tocList {
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+}
+
+.tocLink {
+  display: inline-block;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-decoration-line: none;
+  transition: color var(--transition-fast);
+}
+
+.sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.card {
+  /* Щоб якір не прилипав до верху екрана */
+  scroll-margin-top: 1rem;
+  padding: 1.25rem;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.15),
+    0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.number {
+  display: grid;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: #ffffff;
+
+  background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  border-radius: var(--radius-full);
+}
+
+.text {
+  margin-bottom: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--color-text);
+}
+
+.steps li::marker {
+  font-weight: 700;
+  color: var(--color-accent-hover);
+}
+
+@media (hover: hover) {
+  .tocLink:hover {
+    color: var(--color-accent-hover);
+  }
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: 2.5rem;
+  }
+
+  .title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .tocList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  .card {
+    padding: 1.75rem;
+  }
+}
