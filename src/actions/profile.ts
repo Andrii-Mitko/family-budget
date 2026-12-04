@@ -24,6 +24,13 @@ export async function setPresetAvatarAction(formData: FormData): Promise<void> {
   const parsed = presetSchema.safeParse(formData.get("preset"));
   if (!parsed.success) return;
 
+  // Власне фото більше не потрібне, не лишаємо його в Cloudinary
+  if (user.avatar?.startsWith("http")) {
+    await cloudinary.uploader
+      .destroy(`${AVATAR_FOLDER}/${user.userId}`, { invalidate: true })
+      .catch(() => undefined);
+  }
+
   await saveAvatar(user.userId, toPresetValue(parsed.data));
 }
 
@@ -77,7 +84,8 @@ export async function uploadAvatarAction(
     await saveAvatar(user.userId, result.secure_url);
     return {};
   } catch {
-    return { error: "Не вдалося завантажити фото. Спробуйте ще раз" };
+    const t = await getTranslations("errors");
+    return { error: t("unknown") };
   }
 }
 

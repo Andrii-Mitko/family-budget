@@ -108,53 +108,6 @@ export default async function SettingsPage() {
         <h1 className={styles.title}>{t("title")}</h1>
 
         <div className={styles.grid}>
-          {isAdmin && pending.length > 0 && (
-            <Section title={t("requests")} wide>
-              <ul>
-                {pending.map((member) => (
-                  <ItemRow key={member.id} title={member.displayName}>
-                    <IdForm
-                      action={approveMemberAction}
-                      id={member.id}
-                      label={t("approve")}
-                      variant="primary"
-                    />
-                    <IdForm
-                      action={rejectMemberAction}
-                      id={member.id}
-                      label={t("reject")}
-                      variant="danger"
-                      confirm={{
-                        title: t("rejectTitle"),
-                        text: member.displayName,
-                        confirm: t("reject"),
-                        cancel: tc("cancel"),
-                      }}
-                    />
-                  </ItemRow>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          {isAdmin && data.inviteCode && (
-            <Section title={t("inviteTitle")} description={t("inviteText")}>
-              <p className={styles.code}>{formatInviteCode(data.inviteCode)}</p>
-
-              {isOwner && (
-                <form action={regenerateInviteCodeAction}>
-                  <Button type="submit" variant="secondary" size="sm">
-                    {t("regenerateCode")}
-                  </Button>
-                </form>
-              )}
-            </Section>
-          )}
-
-          <Section title={t("installTitle")} description={t("installText")}>
-            <InstallButton />
-          </Section>
-
           {isOwner && (
             <Section
               title={t("income")}
@@ -244,10 +197,58 @@ export default async function SettingsPage() {
               </ul>
             </Section>
           )}
+
+          {isAdmin && pending.length > 0 && (
+            <Section title={t("requests")} wide>
+              <ul>
+                {pending.map((member) => (
+                  <ItemRow key={member.id} title={member.displayName}>
+                    <IdForm
+                      action={approveMemberAction}
+                      id={member.id}
+                      label={t("approve")}
+                      variant="primary"
+                    />
+                    <IdForm
+                      action={rejectMemberAction}
+                      id={member.id}
+                      label={t("reject")}
+                      variant="danger"
+                      confirm={{
+                        title: t("rejectTitle"),
+                        text: member.displayName,
+                        confirm: t("reject"),
+                        cancel: tc("cancel"),
+                      }}
+                    />
+                  </ItemRow>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {isAdmin && data.inviteCode && (
+            <Section title={t("inviteTitle")} description={t("inviteText")}>
+              <p className={styles.code}>{formatInviteCode(data.inviteCode)}</p>
+
+              {isOwner && (
+                <form action={regenerateInviteCodeAction}>
+                  <Button type="submit" variant="secondary" size="sm">
+                    {t("regenerateCode")}
+                  </Button>
+                </form>
+              )}
+            </Section>
+          )}
+
           <Section title={t("guideTitle")} description={t("guideText")}>
             <Link href="/guide" className={styles.guideLink}>
               {t("guideLink")}
             </Link>
+          </Section>
+
+          <Section title={t("installTitle")} description={t("installText")}>
+            <InstallButton />
           </Section>
         </div>
       </div>

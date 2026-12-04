@@ -9,7 +9,18 @@
     "saveName": "Save name",
     "languageTitle": "Language",
     "language": "Interface language",
-    "account": "Account"
+    "account": "Account",
+    "exportTitle": "Export data",
+    "exportText": "Download your data as a CSV file. The owner gets all family data, a manager gets all expenses, a member gets their own expenses.",
+    "exportButton": "Download CSV",
+    "dangerTitle": "Danger zone",
+    "deleteAccountSummary": "Delete account",
+    "deleteFamilySummary": "Delete family",
+    "deleteAccountWarning": "Your account and profile will be deleted permanently. Your expenses stay in the family without your name.",
+    "deleteFamilyWarning": "You are the owner, so the whole family will be deleted: all expenses, income, history and the accounts of all members. This cannot be undone.",
+    "deletePassword": "Enter your password to confirm",
+    "deleteAccountButton": "Delete account permanently",
+    "deleteFamilyButton": "Delete family permanently"
   },
   "header": {
     "settings": "Settings",
@@ -25,7 +36,8 @@
     "passwordTooShort": "Password must be at least 8 characters",
     "unknown": "Something went wrong. Please try again",
     "tooManyRequests": "Too many attempts. Please try again later.",
-    "invalidImage": "The file is not a JPG, PNG or WebP image."
+    "invalidImage": "The file is not a JPG, PNG or WebP image.",
+    "invalidPassword": "Incorrect password"
   },
   "common": {
     "back": "← Back to home",
@@ -299,6 +311,26 @@
           "If the internet drops, the No connection page opens. Check your network and try again."
         ]
       }
+    }
+  },
+  "export": {
+    "columns": {
+      "type": "Type",
+      "date": "Date",
+      "periodFrom": "Period from",
+      "periodTo": "Period to",
+      "group": "Group",
+      "category": "Category",
+      "title": "Title",
+      "author": "Author",
+      "amount": "Amount"
+    },
+    "types": {
+      "expense": "Expense",
+      "income": "Income",
+      "fixed": "Fixed expense",
+      "historyIncome": "Income (history)",
+      "historyFixed": "Fixed expense (history)"
     }
   }
 }

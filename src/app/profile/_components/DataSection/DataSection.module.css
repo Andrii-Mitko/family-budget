@@ -1,0 +1,22 @@
+.exportLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration-line: none;
+
+  background-color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 768px) {
+  .exportLink {
+    align-self: flex-start;
+  }
+}

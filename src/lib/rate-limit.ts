@@ -19,6 +19,7 @@ export const limits = {
   forgotPassword: { name: "forgot", limit: 3, windowSeconds: 15 * 60 },
   resetPassword: { name: "reset", limit: 5, windowSeconds: 15 * 60 },
   avatarUpload: { name: "avatar", limit: 10, windowSeconds: 60 * 60 },
+  accountDelete: { name: "account-delete", limit: 3, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitCheck = [rule: RateLimitRule, identifier: string];
