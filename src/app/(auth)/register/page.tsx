@@ -33,6 +33,21 @@ export default async function RegisterPage() {
       <RegisterForm />
 
       <p className={styles.footer}>
+        {t.rich("consent", {
+          terms: (chunks) => (
+            <Link href="/terms" className={styles.link}>
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href="/privacy" className={styles.link}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+
+      <p className={styles.footer}>
         {t("hasAccount")}{" "}
         <Link href="/login" className={styles.link}>
           {t("signIn")}

@@ -14,7 +14,6 @@
     "exportTitle": "Export data",
     "exportText": "Download your data as a CSV file. The owner gets all family data, a manager gets all expenses, a member gets their own expenses.",
     "exportButton": "Download CSV",
-    "dangerTitle": "Danger zone",
     "deleteAccountSummary": "Delete account",
     "deleteFamilySummary": "Delete family",
     "deleteAccountWarning": "Your account and profile will be deleted permanently. Your expenses stay in the family without your name.",
@@ -218,7 +217,8 @@
     "signUp": "Sign up",
     "hasAccount": "Already have an account?",
     "signIn": "Log in",
-    "install": "Install the app"
+    "install": "Install the app",
+    "consent": "By creating an account, you agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>."
   },
   "filters": {
     "from": "From",
@@ -376,5 +376,198 @@
     "monthSummary": "Entries: {count} · Total: {total}",
     "monthEmpty": "No income this month yet",
     "dayTotal": "Total: {total}"
+  },
+  "legal": {
+    "back": "← Home",
+    "navLabel": "Legal documents",
+    "privacyLink": "Privacy Policy",
+    "termsLink": "Terms of Use",
+    "updated": "Last updated: {date}",
+    "contactLabel": "Contact",
+    "owner": "Andrii Mitko",
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "What data Family Budget collects, how it is stored and how you can manage it.",
+      "lead": "This policy explains what data Family Budget (the Service) processes, why, who can access it and how you can manage it. Data controller: [owner], email: [email].",
+      "sections": [
+        {
+          "title": "What data we collect",
+          "paragraphs": ["We process only the data needed to run the Service."],
+          "items": [
+            "Account: email, name, family surname and password. The password is stored only as a protected hash, we cannot read it.",
+            "Financial data you enter: income, fixed expenses, expenses with amount, date and category, and the names of groups and categories.",
+            "Profile: avatar (a ready-made picture or a photo you uploaded) and interface language.",
+            "Author records: each entry carries its author’s name, and the change log records who changed what and when.",
+            "Technical data: IP address and service records used to protect against password guessing, as well as error logs."
+          ]
+        },
+        {
+          "title": "Why we use the data",
+          "paragraphs": [
+            "We use the data to provide the Service: keep the budget, calculate the limit and statistics, share access within the family, recover passwords by email and protect accounts from abuse. Legal basis: performance of the Terms of Use, and for technical logs and security, our legitimate interest in a stable and secure Service.",
+            "We do not sell your data, do not use it for advertising and do not share it with ad networks."
+          ]
+        },
+        {
+          "title": "Who can access the data",
+          "paragraphs": [
+            "Inside a family, the data is available to its members according to their roles (owner, manager, member). Members see the family’s expenses and the author of each entry. Data of different families is isolated from each other.",
+            "Service providers that process data on our behalf:"
+          ],
+          "items": [
+            "Vercel: hosting and server-side code execution.",
+            "MongoDB Atlas: database.",
+            "Cloudinary: storage of avatar photos.",
+            "Brevo: sending password recovery emails.",
+            "Sentry: error monitoring, configured without collecting cookies or request contents."
+          ],
+          "closing": [
+            "Some providers may process data outside your country, including in the US and the EU, and apply their own safeguards for international transfers. We share data with other parties only when required by law."
+          ]
+        },
+        {
+          "title": "Cookies",
+          "paragraphs": [
+            "The Service uses only necessary cookies. There are no advertising or analytics cookies."
+          ],
+          "items": [
+            "better-auth.session_token: login session, so you stay signed in until you log out or the session expires.",
+            "locale: the chosen interface language, stored for 1 year.",
+            "home-view: the chosen home screen view, stored for 1 year."
+          ]
+        },
+        {
+          "title": "How long we keep data",
+          "paragraphs": [
+            "Data is kept while your account or family exists. The change log is kept while the family exists.",
+            "You can delete your account in the Profile section. Your account and profile are deleted, and the entries you made stay in the family without your name.",
+            "If the family owner deletes their account, the whole family is deleted: all entries, history and the accounts of all members. This cannot be undone.",
+            "Backups at our service providers may be kept for a limited time after deletion."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "paragraphs": ["You can:"],
+          "items": [
+            "view and correct your data in the app;",
+            "download your data as a CSV file in the Profile section;",
+            "delete your account in the Profile section;",
+            "contact us to request access, correction, deletion, restriction of processing or to object to it: [email]."
+          ],
+          "closing": [
+            "We will reply within 30 days. You also have the right to lodge a complaint with the Ukrainian Parliament Commissioner for Human Rights or with the supervisory authority where you live."
+          ]
+        },
+        {
+          "title": "Security",
+          "paragraphs": [
+            "Passwords are stored as hashes, connections are protected by HTTPS, access rights are checked on the server, and login and registration are rate-limited. No service can guarantee absolute security, so use a strong, unique password."
+          ]
+        },
+        {
+          "title": "Children",
+          "paragraphs": [
+            "The Service is not intended for people under 16 to register on their own. If you believe a child registered without parental permission, write to [email] and we will delete the data."
+          ]
+        },
+        {
+          "title": "Changes to this policy",
+          "paragraphs": [
+            "We may update this policy. The date of the latest version is shown at the top of the page. We will announce significant changes in the Service."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "description": "Rules for using Family Budget: account, family, roles, data and liability.",
+      "lead": "These Terms govern the use of Family Budget (the Service), operated by [owner]. By creating an account, you agree to the Terms and the Privacy Policy.",
+      "sections": [
+        {
+          "title": "About the Service",
+          "paragraphs": [
+            "Family Budget is a web app for tracking a family budget: income, expenses, a daily limit and statistics. The Service is intended for personal, non-commercial use within a family."
+          ]
+        },
+        {
+          "title": "Account",
+          "paragraphs": [
+            "Provide accurate information and use an email address you can access. You are responsible for keeping your password safe and for all actions under your account. If you suspect unauthorized access, change your password and tell us."
+          ]
+        },
+        {
+          "title": "Family and roles",
+          "paragraphs": [
+            "Data in the Service belongs to a family. Whoever creates the family is its owner. Others join with a code, and the owner or a manager approves the request."
+          ],
+          "items": [
+            "The owner manages settings, the invitation code and roles, and can delete the family.",
+            "A manager manages groups and categories and approves requests.",
+            "A member adds expenses and income and views statistics."
+          ],
+          "closing": [
+            "The owner is responsible for whom they give the code to. If the owner deletes their account, the whole family is deleted together with its data and the accounts of all members, so download your data as CSV in advance."
+          ]
+        },
+        {
+          "title": "Your data",
+          "paragraphs": [
+            "You keep the rights to the data you enter. You grant the Service the right to store it and show it to the members of your family so the Service can work. You are responsible for having the right to enter this data, including data about other people."
+          ]
+        },
+        {
+          "title": "Acceptable use",
+          "paragraphs": ["You must not:"],
+          "items": [
+            "violate the law or the rights of others;",
+            "try to access other families, accounts or data;",
+            "bypass the Service’s restrictions, including rate limits, or overload it with automated requests;",
+            "upload as an avatar any image that violates the law or the rights of others."
+          ]
+        },
+        {
+          "title": "Not financial advice",
+          "paragraphs": [
+            "The daily limit and statistics are informational calculations based on the data you entered. They are not financial, tax or legal advice. Check the amounts and make decisions yourself."
+          ]
+        },
+        {
+          "title": "Availability and changes",
+          "paragraphs": [
+            "The Service is provided “as is”. We aim for stable operation but do not guarantee uninterrupted service or the absence of errors. We may change or discontinue individual features. We recommend downloading your data as CSV from time to time as a backup."
+          ]
+        },
+        {
+          "title": "Limitation of liability",
+          "paragraphs": [
+            "To the extent permitted by law, we are not liable for indirect damages, data loss caused by failures, or decisions made based on the Service’s calculations. This does not limit liability that cannot be limited by law, or the mandatory consumer rights in your country."
+          ]
+        },
+        {
+          "title": "Termination",
+          "paragraphs": [
+            "You can delete your account at any time in the Profile section. We may restrict or delete an account if you violate these Terms or harm the Service or other users."
+          ]
+        },
+        {
+          "title": "Intellectual property",
+          "paragraphs": [
+            "The code, design and texts of the Service belong to its author, all rights reserved. You are granted a personal right to use the Service in accordance with these Terms."
+          ]
+        },
+        {
+          "title": "Governing law",
+          "paragraphs": [
+            "These Terms are governed by the law of Ukraine. We try to settle disputes through negotiation, and if that fails, they are heard by the courts of Ukraine. This does not deprive you of protection under the mandatory laws of your country."
+          ]
+        },
+        {
+          "title": "Changes to the Terms",
+          "paragraphs": [
+            "We may update the Terms. The date of the latest version is shown at the top of the page. By continuing to use the Service after changes, you accept the new version. Questions: [email]."
+          ]
+        }
+      ]
+    }
   }
 }

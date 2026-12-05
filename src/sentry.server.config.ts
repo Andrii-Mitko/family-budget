@@ -22,7 +22,7 @@ Sentry.init({
     },
     httpBodies: [],
     urlQueryParams: {
-      deny: ["forwarded", "-ip", "remote-", "via", "-user"],
+      deny: ["forwarded", "-ip", "remote-", "via", "-user", "token"],
     },
     genAI: {
       inputs: false,

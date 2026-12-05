@@ -9,6 +9,8 @@ const publicPaths = [
   "/reset-password",
   "/install",
   "/offline",
+  "/privacy",
+  "/terms",
 ];
 
 export function proxy(request: NextRequest) {

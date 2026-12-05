@@ -1,0 +1,75 @@
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 46rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+
+  color: var(--color-accent);
+  background-image: var(--gradient-accent);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.updated {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Без рамок і фону: суцільний текст з відступами між розділами */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.heading {
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.text {
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+  list-style-type: disc;
+  color: var(--color-text);
+}
+
+.contact {
+  padding-top: 1.25rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  border-top: 1px solid var(--color-border);
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .article {
+    gap: 2rem;
+  }
+}

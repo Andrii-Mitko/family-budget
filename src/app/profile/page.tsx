@@ -10,7 +10,7 @@ import Header from "@/components/layout/Header/Header";
 import Section from "@/components/ui/Section/Section";
 import { requireUser } from "@/lib/session";
 import { canManageAdmins } from "@/lib/permissions";
-import DataSection from "./_components/DataSection/DataSection";
+import DeleteAccountForm from "./_components/DeleteAccountForm/DeleteAccountForm";
 import styles from "./page.module.css";
 
 // Заголовок вкладки теж залежить від мови
@@ -68,7 +68,7 @@ export default async function ProfilePage() {
             <LogoutButton />
           </Section>
 
-          <DataSection isOwner={canManageAdmins(user.role)} />
+          <DeleteAccountForm isOwner={canManageAdmins(user.role)} />
         </div>
       </div>
     </main>
