@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 import styles from "./StatisticsZone.module.css";
 
 type StatisticsZoneProps = {
+  id: string;
   title: string;
   icon: string;
   tone: "expense" | "income";
@@ -24,6 +25,7 @@ type StatisticsZoneProps = {
 };
 
 export default async function StatisticsZone({
+  id,
   title,
   icon,
   tone,
@@ -55,7 +57,11 @@ export default async function StatisticsZone({
   );
 
   return (
-    <section className={`${styles.zone} ${styles[tone]}`} aria-label={title}>
+    <section
+      id={id}
+      className={`${styles.zone} ${styles[tone]}`}
+      aria-label={title}
+    >
       <header className={styles.header}>
         <h2 className={styles.title}>
           <span aria-hidden="true">{icon}</span>

@@ -1,4 +1,5 @@
 {
+  "perMonthValue": "{amount} / mo",
   "profile": {
     "metaTitle": "Profile",
     "back": "← Back to home",
@@ -37,7 +38,11 @@
     "unknown": "Something went wrong. Please try again",
     "tooManyRequests": "Too many attempts. Please try again later.",
     "invalidImage": "The file is not a JPG, PNG or WebP image.",
-    "invalidPassword": "Incorrect password"
+    "invalidPassword": "Incorrect password",
+    "titleTooLong": "Title is too long",
+    "invalidAmount": "Enter an amount greater than zero",
+    "invalidDate": "Invalid date",
+    "futureDate": "The date cannot be in the future"
   },
   "common": {
     "back": "← Back to home",
@@ -64,7 +69,8 @@
       "to": "To",
       "hint": "Select a whole group or individual categories. If nothing is selected, everything is included.",
       "incomeHint": "Select individual income items. If nothing is selected, everything is included.",
-      "incomeItems": "Income items",
+      "incomeItems": "Regular income",
+      "incomeMonthItems": "Monthly income",
       "show": "Show",
       "reset": "Reset filter",
       "fixed": "Fixed expenses",
@@ -91,7 +97,7 @@
     "inviteTitle": "Family invitation",
     "inviteText": "Share the code with the person who should join. Joining is possible only with the code, and the request must be approved.",
     "regenerateCode": "Generate new code",
-    "income": "Income",
+    "income": "Regular income",
     "incomeDescription": "Total: {total}. For example: salary, advance.",
     "addIncome": "Add income",
     "fixed": "Fixed expenses",
@@ -162,6 +168,10 @@
     "dailyLimit": "Limit for today",
     "remaining": "{remaining} left until {date}",
     "navigation": "Main navigation",
+    "columns": {
+      "expenses": "Expenses",
+      "income": "Income"
+    },
     "nav": {
       "expenses": {
         "title": "Add expenses",
@@ -169,13 +179,28 @@
       },
       "month": {
         "title": "Monthly expenses",
-        "description": "All entries of the current month by day"
+        "description": "All entries by day"
       },
-      "statistics": {
-        "title": "Statistics",
-        "description": "Expenses by period, categories and groups"
+      "statisticsExpenses": {
+        "title": "Expense statistics",
+        "description": "By period, groups and categories"
+      },
+      "incomeAdd": {
+        "title": "Add income",
+        "description": "Title, amount and date"
+      },
+      "incomeMonth": {
+        "title": "Monthly income",
+        "description": "All entries by day"
+      },
+      "statisticsIncome": {
+        "title": "Income statistics",
+        "description": "By period and items"
       }
-    }
+    },
+    "remainingLabel": "Left until {date}",
+    "limitDescription": "Limit for today: {amount}",
+    "switchView": "Switch view"
   },
   "meta": {
     "title": "Family Budget — family expense tracker",
@@ -332,5 +357,24 @@
       "historyIncome": "Income (history)",
       "historyFixed": "Fixed expense (history)"
     }
+  },
+  "income": {
+    "metaTitle": "Add income",
+    "title": "Add income",
+    "addTitle": "New income",
+    "entryTitle": "Title",
+    "entryTitlePlaceholder": "For example: side job",
+    "amount": "Amount, ₴",
+    "date": "Date",
+    "submit": "Add",
+    "todayTitle": "Today",
+    "todayDescription": "Total: {total}",
+    "todayEmpty": "No income today yet",
+    "deleteTitle": "Delete income?",
+    "monthMetaTitle": "Monthly income",
+    "monthTitle": "Monthly income",
+    "monthSummary": "Entries: {count} · Total: {total}",
+    "monthEmpty": "No income this month yet",
+    "dayTotal": "Total: {total}"
   }
 }

@@ -15,6 +15,8 @@ import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
+import { incomeTitleId } from "@/lib/income-key";
+import { IncomeEntry } from "@/models/IncomeEntry";
 
 export type StatRow = {
   id: string;
@@ -50,6 +52,7 @@ export type IncomeStatistics = {
   months: StatRow[];
   items: StatRow[];
   options: ItemOption[];
+  monthOptions: ItemOption[];
 };
 
 export type StatisticsData = {
@@ -196,6 +199,22 @@ async function getItemOptions(
     .map(([id, title]) => ({ id, title }))
     .sort((first, second) => first.title.localeCompare(second.title, "uk"));
 }
+
+const toIncomeOptions = (titles: string[]): ItemOption[] => {
+  const result = new Map<string, string>();
+
+  for (const title of titles) {
+    const id = incomeTitleId(title);
+
+    if (!result.has(id)) {
+      result.set(id, title);
+    }
+  }
+
+  return [...result.entries()]
+    .map(([id, title]) => ({ id, title }))
+    .sort((first, second) => first.title.localeCompare(second.title, "uk"));
+};
 
 // Назва береться з останнього запису, бо статтю могли перейменувати
 function totalsByItem(
@@ -409,10 +428,27 @@ async function getIncomeStatistics(
   query: IncomeQuery,
   startDay: number,
 ): Promise<IncomeStatistics> {
-  const [options, allEntries] = await Promise.all([
+  const [options, allTitles, fixedEntries, monthDocs] = await Promise.all([
     getItemOptions(id, "income"),
+    // Назви за весь час, щоб чекбокси не зникали при зміні періоду
+    IncomeEntry.distinct("title", { familyId: id }),
     getBudgetEntries(id, "income", query),
+    IncomeEntry.find({
+      familyId: id,
+      date: { $gte: query.from, $lte: query.to },
+    })
+      .select("title amount date")
+      .lean(),
   ]);
+
+  const monthEntries: BudgetEntry[] = monthDocs.map((doc) => ({
+    itemId: incomeTitleId(doc.title),
+    title: doc.title,
+    amount: doc.amount,
+    month: periodMonth(doc.date, startDay),
+  }));
+
+  const allEntries = [...fixedEntries, ...monthEntries];
 
   // Якщо нічого не обрано, враховуються всі статті
   const entries =
@@ -446,6 +482,7 @@ async function getIncomeStatistics(
     months,
     items,
     options,
+    monthOptions: toIncomeOptions(allTitles),
   };
 }
 

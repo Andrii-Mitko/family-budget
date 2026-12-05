@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { formatCurrency } from "@/lib/format";
 import styles from "./BalanceCard.module.css";
 
@@ -8,6 +8,8 @@ type BalanceCardProps = {
   description: string;
   // Тег для Intl: uk-UA або en-US
   locale?: string;
+  // Слот для кнопки перемикання вигляду
+  action?: ReactNode;
 };
 
 export default function BalanceCard({
@@ -15,6 +17,7 @@ export default function BalanceCard({
   amount,
   description,
   locale,
+  action,
 }: BalanceCardProps) {
   // Унікальний id, бо на сторінці може бути кілька карток
   const titleId = useId();
@@ -34,6 +37,8 @@ export default function BalanceCard({
 
         <p className={styles.description}>{description}</p>
       </div>
+
+      {action && <div className={styles.action}>{action}</div>}
 
       <span className={styles.decoration} aria-hidden="true" />
     </section>

@@ -13,6 +13,7 @@ import { Expense } from "@/models/Expense";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
+import { IncomeEntry } from "@/models/IncomeEntry";
 
 // Заглушка замість імені там, де записи лишаються в сім'ї
 const DELETED_NAME = "—";
@@ -71,6 +72,7 @@ export async function deleteAccount(user: CurrentUser): Promise<void> {
 
     await Promise.all([
       Expense.deleteMany({ familyId }),
+      IncomeEntry.deleteMany({ familyId }),
       Category.deleteMany({ familyId }),
       CategoryGroup.deleteMany({ familyId }),
       BudgetItem.deleteMany({ familyId }),
@@ -97,6 +99,10 @@ export async function deleteAccount(user: CurrentUser): Promise<void> {
   // Учасник або керуючий: витрати лишаються, але без імені
   await Promise.all([
     Expense.updateMany(
+      { familyId, createdBy: user.userId },
+      { createdByName: DELETED_NAME },
+    ),
+    IncomeEntry.updateMany(
       { familyId, createdBy: user.userId },
       { createdByName: DELETED_NAME },
     ),

@@ -1,9 +1,21 @@
-import { CalendarDays, ChartColumn, Plus, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  ChartColumn,
+  Plus,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavigationTone = "green" | "cyan" | "orange" | "violet";
 
 // Ключі з messages → home.nav
-export type NavigationKey = "expenses" | "month" | "statistics";
+export type NavigationKey =
+  | "expenses"
+  | "month"
+  | "statisticsExpenses"
+  | "incomeAdd"
+  | "incomeMonth"
+  | "statisticsIncome";
 
 // Дані для меню: без текстів, вони беруться з messages
 export type NavigationItem = {
@@ -21,13 +33,42 @@ export type NavigationCardProps = Omit<NavigationItem, "key"> & {
   description: string;
 };
 
-export const navigation: NavigationItem[] = [
-  { key: "expenses", href: "/expenses", icon: Plus, tone: "green" },
-  { key: "month", href: "/month", icon: CalendarDays, tone: "cyan" },
+export type NavigationColumn = {
+  // Ключ із messages → home.columns
+  id: "expenses" | "income";
+  items: NavigationItem[];
+};
+
+export const navigationColumns: NavigationColumn[] = [
   {
-    key: "statistics",
-    href: "/statistics",
-    icon: ChartColumn,
-    tone: "orange",
+    id: "expenses",
+    items: [
+      { key: "expenses", href: "/expenses", icon: Plus, tone: "green" },
+      { key: "month", href: "/month", icon: CalendarDays, tone: "cyan" },
+      {
+        key: "statisticsExpenses",
+        href: "/statistics#expenses",
+        icon: ChartColumn,
+        tone: "orange",
+      },
+    ],
+  },
+  {
+    id: "income",
+    items: [
+      { key: "incomeAdd", href: "/income", icon: Wallet, tone: "violet" },
+      {
+        key: "incomeMonth",
+        href: "/income/month",
+        icon: CalendarDays,
+        tone: "cyan",
+      },
+      {
+        key: "statisticsIncome",
+        href: "/statistics#income",
+        icon: ChartColumn,
+        tone: "orange",
+      },
+    ],
   },
 ];

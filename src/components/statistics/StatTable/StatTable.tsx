@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { averagePerMonth } from "@/lib/budget";
 import type { StatRow } from "@/lib/data/statistics";
 import { formatCurrency } from "@/lib/format";
+import { getIntlLocale } from "@/i18n/server";
 import styles from "./StatTable.module.css";
 
 type StatTableProps = {
@@ -21,7 +22,11 @@ export default async function StatTable({
   from,
   to,
 }: StatTableProps) {
-  const t = await getTranslations("statistics");
+  const [t, locale] = await Promise.all([
+    getTranslations("statistics"),
+    getIntlLocale(),
+  ]);
+
   const maxAmount = Math.max(...rows.map((row) => row.amount), 0);
 
   return (
@@ -33,7 +38,7 @@ export default async function StatTable({
               {labelHeader}
             </th>
             <th scope="col" className={`${styles.head} ${styles.right}`}>
-              Сума
+              {t("amount")}
             </th>
           </tr>
         </thead>
@@ -65,11 +70,13 @@ export default async function StatTable({
                 <td
                   className={`${styles.cell} ${styles.right} ${styles.amount}`}
                 >
-                  {formatCurrency(row.amount)}
+                  {formatCurrency(row.amount, locale)}
 
                   {average !== undefined && (
                     <span className={styles.perMonth}>
-                      {t("perMonthValue", { amount: formatCurrency(average) })}
+                      {t("perMonthValue", {
+                        amount: formatCurrency(average, locale),
+                      })}
                     </span>
                   )}
                 </td>

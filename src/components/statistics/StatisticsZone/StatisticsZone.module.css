@@ -1,7 +1,7 @@
 .zone {
   --zone-color: var(--color-accent);
   --zone-tint: rgb(139 124 255 / 14%);
-
+  scroll-margin-top: 1rem;
   overflow: hidden;
   border-width: 1px;
   border-style: solid;

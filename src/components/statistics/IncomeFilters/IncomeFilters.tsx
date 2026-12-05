@@ -11,7 +11,10 @@ import type { IncomeQuery } from "@/lib/validations/statistics";
 
 type IncomeFiltersProps = {
   query: IncomeQuery;
+  // Постійні доходи
   options: ItemOption[];
+  // Разові доходи за місяць
+  monthOptions: ItemOption[];
   // Параметри витрат, щоб не втратити їх при відправці форми
   hiddenParams: ParamList;
   resetHref: string;
@@ -20,10 +23,34 @@ type IncomeFiltersProps = {
 export default async function IncomeFilters({
   query,
   options,
+  monthOptions,
   hiddenParams,
   resetHref,
 }: IncomeFiltersProps) {
   const t = await getTranslations("statistics.filters");
+
+  const facets = [
+    {
+      id: "income-fixed",
+      title: t("incomeItems"),
+      items: options,
+    },
+    {
+      id: "income-month",
+      title: t("incomeMonthItems"),
+      items: monthOptions,
+    },
+  ]
+    .filter((facet) => facet.items.length > 0)
+    .map((facet) => ({
+      id: facet.id,
+      title: facet.title,
+      itemName: "income",
+      items: facet.items.map((item) => ({ id: item.id, label: item.title })),
+      initialAll: false,
+      initialIds: query.itemIds,
+      defaultOpen: true,
+    }));
 
   return (
     <form method="get" className={styles.form}>
@@ -39,26 +66,11 @@ export default async function IncomeFilters({
         <Field label={t("to")} name="ito" type="date" defaultValue={query.to} />
       </div>
 
-      {options.length > 0 && (
+      {facets.length > 0 && (
         <div>
           <p className={styles.hint}>{t("incomeHint")}</p>
 
-          <FacetFilter
-            facets={[
-              {
-                id: "income",
-                title: t("incomeItems"),
-                itemName: "income",
-                items: options.map((item) => ({
-                  id: item.id,
-                  label: item.title,
-                })),
-                initialAll: false,
-                initialIds: query.itemIds,
-                defaultOpen: true,
-              },
-            ]}
-          />
+          <FacetFilter facets={facets} />
         </div>
       )}
 

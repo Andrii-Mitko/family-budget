@@ -29,14 +29,6 @@ export const expenseSchema = z.object({
   date: isoDate,
 });
 
-export const periodStartDaySchema = z.object({
-  periodStartDay: z.coerce
-    .number()
-    .int()
-    .min(1, "Від 1 до 28")
-    .max(28, "Від 1 до 28"),
-});
-
 export const budgetItemSchema = z.object({
   type: z.enum(["income", "fixed"]),
   title: z.string().trim().min(1, "Вкажіть назву").max(100),

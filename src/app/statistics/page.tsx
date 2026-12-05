@@ -62,6 +62,7 @@ export default async function StatisticsPage({
 
         <div className={styles.zones}>
           <StatisticsZone
+            id="expenses"
             title={t("expenses")}
             icon="💸"
             tone="expense"
@@ -108,6 +109,7 @@ export default async function StatisticsPage({
           </StatisticsZone>
 
           <StatisticsZone
+            id="income"
             title={t("income")}
             icon="💰"
             tone="income"
@@ -127,6 +129,7 @@ export default async function StatisticsPage({
               <IncomeFilters
                 query={income.query}
                 options={income.options}
+                monthOptions={income.monthOptions}
                 hiddenParams={keepExpenses}
                 resetHref={toHref(keepExpenses)}
               />

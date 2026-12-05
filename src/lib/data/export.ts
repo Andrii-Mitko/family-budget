@@ -7,9 +7,16 @@ import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
+import { IncomeEntry } from "@/models/IncomeEntry";
 
 export type ExportRow = {
-  type: "expense" | "income" | "fixed" | "historyIncome" | "historyFixed";
+  type:
+    | "expense"
+    | "income"
+    | "monthIncome"
+    | "fixed"
+    | "historyIncome"
+    | "historyFixed";
   date: string;
   periodFrom: string;
   periodTo: string;
@@ -19,7 +26,6 @@ export type ExportRow = {
   author: string;
   amount: number;
 };
-
 const blank = {
   date: "",
   periodFrom: "",
@@ -38,15 +44,25 @@ export async function getExportRows(user: CurrentUser): Promise<ExportRow[]> {
   const isAdmin = canManageSettings(user.role);
   const isOwner = canManageAdmins(user.role);
 
-  const [expenses, categories, groups, items, snapshots] = await Promise.all([
-    Expense.find(isAdmin ? { familyId } : { familyId, createdBy: user.userId })
-      .sort({ date: 1 })
-      .lean(),
-    Category.find({ familyId }).select("name groupId").lean(),
-    CategoryGroup.find({ familyId }).select("name").lean(),
-    isOwner ? BudgetItem.find({ familyId }).sort({ createdAt: 1 }).lean() : [],
-    isOwner ? PeriodSnapshot.find({ familyId }).sort({ from: 1 }).lean() : [],
-  ]);
+  const [expenses, categories, groups, items, snapshots, incomeEntries] =
+    await Promise.all([
+      Expense.find(
+        isAdmin ? { familyId } : { familyId, createdBy: user.userId },
+      )
+        .sort({ date: 1 })
+        .lean(),
+      Category.find({ familyId }).select("name groupId").lean(),
+      CategoryGroup.find({ familyId }).select("name").lean(),
+      isOwner
+        ? BudgetItem.find({ familyId }).sort({ createdAt: 1 }).lean()
+        : [],
+      isOwner ? PeriodSnapshot.find({ familyId }).sort({ from: 1 }).lean() : [],
+      IncomeEntry.find(
+        isAdmin ? { familyId } : { familyId, createdBy: user.userId },
+      )
+        .sort({ date: 1 })
+        .lean(),
+    ]);
 
   const groupNames = new Map(groups.map((g) => [g._id.toString(), g.name]));
   const categoryInfo = new Map(
@@ -70,6 +86,18 @@ export async function getExportRows(user: CurrentUser): Promise<ExportRow[]> {
         amount: expense.amount,
       };
     }),
+
+    ...incomeEntries.map(
+      (entry): ExportRow => ({
+        ...blank,
+        type: "monthIncome",
+        date: entry.date,
+        title: entry.title,
+        author: entry.createdByName,
+        amount: entry.amount,
+      }),
+    ),
+
     ...items.map(
       (item): ExportRow => ({
         ...blank,
@@ -78,6 +106,7 @@ export async function getExportRows(user: CurrentUser): Promise<ExportRow[]> {
         amount: item.amount,
       }),
     ),
+
     ...snapshots.flatMap((snapshot) =>
       snapshot.items.map(
         (item): ExportRow => ({

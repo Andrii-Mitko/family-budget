@@ -1,4 +1,5 @@
 {
+  "perMonthValue": "{amount} / міс.",
   "profile": {
     "metaTitle": "Профіль",
     "back": "← На головну",
@@ -37,7 +38,11 @@
     "unknown": "Щось пішло не так. Спробуйте ще раз",
     "tooManyRequests": "Забагато спроб. Спробуйте пізніше.",
     "invalidImage": "Файл не є зображенням JPG, PNG або WebP.",
-    "invalidPassword": "Невірний пароль"
+    "invalidPassword": "Невірний пароль",
+    "titleTooLong": "Назва занадто довга",
+    "invalidAmount": "Вкажіть суму більшу за нуль",
+    "invalidDate": "Некоректна дата",
+    "futureDate": "Дата не може бути в майбутньому"
   },
   "common": {
     "back": "← На головну",
@@ -64,7 +69,8 @@
       "to": "До",
       "hint": "Оберіть розділ повністю або окремі категорії. Якщо нічого не обрано, враховуються всі.",
       "incomeHint": "Оберіть окремі статті доходу. Якщо нічого не обрано, враховуються всі.",
-      "incomeItems": "Статті доходу",
+      "incomeItems": "Постійні доходи",
+      "incomeMonthItems": "Доходи за місяць",
       "show": "Показати",
       "fixed": "Постійні витрати",
       "hiddenGroup": "(прихований)",
@@ -91,7 +97,7 @@
     "inviteTitle": "Запрошення в сім’ю",
     "inviteText": "Передайте код людині, яка має приєднатись. Вхід у сім’ю лише за кодом, а заявку потрібно підтвердити.",
     "regenerateCode": "Згенерувати новий код",
-    "income": "Доходи",
+    "income": "Постійні доходи",
     "incomeDescription": "Разом: {total}. Наприклад: зарплата, аванс.",
     "addIncome": "Додати дохід",
     "fixed": "Постійні витрати",
@@ -162,6 +168,10 @@
     "dailyLimit": "Ліміт на сьогодні",
     "remaining": "Залишилось {remaining} до {date}",
     "navigation": "Основна навігація",
+    "columns": {
+      "expenses": "Витрати",
+      "income": "Доходи"
+    },
     "nav": {
       "expenses": {
         "title": "Додати витрати",
@@ -169,13 +179,28 @@
       },
       "month": {
         "title": "Витрати за місяць",
-        "description": "Усі записи поточного місяця по днях"
+        "description": "Усі записи по днях"
       },
-      "statistics": {
-        "title": "Статистика",
-        "description": "Витрати за період, категоріями та розділами"
+      "statisticsExpenses": {
+        "title": "Статистика витрат",
+        "description": "За період, розділами й категоріями"
+      },
+      "incomeAdd": {
+        "title": "Додати доходи",
+        "description": "Назва, сума й дата"
+      },
+      "incomeMonth": {
+        "title": "Доходи за місяць",
+        "description": "Усі записи по днях"
+      },
+      "statisticsIncome": {
+        "title": "Статистика доходів",
+        "description": "За період і статтями"
       }
-    }
+    },
+    "remainingLabel": "Залишилось до {date}",
+    "limitDescription": "Ліміт на сьогодні: {amount}",
+    "switchView": "Змінити вигляд"
   },
   "meta": {
     "title": "Family Budget — облік сімейного бюджету",
@@ -332,5 +357,24 @@
       "historyIncome": "Дохід (історія)",
       "historyFixed": "Постійна витрата (історія)"
     }
+  },
+  "income": {
+    "metaTitle": "Додати доходи",
+    "title": "Додати доходи",
+    "addTitle": "Новий дохід",
+    "entryTitle": "Назва",
+    "entryTitlePlaceholder": "Наприклад: підробіток",
+    "amount": "Сума, ₴",
+    "date": "Дата",
+    "submit": "Додати",
+    "todayTitle": "Сьогодні",
+    "todayDescription": "Разом: {total}",
+    "todayEmpty": "Сьогодні доходів ще немає",
+    "deleteTitle": "Видалити дохід?",
+    "monthMetaTitle": "Доходи за місяць",
+    "monthTitle": "Доходи за місяць",
+    "monthSummary": "Записів: {count} · Разом: {total}",
+    "monthEmpty": "Цього місяця доходів ще немає",
+    "dayTotal": "Разом: {total}"
   }
 }
