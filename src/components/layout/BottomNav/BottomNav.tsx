@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CalendarDays, ChartColumn, House, User, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  ChartColumn,
+  House,
+  Plus,
+  User,
+  Wallet,
+} from "lucide-react";
 import styles from "./BottomNav.module.css";
 
 const items = [
   { href: "/", key: "home", icon: House },
-  { href: "/expenses", key: "expenses", icon: Wallet },
+  { href: "/expenses", key: "expenses", icon: Plus },
+  { href: "/income", key: "income", icon: Wallet },
   { href: "/month", key: "month", icon: CalendarDays },
   { href: "/statistics", key: "statistics", icon: ChartColumn },
   { href: "/profile", key: "profile", icon: User },
@@ -17,6 +25,7 @@ const items = [
 // Сторінки застосунку, де потрібна навігація
 const APP_ROUTES = [
   "/expenses",
+  "/income",
   "/month",
   "/statistics",
   "/settings",
