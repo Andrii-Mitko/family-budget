@@ -5,8 +5,6 @@ import { canManageSettings } from "@/lib/permissions";
 import { getPeriodRange } from "@/lib/period";
 import type { CurrentUser } from "@/lib/session";
 import type { ExpenseListItem, PickerGroup } from "@/lib/data/expenses";
-import { toPickerGroups } from "@/lib/data/expenses";
-import { CategorySubgroup } from "@/models/CategorySubgroup";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense, type ExpenseDocument } from "@/models/Expense";
@@ -73,12 +71,8 @@ export async function getMonthExpensesData(
   const { startDate, endDate } = getPeriodRange(today);
   const isAdmin = canManageSettings(user.role);
 
-  const [allGroups, subgroups, categories, rows] = await Promise.all([
+  const [allGroups, categories, rows] = await Promise.all([
     CategoryGroup.find({ familyId })
-      .collation({ locale: "uk" })
-      .sort({ name: 1 })
-      .lean(),
-    CategorySubgroup.find({ familyId })
       .collation({ locale: "uk" })
       .sort({ name: 1 })
       .lean(),
@@ -151,6 +145,22 @@ export async function getMonthExpensesData(
     monthTotal: rows.reduce((sum, row) => sum + row.amount, 0),
     count: rows.length,
     days: [...daysMap.values()],
-    groups: toPickerGroups(visibleGroups, subgroups, categories),
+    groups: visibleGroups
+      .map((group) => ({
+        id: group._id.toString(),
+        name: group.name,
+        icon: group.icon ?? null,
+        categories: categories
+          .filter(
+            (category) =>
+              !category.isHidden &&
+              category.groupId.toString() === group._id.toString(),
+          )
+          .map((category) => ({
+            id: category._id.toString(),
+            name: category.name,
+          })),
+      }))
+      .filter((group) => group.categories.length > 0),
   };
 }

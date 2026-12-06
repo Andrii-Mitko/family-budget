@@ -3,32 +3,15 @@ import { connectDB } from "@/lib/db";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import { canManageSettings } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
-import { Category, type CategoryDocument } from "@/models/Category";
-import {
-  CategoryGroup,
-  type CategoryGroupDocument,
-} from "@/models/CategoryGroup";
-import {
-  CategorySubgroup,
-  type CategorySubgroupDocument,
-} from "@/models/CategorySubgroup";
+import { Category } from "@/models/Category";
+import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense, type ExpenseDocument } from "@/models/Expense";
-
-export type PickerCategory = {
-  id: string;
-  name: string;
-  // null: категорія прямо в розділі
-  subgroupId: string | null;
-};
 
 export type PickerGroup = {
   id: string;
   name: string;
   icon: string | null;
-  // Усі видимі категорії розділу, зокрема з підрозділів
-  categories: PickerCategory[];
-  // Лише видимі підрозділи, в яких є категорії; порядок за назвою
-  subgroups: { id: string; name: string }[];
+  categories: { id: string; name: string }[];
 };
 
 export type ExpenseListItem = {
@@ -58,74 +41,6 @@ type ExpensesPageOptions = {
 
 type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
 
-type WithId<T> = T & { _id: Types.ObjectId };
-
-// Спільне для введення витрат і редагування на сторінці місяця
-export function toPickerGroups(
-  groups: WithId<Pick<CategoryGroupDocument, "name" | "icon">>[],
-  subgroups: WithId<
-    Pick<CategorySubgroupDocument, "groupId" | "name" | "isHidden">
-  >[],
-  categories: WithId<
-    Pick<CategoryDocument, "groupId" | "subgroupId" | "name" | "isHidden">
-  >[],
-): PickerGroup[] {
-  const subgroupById = new Map(
-    subgroups.map((subgroup) => [subgroup._id.toString(), subgroup]),
-  );
-
-  return groups
-    .map((group) => {
-      const groupId = group._id.toString();
-      const pickerCategories: PickerCategory[] = [];
-
-      for (const category of categories) {
-        if (category.isHidden || category.groupId.toString() !== groupId) {
-          continue;
-        }
-
-        const subgroup = category.subgroupId
-          ? subgroupById.get(category.subgroupId.toString())
-          : undefined;
-        let subgroupId: string | null = null;
-
-        // Підрозділ з іншого розділу або видалений — категорія лежить у розділі
-        if (subgroup && subgroup.groupId.toString() === groupId) {
-          // Категорії прихованого підрозділу не показуємо, як і приховані категорії
-          if (subgroup.isHidden) {
-            continue;
-          }
-
-          subgroupId = subgroup._id.toString();
-        }
-
-        pickerCategories.push({
-          id: category._id.toString(),
-          name: category.name,
-          subgroupId,
-        });
-      }
-
-      const usedSubgroups = new Set(
-        pickerCategories.map((category) => category.subgroupId),
-      );
-
-      return {
-        id: groupId,
-        name: group.name,
-        icon: group.icon ?? null,
-        categories: pickerCategories,
-        subgroups: subgroups
-          .filter((subgroup) => usedSubgroups.has(subgroup._id.toString()))
-          .map((subgroup) => ({
-            id: subgroup._id.toString(),
-            name: subgroup.name,
-          })),
-      };
-    })
-    .filter((group) => group.categories.length > 0);
-}
-
 export async function getExpensesPageData(
   user: CurrentUser,
   { locale, uncategorizedLabel }: ExpensesPageOptions,
@@ -140,12 +55,8 @@ export async function getExpensesPageData(
 
   const familyId = new Types.ObjectId(user.familyId);
 
-  const [groups, subgroups, categories, rows] = await Promise.all([
+  const [groups, categories, rows] = await Promise.all([
     CategoryGroup.find({ familyId, isHidden: false })
-      .collation({ locale: "uk" })
-      .sort({ name: 1 })
-      .lean(),
-    CategorySubgroup.find({ familyId })
       .collation({ locale: "uk" })
       .sort({ name: 1 })
       .lean(),
@@ -165,7 +76,23 @@ export async function getExpensesPageData(
   const isAdmin = canManageSettings(user.role);
 
   return {
-    groups: toPickerGroups(groups, subgroups, categories),
+    groups: groups
+      .map((group) => ({
+        id: group._id.toString(),
+        name: group.name,
+        icon: group.icon ?? null,
+        categories: categories
+          .filter(
+            (category) =>
+              !category.isHidden &&
+              category.groupId.toString() === group._id.toString(),
+          )
+          .map((category) => ({
+            id: category._id.toString(),
+            name: category.name,
+          })),
+      }))
+      .filter((group) => group.categories.length > 0),
     expenses: rows.map((row) => {
       const canManage =
         isAdmin || String(row.createdBy) === String(user.userId);

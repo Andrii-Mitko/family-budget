@@ -16,17 +16,6 @@
   border-left-color: var(--color-border);
 }
 
-/* Підрозділи на тому ж рівні, що й категорії розділу */
-.subgroups {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-left: 0.625rem;
-}
-
 .add {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
   margin-left: 1.125rem;
 }
