@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { mongoClient } from "@/lib/mongo-client";
+import { ensureMongoConnected, mongoClient } from "@/lib/mongo-client";
 
 type MongooseCache = {
   conn: typeof mongoose | null;
@@ -13,6 +13,9 @@ const globalForMongoose = globalThis as typeof globalThis & {
 const cache = (globalForMongoose.mongoose ??= { conn: null, promise: null });
 
 export async function connectDB(): Promise<typeof mongoose> {
+  // Навіть із кешем: клієнт міг бути закритий драйвером після збою Atlas
+  await ensureMongoConnected();
+
   if (cache.conn) {
     return cache.conn;
   }

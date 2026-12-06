@@ -9,11 +9,18 @@ if (!uri) {
 
 const mongoUri: string = uri;
 
-const globalForMongo = globalThis as typeof globalThis & {
-  mongoClient?: MongoClient;
+type MongoState = {
+  client: MongoClient;
+  // Драйвер закрив топологію, і без нового connect() усі запити падатимуть
+  isClosed: boolean;
+  connecting: Promise<MongoClient> | null;
 };
 
-function createClient(): MongoClient {
+const globalForMongo = globalThis as typeof globalThis & {
+  mongoState?: MongoState;
+};
+
+function createState(): MongoState {
   const client = new MongoClient(mongoUri, {
     // Закриває неактивні з’єднання до «заморожування» функції на Vercel
     maxIdleTimeMS: 5000,
@@ -24,7 +31,34 @@ function createClient(): MongoClient {
 
   attachDatabasePool(client);
 
-  return client;
+  const state: MongoState = { client, isClosed: false, connecting: null };
+
+  // Після невдалого підключення драйвер сам закриває топологію й більше не відновлюється
+  client.on("topologyClosed", () => {
+    state.isClosed = true;
+  });
+  client.on("topologyOpening", () => {
+    state.isClosed = false;
+  });
+
+  return state;
 }
 
-export const mongoClient = (globalForMongo.mongoClient ??= createClient());
+const state = (globalForMongo.mongoState ??= createState());
+
+// Той самий об’єкт для better-auth і Mongoose; підміняти його не можна
+export const mongoClient = state.client;
+
+// Повторне підключення того самого клієнта, якщо драйвер його закрив
+export async function ensureMongoConnected(): Promise<void> {
+  if (!state.isClosed) {
+    return;
+  }
+
+  // Паралельні запити чекають одне підключення, а не відкривають кожен своє
+  state.connecting ??= state.client.connect().finally(() => {
+    state.connecting = null;
+  });
+
+  await state.connecting;
+}

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import LoginForm from "@/components/forms/LoginForm/LoginForm";
 import JsonLd from "@/components/seo/JsonLd/JsonLd";
-import { getCurrentUser } from "@/lib/session";
+import { redirectIfSignedIn } from "@/lib/session";
 import styles from "@/app/layout.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,15 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LoginPage() {
-  const [t, tm, user] = await Promise.all([
+  // Перевірка сесії паралельно з перекладами; redirect перерве рендер
+  const [t, tm] = await Promise.all([
     getTranslations("auth"),
     getTranslations("meta"),
-    getCurrentUser(),
+    redirectIfSignedIn(),
   ]);
-
-  if (user) {
-    redirect(user.status === "active" ? "/" : "/pending");
-  }
 
   return (
     <>

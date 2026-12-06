@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import RegisterForm from "@/components/forms/RegisterForm/RegisterForm";
-import { getCurrentUser } from "@/lib/session";
+import { redirectIfSignedIn } from "@/lib/session";
 import styles from "@/app/layout.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,14 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RegisterPage() {
-  const [t, user] = await Promise.all([
+  const [t] = await Promise.all([
     getTranslations("auth"),
-    getCurrentUser(),
+    redirectIfSignedIn(),
   ]);
-
-  if (user) {
-    redirect(user.status === "active" ? "/" : "/pending");
-  }
 
   return (
     <>

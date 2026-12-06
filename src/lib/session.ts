@@ -23,13 +23,15 @@ export type CurrentUser = {
 
 // cache() — один запит до БД на рендер
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // До getSession: better-auth ходить у той самий клієнт, який драйвер міг закрити після збою Atlas
+  await connectDB();
+
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) {
     return null;
   }
 
-  await connectDB();
   const member = await Member.findOne({ userId: session.user.id }).lean();
 
   if (!member) {
@@ -79,4 +81,16 @@ export async function requireOwner(): Promise<CurrentUser> {
   }
 
   return user;
+}
+
+// Для сторінок входу: користувача із сесією відправляємо далі.
+// Перевірка справжня (сесія + Member), а не лише cookie, тому петлі редиректів не буде
+export async function redirectIfSignedIn(): Promise<void> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return;
+  }
+
+  redirect(user.status === "active" ? "/" : "/pending");
 }
