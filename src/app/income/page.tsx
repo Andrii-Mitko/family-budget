@@ -6,9 +6,10 @@ import Header from "@/components/layout/Header/Header";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
 import Section from "@/components/ui/Section/Section";
 import { getIntlLocale } from "@/i18n/server";
-import { getIncomeOverview } from "@/lib/data/income";
+import { getIncomeOverview, isNewIncome } from "@/lib/data/income";
 import { formatCurrency, getTodayIso } from "@/lib/format";
 import { requireUser } from "@/lib/session";
+
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +29,9 @@ export default async function IncomePage() {
 
   const today = getTodayIso();
   const todayEntries = overview.entries.filter((entry) => entry.date === today);
-  const todayTotal = todayEntries.reduce((sum, entry) => sum + entry.amount, 0);
+  const todayTotal = todayEntries
+    .filter(isNewIncome)
+    .reduce((sum, entry) => sum + entry.amount, 0);
 
   return (
     <main className={styles.main}>

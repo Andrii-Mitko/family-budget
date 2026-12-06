@@ -423,6 +423,9 @@ async function getExpenseStatistics(
   };
 }
 
+// Перенос залишку — не нові гроші, інакше дохід за рік рахувався б двічі
+const NOT_CARRYOVER = { carryoverFrom: { $exists: false } } as const;
+
 async function getIncomeStatistics(
   id: Types.ObjectId,
   query: IncomeQuery,
@@ -431,11 +434,12 @@ async function getIncomeStatistics(
   const [options, allTitles, fixedEntries, monthDocs] = await Promise.all([
     getItemOptions(id, "income"),
     // Назви за весь час, щоб чекбокси не зникали при зміні періоду
-    IncomeEntry.distinct("title", { familyId: id }),
+    IncomeEntry.distinct("title", { familyId: id, ...NOT_CARRYOVER }),
     getBudgetEntries(id, "income", query),
     IncomeEntry.find({
       familyId: id,
       date: { $gte: query.from, $lte: query.to },
+      ...NOT_CARRYOVER,
     })
       .select("title amount date")
       .lean(),

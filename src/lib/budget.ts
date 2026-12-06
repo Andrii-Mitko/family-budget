@@ -14,7 +14,7 @@ export type BudgetSummary = {
   remaining: number;
   // Скільки днів лишилось, включно із сьогодні
   daysLeft: number;
-  // Х, поділений порівну на дні, що лишились
+  // Х, поділений порівну на дні, що лишились; якщо Х ≤ 0, то весь Х без ділення
   dailyLimit: number;
   spent: number;
 };
@@ -59,5 +59,8 @@ export function calculateBudget({
   // Мінімум 1, щоб не ділити на нуль в останній день
   const daysLeft = Math.max(daysBetween(today, endDate), 1);
 
-  return { remaining, daysLeft, dailyLimit: remaining / daysLeft, spent };
+  // Перевитрату не ділимо на дні: ліміт дорівнює всьому від'ємному балансу
+  const dailyLimit = remaining > 0 ? remaining / daysLeft : remaining;
+
+  return { remaining, daysLeft, dailyLimit, spent };
 }

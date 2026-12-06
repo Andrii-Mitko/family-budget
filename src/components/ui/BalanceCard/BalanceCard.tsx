@@ -21,11 +21,13 @@ export default function BalanceCard({
 }: BalanceCardProps) {
   // Унікальний id, бо на сторінці може бути кілька карток
   const titleId = useId();
-  const isNegative = amount < 0;
+  const isNegative = Math.round(amount * 100) < 0;
 
   return (
     <section
-      className={`${styles.balance} ${isNegative ? styles.negative : ""}`}
+      className={
+        isNegative ? `${styles.balance} ${styles.negative}` : styles.balance
+      }
       aria-labelledby={titleId}
     >
       <div className={styles.content}>

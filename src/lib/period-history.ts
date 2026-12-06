@@ -1,12 +1,25 @@
 import { Types } from "mongoose";
+import { calculateBudget } from "@/lib/budget";
+import { getPeriodEntries } from "@/lib/data/budget";
 import { connectDB } from "@/lib/db";
+import { TIME_ZONE, getTodayIso } from "@/lib/format";
+import { isDuplicateError } from "@/lib/mongo-errors";
 import { getPeriodRange, type PeriodRange } from "@/lib/period";
 import { BudgetItem } from "@/models/BudgetItem";
+import { IncomeEntry } from "@/models/IncomeEntry";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
-import { TIME_ZONE, getTodayIso } from "@/lib/format";
 
 const MAX_PERIODS = 120;
 const MS_IN_DAY = 86_400_000;
+
+// Назва й автор зберігаються українською як запасний варіант;
+// в інтерфейсі виводяться через t() за ознакою carryoverFrom
+const CARRYOVER_AUTHOR = "system";
+const CARRYOVER_AUTHOR_NAME = "Система";
+const CARRYOVER_TITLE = {
+  surplus: "Залишок з минулого місяця",
+  deficit: "Перевитрата минулого місяця",
+} as const;
 
 // Зсув ISO-дати в UTC, щоб часові пояси не ламали межі періодів
 function shiftIso(iso: string, days: number): string {
@@ -18,6 +31,8 @@ function shiftIso(iso: string, days: number): string {
 // Дата в часовому поясі застосунку, а не в UTC
 const toIso = (date: Date): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date);
+
+const roundMoney = (value: number): number => Math.round(value * 100) / 100;
 
 export async function closePastPeriods(familyId: string): Promise<void> {
   await connectDB();
@@ -36,7 +51,7 @@ export async function closePastPeriods(familyId: string): Promise<void> {
   const earliest = toIso(firstItem.createdAt);
   const current = getPeriodRange(getTodayIso());
 
-  // Закриті періоди: від попереднього до того, де з’явилась перша стаття
+  // Закриті періоди від найновішого: від попереднього до того, де з’явилась перша стаття
   const periods: PeriodRange[] = [];
   let cursor = getPeriodRange(shiftIso(current.startDate, -1));
 
@@ -45,10 +60,27 @@ export async function closePastPeriods(familyId: string): Promise<void> {
     cursor = getPeriodRange(shiftIso(cursor.startDate, -1));
   }
 
-  if (periods.length === 0) {
+  const [latestClosed] = periods;
+
+  if (!latestClosed) {
     return;
   }
 
+  const missing = await saveSnapshots(id, periods);
+
+  // Останній закритий період теж: для місяців, закритих до появи переносу
+  const targets = missing.includes(latestClosed)
+    ? missing
+    : [...missing, latestClosed];
+
+  await carryOverBalances(id, targets);
+}
+
+// Повертає періоди, для яких знімок створено зараз
+async function saveSnapshots(
+  id: Types.ObjectId,
+  periods: PeriodRange[],
+): Promise<PeriodRange[]> {
   const existing = await PeriodSnapshot.find({
     familyId: id,
     from: { $in: periods.map((period) => period.startDate) },
@@ -62,7 +94,7 @@ export async function closePastPeriods(familyId: string): Promise<void> {
   );
 
   if (missing.length === 0) {
-    return;
+    return missing;
   }
 
   const items = await BudgetItem.find({ familyId: id }).lean();
@@ -95,11 +127,87 @@ export async function closePastPeriods(familyId: string): Promise<void> {
     await PeriodSnapshot.bulkWrite(operations, { ordered: false });
   } catch (error) {
     // Паралельний запит уже створив знімок, це не помилка
-    const isDuplicate =
-      error instanceof Error && "code" in error && error.code === 11000;
-
-    if (!isDuplicate) {
+    if (!isDuplicateError(error)) {
       throw error;
     }
+  }
+
+  return missing;
+}
+
+// Залишок закритого періоду один раз переходить доходом (або перевитратою) у наступний
+async function carryOverBalances(
+  id: Types.ObjectId,
+  targets: PeriodRange[],
+): Promise<void> {
+  const periodByStart = new Map(
+    targets.map((period) => [period.startDate, period]),
+  );
+
+  // Від старих до нових: залишок місяця залежить від переносу з попереднього
+  const snapshots = await PeriodSnapshot.find({
+    familyId: id,
+    from: { $in: [...periodByStart.keys()] },
+    carriedOver: { $ne: true },
+  })
+    .sort({ from: 1 })
+    .select("from items")
+    .lean();
+
+  // Послідовно: перенос попереднього періоду має бути в базі до розрахунку наступного
+  for (const snapshot of snapshots) {
+    const period = periodByStart.get(snapshot.from);
+
+    if (!period) {
+      continue;
+    }
+
+    const sumOf = (type: "income" | "fixed"): number =>
+      snapshot.items
+        .filter((item) => item.type === type)
+        .reduce((sum, item) => sum + item.amount, 0);
+
+    const entries = await getPeriodEntries(id, period);
+
+    const { remaining } = calculateBudget({
+      totalIncome: sumOf("income") + entries.entryIncome,
+      totalFixed: sumOf("fixed"),
+      ...period,
+      today: period.endDate,
+      expenses: entries.expenses,
+    });
+
+    const amount = roundMoney(remaining);
+
+    if (amount !== 0) {
+      try {
+        await IncomeEntry.updateOne(
+          { familyId: id, carryoverFrom: period.startDate },
+          {
+            $setOnInsert: {
+              title:
+                amount > 0 ? CARRYOVER_TITLE.surplus : CARRYOVER_TITLE.deficit,
+              amount,
+              date: shiftIso(period.endDate, 1),
+              createdBy: CARRYOVER_AUTHOR,
+              createdByName: CARRYOVER_AUTHOR_NAME,
+              updatedBy: CARRYOVER_AUTHOR,
+            },
+          },
+          { upsert: true },
+        );
+      } catch (error) {
+        // Паралельний запит уже створив перенос
+        if (!isDuplicateError(error)) {
+          throw error;
+        }
+      }
+    }
+
+    // Позначка в знімку, а не наявність запису: видалений користувачем перенос не повернеться
+    await PeriodSnapshot.updateOne(
+      { _id: snapshot._id },
+      { $set: { carriedOver: true } },
+    );
   }
 }

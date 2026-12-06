@@ -376,7 +376,12 @@
     "monthTitle": "Monthly income",
     "monthSummary": "Entries: {count} · Total: {total}",
     "monthEmpty": "No income this month yet",
-    "dayTotal": "Total: {total}"
+    "dayTotal": "Total: {total}",
+    "carryover": {
+      "surplus": "Leftover from last month",
+      "deficit": "Overspent last month",
+      "author": "Automatic"
+    }
   },
   "legal": {
     "back": "← Home",

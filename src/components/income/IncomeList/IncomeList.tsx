@@ -20,13 +20,16 @@ export default async function IncomeList({ entries, locale }: IncomeListProps) {
     <ul>
       {entries.map((entry) => {
         const amount = formatCurrency(entry.amount, locale);
+        // Системний перенос показуємо мовою інтерфейсу, а не як збережено в базі
+        const title = entry.carryover
+          ? t(`carryover.${entry.carryover}`)
+          : entry.title;
+        const author = entry.carryover
+          ? t("carryover.author")
+          : entry.authorName;
 
         return (
-          <ItemRow
-            key={entry.id}
-            title={entry.title}
-            meta={`${amount} · ${entry.authorName}`}
-          >
+          <ItemRow key={entry.id} title={title} meta={`${amount} · ${author}`}>
             {entry.canDelete && (
               <IdForm
                 action={deleteIncomeEntryAction}
@@ -37,7 +40,7 @@ export default async function IncomeList({ entries, locale }: IncomeListProps) {
                 size="sm"
                 confirm={{
                   title: t("deleteTitle"),
-                  text: `${entry.title} · ${amount}`,
+                  text: `${title} · ${amount}`,
                   confirm: tc("delete"),
                   cancel: tc("cancel"),
                 }}

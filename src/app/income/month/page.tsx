@@ -5,9 +5,14 @@ import Header from "@/components/layout/Header/Header";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
 import Section from "@/components/ui/Section/Section";
 import { getIntlLocale } from "@/i18n/server";
-import { getIncomeOverview, type IncomeEntryRow } from "@/lib/data/income";
+import {
+  getIncomeOverview,
+  isNewIncome,
+  type IncomeEntryRow,
+} from "@/lib/data/income";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
+
 import styles from "../page.module.css";
 
 type Day = { date: string; total: number; entries: IncomeEntryRow[] };
@@ -30,12 +35,14 @@ export default async function IncomeMonthPage() {
   // Записи вже відсортовані за датою, тому однакові дні йдуть підряд
   const days = overview.entries.reduce<Day[]>((result, entry) => {
     const last = result.at(-1);
+    // Перенос видно у списку дня, але в підсумок він не входить
+    const amount = isNewIncome(entry) ? entry.amount : 0;
 
     if (last?.date === entry.date) {
       last.entries.push(entry);
-      last.total += entry.amount;
+      last.total += amount;
     } else {
-      result.push({ date: entry.date, total: entry.amount, entries: [entry] });
+      result.push({ date: entry.date, total: amount, entries: [entry] });
     }
 
     return result;
@@ -58,7 +65,7 @@ export default async function IncomeMonthPage() {
           <>
             <p className={styles.summary}>
               {t("monthSummary", {
-                count: overview.entries.length,
+                count: overview.count,
                 total: formatCurrency(overview.total, locale),
               })}
             </p>

@@ -376,7 +376,12 @@
     "monthTitle": "Доходи за місяць",
     "monthSummary": "Записів: {count} · Разом: {total}",
     "monthEmpty": "Цього місяця доходів ще немає",
-    "dayTotal": "Разом: {total}"
+    "dayTotal": "Разом: {total}",
+    "carryover": {
+      "surplus": "Залишок з минулого місяця",
+      "deficit": "Перевитрата минулого місяця",
+      "author": "Автоматично"
+    }
   },
   "legal": {
     "back": "← На головну",

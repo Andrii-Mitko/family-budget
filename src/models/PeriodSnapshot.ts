@@ -13,6 +13,8 @@ export type PeriodSnapshotDocument = {
   from: string;
   to: string;
   items: SnapshotItem[];
+  // Залишок періоду вже перенесено в наступний; повторно не переносимо
+  carriedOver?: boolean;
 };
 
 const snapshotItemSchema = new Schema<SnapshotItem>(
@@ -31,6 +33,7 @@ const periodSnapshotSchema = new Schema<PeriodSnapshotDocument>(
     from: { type: String, required: true },
     to: { type: String, required: true },
     items: { type: [snapshotItemSchema], default: [] },
+    carriedOver: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
