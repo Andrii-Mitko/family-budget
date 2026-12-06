@@ -24,7 +24,9 @@ export default async function LegalDocument({ kind }: LegalDocumentProps) {
     getIntlLocale(),
   ]);
 
+  // Сирий текст, щоб [owner] і [email] не розбирались як ICU-плейсхолдери
   const sections = sectionsSchema.parse(t.raw(`${kind}.sections`));
+  const lead = z.string().parse(t.raw(`${kind}.lead`));
   const owner = t("owner");
 
   // У текстах документів [owner] і [email] підставляються тут
@@ -38,7 +40,7 @@ export default async function LegalDocument({ kind }: LegalDocumentProps) {
         <p className={styles.updated}>
           {t("updated", { date: formatDate(LEGAL.updatedAt, locale) })}
         </p>
-        <p className={styles.text}>{fill(t.raw(`${kind}.lead`) as string)}</p>
+        <p className={styles.text}>{fill(lead)}</p>
       </header>
 
       {sections.map((section, index) => (
@@ -47,22 +49,23 @@ export default async function LegalDocument({ kind }: LegalDocumentProps) {
             {index + 1}. {section.title}
           </h2>
 
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph} className={styles.text}>
+          {/* Індекс як ключ: список статичний, а тексти можуть повторюватись */}
+          {section.paragraphs.map((paragraph, paragraphIndex) => (
+            <p key={paragraphIndex} className={styles.text}>
               {fill(paragraph)}
             </p>
           ))}
 
           {section.items && (
             <ul className={styles.list}>
-              {section.items.map((item) => (
-                <li key={item}>{fill(item)}</li>
+              {section.items.map((item, itemIndex) => (
+                <li key={itemIndex}>{fill(item)}</li>
               ))}
             </ul>
           )}
 
-          {section.closing?.map((paragraph) => (
-            <p key={paragraph} className={styles.text}>
+          {section.closing?.map((paragraph, closingIndex) => (
+            <p key={closingIndex} className={styles.text}>
               {fill(paragraph)}
             </p>
           ))}
