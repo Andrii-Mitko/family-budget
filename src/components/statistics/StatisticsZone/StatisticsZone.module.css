@@ -44,6 +44,18 @@
   overflow-wrap: anywhere;
 }
 
+.average {
+  margin-top: 0.25rem;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.average strong {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .meta {
   margin-top: 0.5rem;
   color: var(--color-text-secondary);

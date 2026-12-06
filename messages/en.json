@@ -63,6 +63,8 @@
     "byItems": "By items",
     "categories": "Categories",
     "category": "Category",
+    "averagePerMonth": "Average per month",
+    "recordsCount": "{count, plural, one {# record} other {# records}}",
     "filters": {
       "from": "From",
       "to": "To",

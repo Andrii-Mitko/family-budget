@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import Disclosure from "@/components/ui/Disclosure/Disclosure";
 import { formatCurrency } from "@/lib/format";
+import { getIntlLocale } from "@/i18n/server";
 import styles from "./StatisticsZone.module.css";
 
 type StatisticsZoneProps = {
@@ -40,8 +41,11 @@ export default async function StatisticsZone({
   emptyText,
   children,
 }: StatisticsZoneProps) {
-  const t = await getTranslations("statistics.filters");
-  const ts = await getTranslations("statistics");
+  const [t, ts, locale] = await Promise.all([
+    getTranslations("statistics.filters"),
+    getTranslations("statistics"),
+    getIntlLocale(),
+  ]);
 
   const summary = (
     <span className={styles.filterSummary}>
@@ -68,17 +72,17 @@ export default async function StatisticsZone({
           {title}
         </h2>
 
-        <p className={styles.amount}>{formatCurrency(total)}</p>
+        <p className={styles.amount}>{formatCurrency(total, locale)}</p>
 
         {averagePerMonth !== undefined && (
           <p className={styles.average}>
             {ts("averagePerMonth")}:{" "}
-            <strong>{formatCurrency(averagePerMonth)}</strong>
+            <strong>{formatCurrency(averagePerMonth, locale)}</strong>
           </p>
         )}
 
         <p className={styles.meta}>
-          {period} · записів: {count}
+          {period} · {ts("recordsCount", { count })}
         </p>
       </header>
 

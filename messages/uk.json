@@ -63,6 +63,8 @@
     "byItems": "По статтях",
     "categories": "Категорії",
     "category": "Категорія",
+    "averagePerMonth": "Середнє за місяць",
+    "recordsCount": "{count, plural, one {# запис} few {# записи} many {# записів} other {# запису}}",
     "filters": {
       "from": "Від",
       "to": "До",
