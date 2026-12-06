@@ -53,3 +53,19 @@ export const memberRoleSchema = z.object({
 });
 
 export type ExpenseInput = z.infer<typeof expenseSchema>;
+
+// Порожнє значення з <select> або відсутнє поле означає «без підрозділу»
+export const optionalObjectIdSchema = z
+  .union([z.literal(""), objectIdSchema])
+  .nullish()
+  .transform((value) => value || null);
+
+export const subgroupSchema = z.object({
+  groupId: objectIdSchema,
+  name: z.string().trim().min(1).max(50),
+});
+
+export const categoryPlacementSchema = z.object({
+  id: objectIdSchema,
+  subgroupId: optionalObjectIdSchema,
+});

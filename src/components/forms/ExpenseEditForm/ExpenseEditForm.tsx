@@ -3,8 +3,11 @@
 import { useActionState, useEffect, useId, useRef } from "react";
 import { Pencil } from "lucide-react";
 import { updateExpenseAction } from "@/actions/expenses";
-import type { PickerGroup } from "@/lib/data/expenses";
-import type { ExpenseListItem } from "@/lib/data/expenses";
+import type {
+  ExpenseListItem,
+  PickerCategory,
+  PickerGroup,
+} from "@/lib/data/expenses";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
@@ -27,7 +30,35 @@ type ExpenseEditFormProps = {
   };
 };
 
+type OptionGroup = {
+  key: string;
+  label: string;
+  categories: PickerCategory[];
+};
+
 const initialState: FormState = {};
+
+// <optgroup> не вкладаються, тому підрозділ стає окремою групою «Розділ · Підрозділ»
+function toOptionGroups(groups: PickerGroup[]): OptionGroup[] {
+  return groups
+    .flatMap((group) => [
+      {
+        key: group.id,
+        label: group.name,
+        categories: group.categories.filter(
+          (category) => category.subgroupId === null,
+        ),
+      },
+      ...group.subgroups.map((subgroup) => ({
+        key: `${group.id}-${subgroup.id}`,
+        label: `${group.name} · ${subgroup.name}`,
+        categories: group.categories.filter(
+          (category) => category.subgroupId === subgroup.id,
+        ),
+      })),
+    ])
+    .filter((option) => option.categories.length > 0);
+}
 
 export default function ExpenseEditForm({
   expense,
@@ -55,6 +86,13 @@ export default function ExpenseEditForm({
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
+
+  const optionGroups = toOptionGroups(groups);
+
+  // Прихована або видалена категорія: показуємо її окремо, щоб не загубити поточне значення
+  const isCurrentListed = groups.some((group) =>
+    group.categories.some((category) => category.id === expense.categoryId),
+  );
 
   return (
     <>
@@ -95,19 +133,15 @@ export default function ExpenseEditForm({
               defaultValue={String(values.categoryId ?? expense.categoryId)}
               required
             >
-              {!groups.some((group) =>
-                group.categories.some(
-                  (category) => category.id === expense.categoryId,
-                ),
-              ) && (
+              {!isCurrentListed && (
                 <option value={expense.categoryId}>
                   {expense.categoryName}
                 </option>
               )}
 
-              {groups.map((group) => (
-                <optgroup key={group.id} label={group.name}>
-                  {group.categories.map((category) => (
+              {optionGroups.map((option) => (
+                <optgroup key={option.key} label={option.label}>
+                  {option.categories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
                     </option>

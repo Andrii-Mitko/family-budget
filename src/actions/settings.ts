@@ -10,23 +10,26 @@ import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireAdmin, requireOwner, requireUser } from "@/lib/session";
 import {
   budgetItemSchema,
+  budgetItemUpdateSchema,
+  categoryPlacementSchema,
   categorySchema,
   displayNameSchema,
   groupSchema,
+  groupUpdateSchema,
   memberRoleSchema,
   objectIdSchema,
+  optionalObjectIdSchema,
   renameSchema,
-  groupUpdateSchema,
-  budgetItemUpdateSchema,
+  subgroupSchema,
 } from "@/lib/validations/budget";
 import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
+import { CategorySubgroup } from "@/models/CategorySubgroup";
 import { Expense } from "@/models/Expense";
 import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
 import { closePastPeriods } from "@/lib/period-history";
-
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -304,6 +307,8 @@ export async function removeGroupAction(formData: FormData): Promise<void> {
     await group.save();
   } else {
     await group.deleteOne();
+    // Підрозділи без розділу не мають сенсу
+    await CategorySubgroup.deleteMany({ familyId, groupId: group._id });
   }
 
   await writeAudit({
@@ -353,9 +358,16 @@ export async function addCategoryAction(
 ): Promise<FormState> {
   const admin = await requireAdmin();
   const parsed = categorySchema.safeParse(Object.fromEntries(formData));
+  const subgroupParsed = optionalObjectIdSchema.safeParse(
+    formData.get("subgroupId"),
+  );
 
   if (!parsed.success) {
     return invalid(parsed.error, formData);
+  }
+
+  if (!subgroupParsed.success) {
+    return { error: "Підрозділ не знайдено", values: getFormValues(formData) };
   }
 
   await connectDB();
@@ -371,10 +383,21 @@ export async function addCategoryAction(
     return { error: "Розділ не знайдено", values: getFormValues(formData) };
   }
 
+  const subgroupId = await resolveSubgroupId(
+    familyId,
+    group._id,
+    subgroupParsed.data,
+  );
+
+  if (subgroupId === undefined) {
+    return { error: "Підрозділ не знайдено", values: getFormValues(formData) };
+  }
+
   try {
     const category = await Category.create({
       name: parsed.data.name,
       groupId: group._id,
+      subgroupId,
       familyId,
       createdBy: admin.userId,
       updatedBy: admin.userId,
@@ -385,7 +408,11 @@ export async function addCategoryAction(
       action: "category.create",
       entity: "Category",
       entityId: category._id.toString(),
-      details: { name: category.name, group: group.name },
+      details: {
+        name: category.name,
+        group: group.name,
+        subgroupId: subgroupId?.toString() ?? null,
+      },
     });
   } catch (error) {
     if (isDuplicateError(error)) {
@@ -399,7 +426,6 @@ export async function addCategoryAction(
 
   return { success: true };
 }
-
 export async function renameCategoryAction(
   _prevState: FormState,
   formData: FormData,
@@ -503,6 +529,14 @@ export async function restoreCategoryAction(formData: FormData): Promise<void> {
       { isHidden: false },
     );
 
+    // Так само з підрозділом: інакше категорія лишилась би невидимою
+    if (category.subgroupId) {
+      await CategorySubgroup.updateOne(
+        { _id: category.subgroupId, familyId },
+        { isHidden: false },
+      );
+    }
+
     await writeAudit({
       actor: admin,
       action: "category.restore",
@@ -511,6 +545,236 @@ export async function restoreCategoryAction(formData: FormData): Promise<void> {
       details: { name: category.name },
     });
   }
+
+  revalidateAll();
+}
+
+/* ---------- Керуючий: підрозділи ---------- */
+
+export async function addSubgroupAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = subgroupSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return invalid(parsed.error, formData);
+  }
+
+  await connectDB();
+
+  const familyId = toId(admin.familyId);
+  const group = await CategoryGroup.findOne({
+    _id: parsed.data.groupId,
+    familyId,
+    isHidden: false,
+  });
+
+  if (!group) {
+    return { error: "Розділ не знайдено", values: getFormValues(formData) };
+  }
+
+  try {
+    const subgroup = await CategorySubgroup.create({
+      name: parsed.data.name,
+      groupId: group._id,
+      familyId,
+      createdBy: admin.userId,
+      updatedBy: admin.userId,
+    });
+
+    await writeAudit({
+      actor: admin,
+      action: "subgroup.create",
+      entity: "CategorySubgroup",
+      entityId: subgroup._id.toString(),
+      details: { name: subgroup.name, group: group.name },
+    });
+  } catch (error) {
+    if (isDuplicateError(error)) {
+      return {
+        error: "Такий підрозділ уже є в цьому розділі",
+        values: getFormValues(formData),
+      };
+    }
+
+    throw error;
+  }
+
+  revalidateAll();
+
+  return { success: true };
+}
+
+export async function renameSubgroupAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const parsed = renameSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return invalid(parsed.error, formData);
+  }
+
+  await connectDB();
+
+  try {
+    const subgroup = await CategorySubgroup.findOneAndUpdate(
+      { _id: parsed.data.id, familyId: toId(admin.familyId) },
+      { name: parsed.data.name, updatedBy: admin.userId },
+    );
+
+    if (subgroup) {
+      await writeAudit({
+        actor: admin,
+        action: "subgroup.rename",
+        entity: "CategorySubgroup",
+        entityId: parsed.data.id,
+        details: { from: subgroup.name, to: parsed.data.name },
+      });
+    }
+  } catch (error) {
+    if (isDuplicateError(error)) {
+      return {
+        error: "Такий підрозділ уже є в цьому розділі",
+        values: getFormValues(formData),
+      };
+    }
+
+    throw error;
+  }
+
+  revalidateAll();
+
+  return { success: true };
+}
+
+async function setSubgroupHidden(
+  formData: FormData,
+  isHidden: boolean,
+): Promise<void> {
+  const admin = await requireAdmin();
+  const id = getId(formData);
+
+  if (!id) {
+    return;
+  }
+
+  await connectDB();
+
+  const subgroup = await CategorySubgroup.findOneAndUpdate(
+    { _id: id, familyId: toId(admin.familyId) },
+    { isHidden, updatedBy: admin.userId },
+  );
+
+  if (subgroup) {
+    await writeAudit({
+      actor: admin,
+      action: isHidden ? "subgroup.hide" : "subgroup.restore",
+      entity: "CategorySubgroup",
+      entityId: id,
+      details: { name: subgroup.name },
+    });
+  }
+
+  revalidateAll();
+}
+
+// Приховує підрозділ у виборі категорії; історія й статистика не змінюються
+export async function hideSubgroupAction(formData: FormData): Promise<void> {
+  await setSubgroupHidden(formData, true);
+}
+
+export async function restoreSubgroupAction(formData: FormData): Promise<void> {
+  await setSubgroupHidden(formData, false);
+}
+
+// Категорії переходять у розділ, витрати не зачіпаються
+export async function removeSubgroupAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const id = getId(formData);
+
+  if (!id) {
+    return;
+  }
+
+  await connectDB();
+
+  const familyId = toId(admin.familyId);
+  const subgroup = await CategorySubgroup.findOneAndDelete({
+    _id: id,
+    familyId,
+  });
+
+  if (!subgroup) {
+    return;
+  }
+
+  const moved = await Category.updateMany(
+    { familyId, subgroupId: subgroup._id },
+    { subgroupId: null, updatedBy: admin.userId },
+  );
+
+  await writeAudit({
+    actor: admin,
+    action: "subgroup.delete",
+    entity: "CategorySubgroup",
+    entityId: id,
+    details: { name: subgroup.name, movedCategories: moved.modifiedCount },
+  });
+
+  revalidateAll();
+}
+
+// Перенесення категорії в підрозділ або назад у розділ, лише в межах свого розділу
+export async function moveCategoryAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  const parsed = categoryPlacementSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (!parsed.success) {
+    return;
+  }
+
+  await connectDB();
+
+  const familyId = toId(admin.familyId);
+  const category = await Category.findOne({ _id: parsed.data.id, familyId });
+
+  if (!category) {
+    return;
+  }
+
+  const subgroupId = await resolveSubgroupId(
+    familyId,
+    category.groupId,
+    parsed.data.subgroupId,
+  );
+
+  if (subgroupId === undefined) {
+    return;
+  }
+
+  const from = category.subgroupId?.toString() ?? null;
+
+  category.subgroupId = subgroupId;
+  category.updatedBy = admin.userId;
+  await category.save();
+
+  await writeAudit({
+    actor: admin,
+    action: "category.move",
+    entity: "Category",
+    entityId: parsed.data.id,
+    details: {
+      name: category.name,
+      from,
+      to: subgroupId?.toString() ?? null,
+    },
+  });
 
   revalidateAll();
 }
@@ -636,4 +900,27 @@ export async function updateBudgetItemAction(
   revalidateAll();
 
   return { success: true };
+}
+
+// Підрозділ має бути з тієї ж сім’ї й того ж розділу; null — «без підрозділу»
+async function resolveSubgroupId(
+  familyId: Types.ObjectId,
+  groupId: Types.ObjectId,
+  subgroupId: string | null,
+): Promise<Types.ObjectId | null | undefined> {
+  if (!subgroupId) {
+    return null;
+  }
+
+  const subgroup = await CategorySubgroup.findOne({
+    _id: subgroupId,
+    familyId,
+    groupId,
+    isHidden: false,
+  })
+    .select("_id")
+    .lean();
+
+  // undefined: підрозділ передано, але він не підходить
+  return subgroup?._id;
 }

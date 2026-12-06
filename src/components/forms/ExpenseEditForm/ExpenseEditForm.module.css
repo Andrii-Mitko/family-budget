@@ -13,13 +13,27 @@
 .select {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.625rem 0.75rem;
+  padding-top: 0.625rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.625rem;
+  padding-left: 0.75rem;
 
   font: inherit;
   color: var(--color-text);
 
   background-color: var(--color-surface-secondary);
-  border: 1px solid var(--color-border);
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--color-border);
+  border-right-color: var(--color-border);
+  border-bottom-color: var(--color-border);
+  border-left-color: var(--color-border);
   border-radius: var(--radius-md);
 }
 

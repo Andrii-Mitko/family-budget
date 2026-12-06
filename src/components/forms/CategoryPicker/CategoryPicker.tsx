@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addExpenseAction } from "@/actions/expenses";
-import type { PickerGroup } from "@/lib/data/expenses";
+import type { PickerCategory, PickerGroup } from "@/lib/data/expenses";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
@@ -44,31 +44,54 @@ export default function CategoryPicker({ groups, today }: CategoryPickerProps) {
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
 
+  const renderTiles = (categories: PickerCategory[]) => (
+    <ul className={styles.tiles}>
+      {categories.map((category) => (
+        <li key={category.id}>
+          <button
+            type="button"
+            className={styles.tile}
+            onClick={() => open(category)}
+          >
+            {category.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <>
       <div className={styles.groups}>
-        {groups.map((group) => (
-          <section key={group.id}>
-            <h3 className={styles.groupTitle}>
-              {group.icon && <span aria-hidden="true">{group.icon} </span>}
-              {group.name}
-            </h3>
+        {groups.map((group) => {
+          const direct = group.categories.filter(
+            (category) => category.subgroupId === null,
+          );
 
-            <ul className={styles.tiles}>
-              {group.categories.map((category) => (
-                <li key={category.id}>
-                  <button
-                    type="button"
-                    className={styles.tile}
-                    onClick={() => open(category)}
-                  >
-                    {category.name}
-                  </button>
-                </li>
+          return (
+            // Клас групи задає колір смужки й підсвітки плиток
+            <section key={group.id} className={styles.group}>
+              <h3 className={styles.groupTitle}>
+                {group.icon && <span aria-hidden="true">{group.icon} </span>}
+                {group.name}
+              </h3>
+
+              {direct.length > 0 && renderTiles(direct)}
+
+              {group.subgroups.map((subgroup) => (
+                <div key={subgroup.id} className={styles.subgroup}>
+                  <h4 className={styles.subgroupTitle}>{subgroup.name}</h4>
+
+                  {renderTiles(
+                    group.categories.filter(
+                      (category) => category.subgroupId === subgroup.id,
+                    ),
+                  )}
+                </div>
               ))}
-            </ul>
-          </section>
-        ))}
+            </section>
+          );
+        })}
       </div>
 
       <dialog
