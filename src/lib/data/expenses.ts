@@ -20,6 +20,8 @@ export type ExpenseListItem = {
   categoryName: string;
   amount: number;
   date: string;
+  // null: коментаря немає
+  comment: string | null;
   authorName: string;
   time: string;
   canDelete: boolean;
@@ -104,6 +106,7 @@ export async function getExpensesPageData(
           names.get(row.categoryId.toString()) ?? uncategorizedLabel,
         amount: row.amount,
         date: row.date,
+        comment: row.comment ?? null,
         authorName: row.createdByName,
         time: timeFormatter.format(row.createdAt),
         canDelete: canManage,

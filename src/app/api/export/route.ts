@@ -14,6 +14,7 @@ const COLUMNS = [
   "title",
   "author",
   "amount",
+  "comment",
 ] as const;
 
 export async function GET(): Promise<Response> {
@@ -35,6 +36,7 @@ export async function GET(): Promise<Response> {
     row.title,
     row.author,
     row.amount,
+    row.comment,
   ]);
 
   // Український Excel чекає ";" як роздільник і кому в числах

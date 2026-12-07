@@ -25,6 +25,7 @@ export type ExportRow = {
   title: string;
   author: string;
   amount: number;
+  comment: string;
 };
 const blank = {
   date: "",
@@ -34,6 +35,7 @@ const blank = {
   category: "",
   title: "",
   author: "",
+  comment: "",
 };
 
 // Власник: усе. Керуючий: усі витрати сім'ї. Учасник: лише свої витрати
@@ -84,6 +86,7 @@ export async function getExportRows(user: CurrentUser): Promise<ExportRow[]> {
         category: category?.name ?? "",
         author: expense.createdByName,
         amount: expense.amount,
+        comment: expense.comment ?? "",
       };
     }),
 
@@ -95,6 +98,7 @@ export async function getExportRows(user: CurrentUser): Promise<ExportRow[]> {
         title: entry.title,
         author: entry.createdByName,
         amount: entry.amount,
+        comment: entry.comment ?? "",
       }),
     ),
 

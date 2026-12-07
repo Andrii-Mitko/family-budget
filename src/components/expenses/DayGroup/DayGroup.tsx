@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
-import { Tag } from "lucide-react";
+import { MessageSquare, Tag } from "lucide-react";
 import { deleteExpenseAction } from "@/actions/expenses";
 import ExpenseEditForm from "@/components/forms/ExpenseEditForm/ExpenseEditForm";
 import IdForm from "@/components/forms/IdForm/IdForm";
 import type { PickerGroup } from "@/lib/data/expenses";
 import type { MonthDay } from "@/lib/data/month-expenses";
 import { formatCurrency } from "@/lib/format";
+
 import styles from "./DayGroup.module.css";
 
 type DayGroupProps = {
@@ -112,6 +113,17 @@ export default function DayGroup({
                 />
               )}
             </div>
+
+            {expense.comment && (
+              <p className={styles.comment} title={expense.comment}>
+                <MessageSquare
+                  size={14}
+                  className={styles.commentIcon}
+                  aria-hidden="true"
+                />
+                <span className={styles.commentText}>{expense.comment}</span>
+              </p>
+            )}
           </li>
         ))}
       </ul>

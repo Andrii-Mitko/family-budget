@@ -9,7 +9,7 @@ import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
 import IconButton from "@/components/ui/IconButton/IconButton";
-
+import CommentField from "@/components/forms/CommentField/CommentField";
 import styles from "../CategoryPicker/CategoryPicker.module.css";
 import formStyles from "./ExpenseEditForm.module.css";
 
@@ -143,6 +143,11 @@ export default function ExpenseEditForm({
             defaultValue={values.date ?? expense.date}
             error={errors.date?.[0]}
             required
+          />
+
+          <CommentField
+            defaultValue={values.comment ?? expense.comment}
+            error={errors.comment?.[0]}
           />
 
           {state.error && (

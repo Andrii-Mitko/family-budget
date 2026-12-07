@@ -41,7 +41,10 @@
     "titleTooLong": "Title is too long",
     "invalidAmount": "Enter an amount greater than zero",
     "invalidDate": "Invalid date",
-    "futureDate": "The date cannot be in the future"
+    "futureDate": "The date cannot be in the future",
+    "commentTooLong": "No more than 200 characters",
+    "incomeNotFound": "Income entry not found",
+    "carryoverReadonly": "The carried-over balance can't be edited, only deleted"
   },
   "common": {
     "back": "← Back to home",
@@ -354,7 +357,8 @@
       "category": "Category",
       "title": "Title",
       "author": "Author",
-      "amount": "Amount"
+      "amount": "Amount",
+      "comment": "Comment"
     },
     "types": {
       "expense": "Expense",
@@ -382,6 +386,8 @@
     "monthSummary": "Entries: {count} · Total: {total}",
     "monthEmpty": "No income this month yet",
     "dayTotal": "Total: {total}",
+    "edit": "Edit income",
+    "save": "Save",
     "carryover": {
       "surplus": "Leftover from last month",
       "deficit": "Overspent last month",
@@ -580,5 +586,10 @@
         }
       ]
     }
+  },
+  "comment": {
+    "label": "Comment",
+    "add": "Add a comment",
+    "placeholder": "For example: gift for mom"
   }
 }

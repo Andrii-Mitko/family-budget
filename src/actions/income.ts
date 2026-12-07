@@ -11,8 +11,22 @@ import { getFormValues, type FormState } from "@/lib/form-state";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import { objectIdSchema } from "@/lib/validations/budget";
-import { createIncomeEntrySchema } from "@/lib/validations/income";
+import {
+  createIncomeEntrySchema,
+  createIncomeEntryUpdateSchema,
+  type IncomeErrorMessages,
+} from "@/lib/validations/income";
 import { IncomeEntry } from "@/models/IncomeEntry";
+
+type Translator = Awaited<ReturnType<typeof getTranslations>>;
+
+const toMessages = (t: Translator): IncomeErrorMessages => ({
+  required: t("required"),
+  titleTooLong: t("titleTooLong"),
+  invalidAmount: t("invalidAmount"),
+  invalidDate: t("invalidDate"),
+  commentTooLong: t("commentTooLong"),
+});
 
 export async function addIncomeEntryAction(
   _prevState: FormState,
@@ -22,13 +36,9 @@ export async function addIncomeEntryAction(
   const t = await getTranslations("errors");
   const values = getFormValues(formData);
 
-  const schema = createIncomeEntrySchema({
-    required: t("required"),
-    titleTooLong: t("titleTooLong"),
-    invalidAmount: t("invalidAmount"),
-    invalidDate: t("invalidDate"),
-  });
-  const parsed = schema.safeParse(Object.fromEntries(formData));
+  const parsed = createIncomeEntrySchema(toMessages(t)).safeParse(
+    Object.fromEntries(formData),
+  );
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
@@ -46,6 +56,7 @@ export async function addIncomeEntryAction(
     title: parsed.data.title,
     amount: parsed.data.amount,
     date: parsed.data.date,
+    comment: parsed.data.comment,
     createdBy: user.userId,
     createdByName: user.displayName,
     updatedBy: user.userId,
@@ -60,6 +71,84 @@ export async function addIncomeEntryAction(
       title: parsed.data.title,
       amount: parsed.data.amount,
       date: parsed.data.date,
+      comment: parsed.data.comment,
+    },
+  });
+
+  revalidatePath("/", "layout");
+
+  return { success: true };
+}
+
+export async function updateIncomeEntryAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  const t = await getTranslations("errors");
+  const values = getFormValues(formData);
+
+  const parsed = createIncomeEntryUpdateSchema(toMessages(t)).safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (parsed.data.date > getTodayIso()) {
+    return { fieldErrors: { date: [t("futureDate")] }, values };
+  }
+
+  await connectDB();
+
+  const entry = await IncomeEntry.findOne({
+    _id: parsed.data.id,
+    familyId: new Types.ObjectId(user.familyId),
+  });
+
+  // Чужий запис і відсутній відповідають однаково, щоб не підказувати, що він існує
+  if (
+    !entry ||
+    (!canManageSettings(user.role) && entry.createdBy !== user.userId)
+  ) {
+    return { error: t("incomeNotFound"), values };
+  }
+
+  // Суму переносу рахує система, тому редагувати його не можна, лише видалити
+  if (entry.carryoverFrom) {
+    return { error: t("carryoverReadonly"), values };
+  }
+
+  const previous = {
+    title: entry.title,
+    amount: entry.amount,
+    date: entry.date,
+    comment: entry.comment,
+  };
+
+  entry.title = parsed.data.title;
+  entry.amount = parsed.data.amount;
+  entry.date = parsed.data.date;
+  // undefined видаляє коментар з документа
+  entry.comment = parsed.data.comment;
+  entry.updatedBy = user.userId;
+
+  await entry.save();
+
+  await writeAudit({
+    actor: user,
+    action: "income.update",
+    entity: "IncomeEntry",
+    entityId: parsed.data.id,
+    details: {
+      previous,
+      updated: {
+        title: parsed.data.title,
+        amount: parsed.data.amount,
+        date: parsed.data.date,
+        comment: parsed.data.comment,
+      },
     },
   });
 

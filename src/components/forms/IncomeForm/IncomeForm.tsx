@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { addIncomeEntryAction } from "@/actions/income";
 import Button from "@/components/ui/Button/Button";
 import type { FormState } from "@/lib/form-state";
+import CommentField from "@/components/forms/CommentField/CommentField";
 import styles from "./IncomeForm.module.css";
 
 type IncomeFormProps = {
@@ -94,6 +95,11 @@ export default function IncomeForm({ suggestions, today }: IncomeFormProps) {
           </p>
         )}
       </div>
+
+      <CommentField
+        defaultValue={state.values?.comment}
+        error={state.fieldErrors?.comment?.[0]}
+      />
 
       {state.error && (
         <p className={styles.error} role="alert">

@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { COMMENT_MAX_LENGTH } from "@/lib/comment";
+import { objectIdSchema } from "@/lib/validations/budget";
 
 export type IncomeErrorMessages = {
   required: string;
   titleTooLong: string;
   invalidAmount: string;
   invalidDate: string;
+  commentTooLong: string;
 };
 
 export const createIncomeEntrySchema = (m: IncomeErrorMessages) =>
@@ -15,4 +18,14 @@ export const createIncomeEntrySchema = (m: IncomeErrorMessages) =>
       .positive(m.invalidAmount)
       .max(1_000_000_000, m.invalidAmount),
     date: z.iso.date(m.invalidDate),
+    // Порожній коментар не зберігаємо
+    comment: z
+      .string()
+      .trim()
+      .max(COMMENT_MAX_LENGTH, m.commentTooLong)
+      .optional()
+      .transform((value) => value || undefined),
   });
+
+export const createIncomeEntryUpdateSchema = (m: IncomeErrorMessages) =>
+  createIncomeEntrySchema(m).extend({ id: objectIdSchema });

@@ -14,9 +14,11 @@ export type IncomeEntryRow = {
   title: string;
   amount: number;
   date: string;
+  comment: string | null;
   authorName: string;
   canDelete: boolean;
-  // Перенос з минулого місяця; null для звичайного доходу
+  // Перенос не редагується: суму рахує система
+  canEdit: boolean;
   carryover: CarryoverKind | null;
 };
 
@@ -58,19 +60,25 @@ export async function getIncomeOverview(
     (a, b) => a.localeCompare(b, "uk"),
   );
 
-  const rows: IncomeEntryRow[] = entries.map((entry) => ({
-    id: entry._id.toString(),
-    title: entry.title,
-    amount: entry.amount,
-    date: entry.date,
-    authorName: entry.createdByName,
-    canDelete: isAdmin || entry.createdBy === user.userId,
-    carryover: entry.carryoverFrom
-      ? entry.amount >= 0
-        ? "surplus"
-        : "deficit"
-      : null,
-  }));
+  const rows: IncomeEntryRow[] = entries.map((entry) => {
+    const canManage = isAdmin || entry.createdBy === user.userId;
+
+    return {
+      id: entry._id.toString(),
+      title: entry.title,
+      amount: entry.amount,
+      date: entry.date,
+      comment: entry.comment ?? null,
+      authorName: entry.createdByName,
+      canDelete: canManage,
+      canEdit: canManage && !entry.carryoverFrom,
+      carryover: entry.carryoverFrom
+        ? entry.amount >= 0
+          ? "surplus"
+          : "deficit"
+        : null,
+    };
+  });
 
   const newIncome = rows.filter(isNewIncome);
 

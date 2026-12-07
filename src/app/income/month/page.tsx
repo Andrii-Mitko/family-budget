@@ -10,7 +10,7 @@ import {
   isNewIncome,
   type IncomeEntryRow,
 } from "@/lib/data/income";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatDate, getTodayIso } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 import styles from "../page.module.css";
@@ -31,6 +31,8 @@ export default async function IncomeMonthPage() {
     requireUser(),
   ]);
   const overview = await getIncomeOverview(user);
+
+  const today = getTodayIso();
 
   // Записи вже відсортовані за датою, тому однакові дні йдуть підряд
   const days = overview.entries.reduce<Day[]>((result, entry) => {
@@ -79,7 +81,11 @@ export default async function IncomeMonthPage() {
                     total: formatCurrency(day.total, locale),
                   })}
                 >
-                  <IncomeList entries={day.entries} locale={locale} />
+                  <IncomeList
+                    entries={day.entries}
+                    locale={locale}
+                    today={today}
+                  />
                 </Section>
               ))}
             </div>

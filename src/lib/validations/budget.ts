@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GROUP_ICONS } from "@/lib/group-icons";
+import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Невірна дата");
 
@@ -23,10 +24,18 @@ const amount = z.coerce
   .positive("Сума має бути більшою за 0")
   .max(100_000_000, "Занадто велика сума");
 
+const comment = z
+  .string()
+  .trim()
+  .max(COMMENT_MAX_LENGTH, `Не більше ${COMMENT_MAX_LENGTH} символів`)
+  .optional()
+  .transform((value) => value || undefined);
+
 export const expenseSchema = z.object({
   categoryId: objectIdSchema,
   amount,
   date: isoDate,
+  comment,
 });
 
 export const budgetItemSchema = z.object({
@@ -51,5 +60,7 @@ export const memberRoleSchema = z.object({
   id: objectIdSchema,
   role: z.enum(["admin", "member"]),
 });
+
+
 
 export type ExpenseInput = z.infer<typeof expenseSchema>;

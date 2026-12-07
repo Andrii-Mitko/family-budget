@@ -6,6 +6,7 @@ import type { PickerGroup } from "@/lib/data/expenses";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import CommentField from "@/components/forms/CommentField/CommentField";
 import styles from "./CategoryPicker.module.css";
 
 type CategoryPickerProps = {
@@ -115,6 +116,11 @@ export default function CategoryPicker({ groups, today }: CategoryPickerProps) {
             defaultValue={values.date ?? today}
             error={errors.date?.[0]}
             required
+          />
+
+          <CommentField
+            defaultValue={values.comment}
+            error={errors.comment?.[0]}
           />
 
           {state.error && (

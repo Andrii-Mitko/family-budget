@@ -66,6 +66,7 @@ export async function addExpenseAction(
     categoryId: category._id,
     amount: parsed.data.amount,
     date: parsed.data.date,
+    comment: parsed.data.comment,
     createdBy: user.userId,
     createdByName: user.displayName,
     updatedBy: user.userId,
@@ -80,6 +81,7 @@ export async function addExpenseAction(
       category: category.name,
       amount: parsed.data.amount,
       date: parsed.data.date,
+      comment: parsed.data.comment,
     },
   });
 
@@ -149,11 +151,13 @@ export async function updateExpenseAction(
     categoryId: expense.categoryId.toString(),
     amount: expense.amount,
     date: expense.date,
+    comment: expense.comment,
   };
 
   expense.categoryId = category._id;
   expense.amount = parsed.data.amount;
   expense.date = parsed.data.date;
+  expense.comment = parsed.data.comment;
   expense.updatedBy = user.userId;
 
   await expense.save();
@@ -170,6 +174,7 @@ export async function updateExpenseAction(
         category: category.name,
         amount: parsed.data.amount,
         date: parsed.data.date,
+        comment: parsed.data.comment,
       },
     },
   });
@@ -210,7 +215,11 @@ export async function deleteExpenseAction(formData: FormData): Promise<void> {
     action: "expense.delete",
     entity: "Expense",
     entityId: id.data,
-    details: { amount: expense.amount, date: expense.date },
+    details: {
+      amount: expense.amount,
+      date: expense.date,
+      comment: expense.comment,
+    },
   });
 
   revalidate();

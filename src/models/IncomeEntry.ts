@@ -1,4 +1,5 @@
 import { Schema, model, models, type Model, type Types } from "mongoose";
+import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 
 export type IncomeEntryDocument = {
   familyId: Types.ObjectId;
@@ -7,6 +8,7 @@ export type IncomeEntryDocument = {
   amount: number;
   // YYYY-MM-DD
   date: string;
+  comment?: string;
   createdBy: string;
   // Ім’я автора зберігаємо одразу, щоб не робити join для списку
   createdByName: string;
@@ -21,6 +23,7 @@ const incomeEntrySchema = new Schema<IncomeEntryDocument>(
     title: { type: String, required: true, trim: true, maxlength: 100 },
     amount: { type: Number, required: true },
     date: { type: String, required: true },
+    comment: { type: String, trim: true, maxlength: COMMENT_MAX_LENGTH },
     createdBy: { type: String, required: true },
     createdByName: { type: String, required: true },
     updatedBy: { type: String, required: true },

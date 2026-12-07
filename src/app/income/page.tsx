@@ -58,7 +58,11 @@ export default async function IncomePage() {
             {todayEntries.length === 0 ? (
               <p className={styles.empty}>{t("todayEmpty")}</p>
             ) : (
-              <IncomeList entries={todayEntries} locale={locale} />
+              <IncomeList
+                entries={todayEntries}
+                locale={locale}
+                today={today}
+              />
             )}
           </Section>
         </div>
