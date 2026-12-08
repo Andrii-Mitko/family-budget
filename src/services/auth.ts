@@ -1,0 +1,162 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { auth } from "@/lib/auth";
+import { getFormValues, type FormState } from "@/lib/form-state";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "@/lib/validations/auth";
+import { getTranslations } from "next-intl/server";
+import {
+  clearRateLimit,
+  getClientIp,
+  hashKey,
+  isRateLimited,
+  limits,
+} from "@/lib/rate-limit";
+import { registerUser } from "@/services/registration";
+
+// Спільна відповідь, коли ліміт вичерпано
+async function tooManyRequests(
+  values: FormState["values"],
+): Promise<FormState> {
+  const t = await getTranslations("errors");
+
+  return { error: t("tooManyRequests"), values };
+}
+
+export async function registerAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = getFormValues(formData);
+  const parsed = registerSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  // Уся логіка реєстрації в сервісі, тут лише форма та переклад помилок
+  const result = await registerUser(parsed.data);
+
+  if (!result.ok) {
+    const t = await getTranslations("errors");
+
+    // Помилку коду показуємо під полем, решту загальним повідомленням
+    if (result.code === "invalidInviteCode") {
+      return { fieldErrors: { inviteCode: [t(result.code)] }, values };
+    }
+
+    return { error: t(result.code), values };
+  }
+
+  redirect(result.status === "active" ? "/" : "/pending");
+}
+
+export async function loginAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = getFormValues(formData);
+  const parsed = loginSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  const emailKey = hashKey(parsed.data.email);
+
+  if (
+    await isRateLimited(
+      [limits.login, await getClientIp()],
+      [limits.loginEmail, emailKey],
+    )
+  ) {
+    return tooManyRequests(values);
+  }
+
+  try {
+    await auth.api.signInEmail({
+      body: { email: parsed.data.email, password: parsed.data.password },
+    });
+  } catch {
+    return { error: "Невірна пошта або пароль", values };
+  }
+
+  // Успішний вхід обнуляє лічильник для цього email
+  await clearRateLimit(limits.loginEmail, emailKey);
+
+  // Якщо статус не active, requireUser перекине на /pending
+  redirect("/");
+}
+
+export async function logoutAction(): Promise<void> {
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/login");
+}
+
+export async function forgotPasswordAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = getFormValues(formData);
+  const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (
+    await isRateLimited(
+      [limits.forgotPassword, await getClientIp()],
+      [limits.forgotPassword, hashKey(parsed.data.email)],
+    )
+  ) {
+    return tooManyRequests(values);
+  }
+
+  try {
+    await auth.api.requestPasswordReset({
+      body: { email: parsed.data.email, redirectTo: "/reset-password" },
+    });
+  } catch (error) {
+    // Не розкриваємо, чи існує така пошта, але збій пошти лишаємо в логах
+    console.error("Не вдалося надіслати лист відновлення", error);
+  }
+
+  return { success: true };
+}
+
+export async function resetPasswordAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = getFormValues(formData);
+  const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+
+  if (await isRateLimited([limits.resetPassword, await getClientIp()])) {
+    return tooManyRequests(values);
+  }
+
+  try {
+    await auth.api.resetPassword({
+      body: { newPassword: parsed.data.password, token: parsed.data.token },
+    });
+  } catch {
+    return {
+      error: "Посилання недійсне або застаріло. Запросіть нове",
+      values,
+    };
+  }
+
+  redirect("/login");
+}

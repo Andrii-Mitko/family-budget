@@ -2,12 +2,8 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { Types } from "mongoose";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import { connectDB } from "@/lib/db";
-import { seedDefaultCategories } from "@/lib/default-categories";
-import { createFamily } from "@/lib/family";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import {
   forgotPasswordSchema,
@@ -15,8 +11,6 @@ import {
   registerSchema,
   resetPasswordSchema,
 } from "@/lib/validations/auth";
-import { Family } from "@/models/Family";
-import { Member } from "@/models/Member";
 import { getTranslations } from "next-intl/server";
 import {
   clearRateLimit,
@@ -25,6 +19,7 @@ import {
   isRateLimited,
   limits,
 } from "@/lib/rate-limit";
+import { registerUser } from "@/services/registration";
 
 // Спільна відповідь, коли ліміт вичерпано
 async function tooManyRequests(
@@ -46,69 +41,21 @@ export async function registerAction(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
-  if (await isRateLimited([limits.register, await getClientIp()])) {
-    return tooManyRequests(values);
-  }
+  // Уся логіка реєстрації в сервісі, тут лише форма та переклад помилок
+  const result = await registerUser(parsed.data);
 
-  const { data } = parsed;
-  const { displayName, email, password } = data;
+  if (!result.ok) {
+    const t = await getTranslations("errors");
 
-  await connectDB();
-
-  let familyId: Types.ObjectId;
-
-  if (data.mode === "create") {
-    familyId = (await createFamily(data.familyName))._id;
-  } else {
-    const family = await Family.findOne({ inviteCode: data.inviteCode })
-      .select("_id")
-      .lean();
-
-    if (!family) {
-      return { fieldErrors: { inviteCode: ["Невірний код сім’ї"] }, values };
+    // Помилку коду показуємо під полем, решту загальним повідомленням
+    if (result.code === "invalidInviteCode") {
+      return { fieldErrors: { inviteCode: [t(result.code)] }, values };
     }
 
-    familyId = family._id;
+    return { error: t(result.code), values };
   }
 
-  let userId: string;
-
-  try {
-    const result = await auth.api.signUpEmail({
-      body: { name: displayName, email, password },
-    });
-    userId = result.user.id;
-  } catch {
-    // Не лишаємо порожню сім’ю, якщо реєстрація не вдалась
-    if (data.mode === "create") {
-      await Family.deleteOne({ _id: familyId });
-    }
-
-    return {
-      error: "Не вдалося зареєструватись. Можливо, ця пошта вже використана",
-      values,
-    };
-  }
-
-  // Засновник одразу активний, інші чекають підтвердження керуючого
-  await Member.create({
-    familyId,
-    userId,
-    displayName,
-    role: data.mode === "create" ? "owner" : "member",
-    status: data.mode === "create" ? "active" : "pending",
-  });
-
-  if (data.mode === "create") {
-    try {
-      await seedDefaultCategories(familyId, userId);
-    } catch (error) {
-      // Акаунт уже створено, тому не ламаємо реєстрацію, категорії можна додати вручну
-      console.error("Не вдалося створити категорії за замовчуванням", error);
-    }
-  }
-
-  redirect(data.mode === "create" ? "/" : "/pending");
+  redirect(result.status === "active" ? "/" : "/pending");
 }
 
 export async function loginAction(

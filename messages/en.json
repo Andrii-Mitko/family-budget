@@ -36,6 +36,8 @@
     "passwordTooShort": "Password must be at least 8 characters",
     "unknown": "Something went wrong. Please try again",
     "tooManyRequests": "Too many attempts. Please try again later.",
+    "invalidInviteCode": "Invalid family code",
+    "signUpFailed": "Could not sign up. This email may already be in use",
     "invalidImage": "The file is not a JPG, PNG or WebP image.",
     "invalidPassword": "Incorrect password",
     "titleTooLong": "Title is too long",
