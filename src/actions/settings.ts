@@ -26,7 +26,10 @@ import { Expense } from "@/models/Expense";
 import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
 import { closePastPeriods } from "@/lib/period-history";
-
+import { getTodayIso } from "@/lib/format";
+import { getPreviousPeriod } from "@/lib/period";
+import { recalculateCarryover } from "@/lib/period-history";
+import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -632,6 +635,67 @@ export async function updateBudgetItemAction(
       },
     });
   }
+
+  revalidateAll();
+
+  return { success: true };
+}
+
+// Постійна стаття попереднього місяця: змінюється знімок, а не сама стаття
+export async function updatePreviousItemAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const owner = await requireOwner();
+  const parsed = budgetItemUpdateSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return invalid(parsed.error, formData);
+  }
+
+  const { id, title, amount } = parsed.data;
+
+  await connectDB();
+
+  const period = getPreviousPeriod(getTodayIso());
+  const snapshot = await PeriodSnapshot.findOne({
+    familyId: toId(owner.familyId),
+    from: period.startDate,
+  })
+    .select("items")
+    .lean();
+
+  const item = snapshot?.items.find(
+    (snapshotItem) => snapshotItem.budgetItemId.toString() === id,
+  );
+
+  if (!snapshot || !item) {
+    return {
+      error: "Статтю попереднього місяця не знайдено",
+      values: getFormValues(formData),
+    };
+  }
+
+  await PeriodSnapshot.updateOne(
+    { _id: snapshot._id, "items.budgetItemId": item.budgetItemId },
+    { $set: { "items.$.title": title, "items.$.amount": amount } },
+  );
+
+  await writeAudit({
+    actor: owner,
+    action: "snapshotItem.update",
+    entity: "PeriodSnapshot",
+    entityId: snapshot._id.toString(),
+    details: {
+      period: period.startDate,
+      type: item.type,
+      from: { title: item.title, amount: item.amount },
+      to: { title, amount },
+    },
+  });
+
+  // Залишок попереднього місяця змінився — оновлюємо перенос у поточний
+  await recalculateCarryover(owner.familyId, period);
 
   revalidateAll();
 

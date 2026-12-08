@@ -103,6 +103,18 @@
   border-radius: var(--radius-md);
 }
 
+.subTitle {
+  margin: 0.75rem 0 0.5rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.subTitle:first-of-type {
+  margin-top: 0;
+}
+
 @media (hover: hover) {
   .back:hover {
     color: var(--color-text);

@@ -1,6 +1,9 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { getInviteCode } from "@/lib/family";
+import { getTodayIso } from "@/lib/format";
+import { getPreviousPeriod } from "@/lib/period";
+import { closePastPeriods } from "@/lib/period-history";
 import {
   canManageAdmins,
   canManageSettings,
@@ -14,6 +17,7 @@ import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
 import { Family } from "@/models/Family";
 import { Member } from "@/models/Member";
+import { PeriodSnapshot, type SnapshotItem } from "@/models/PeriodSnapshot";
 
 export type SettingsItem = { id: string; title: string; amount: number };
 
@@ -41,6 +45,13 @@ export type SettingsMember = {
   status: MemberStatus;
 };
 
+export type PreviousPeriodItems = {
+  // YYYY-MM-DD першого дня попереднього місяця
+  startDate: string;
+  income: SettingsItem[];
+  fixed: SettingsItem[];
+};
+
 export type SettingsData = {
   periodStartDay: number;
   inviteCode: string | null;
@@ -48,7 +59,22 @@ export type SettingsData = {
   fixed: SettingsItem[];
   groups: SettingsGroup[];
   members: SettingsMember[];
+  // Лише для глави сім’ї; null, якщо попередній місяць ще не має знімка
+  previous: PreviousPeriodItems | null;
 };
+
+// Стаття знімка в тому ж вигляді, що й поточна
+const toSnapshotRows = (
+  items: SnapshotItem[],
+  type: SnapshotItem["type"],
+): SettingsItem[] =>
+  items
+    .filter((item) => item.type === type)
+    .map((item) => ({
+      id: item.budgetItemId.toString(),
+      title: item.title,
+      amount: item.amount,
+    }));
 
 // Дані завантажуються лише для тих розділів, які доступні ролі
 export async function getSettingsData(
@@ -60,29 +86,44 @@ export async function getSettingsData(
   const isAdmin = canManageSettings(user.role);
   const isOwner = canManageAdmins(user.role);
 
-  const [family, groups, categories, members, items, usedCategoryIds] =
-    await Promise.all([
-      isOwner
-        ? Family.findById(familyId).select("periodStartDay").lean()
-        : null,
-      isAdmin
-        ? CategoryGroup.find({ familyId })
-            .collation({ locale: "uk" })
-            .sort({ name: 1 })
-            .lean()
-        : [],
-      isAdmin
-        ? Category.find({ familyId })
-            .collation({ locale: "uk" })
-            .sort({ name: 1 })
-            .lean()
-        : [],
-      isAdmin ? Member.find({ familyId }).sort({ createdAt: 1 }).lean() : [],
-      isOwner
-        ? BudgetItem.find({ familyId }).sort({ createdAt: 1 }).lean()
-        : [],
-      isAdmin ? Expense.distinct("categoryId", { familyId }) : [],
-    ]);
+  // Знімок попереднього місяця має існувати, перш ніж його показувати
+  if (isOwner) {
+    await closePastPeriods(user.familyId);
+  }
+
+  const previousStart = getPreviousPeriod(getTodayIso()).startDate;
+
+  const [
+    family,
+    groups,
+    categories,
+    members,
+    items,
+    usedCategoryIds,
+    previousSnapshot,
+  ] = await Promise.all([
+    isOwner ? Family.findById(familyId).select("periodStartDay").lean() : null,
+    isAdmin
+      ? CategoryGroup.find({ familyId })
+          .collation({ locale: "uk" })
+          .sort({ name: 1 })
+          .lean()
+      : [],
+    isAdmin
+      ? Category.find({ familyId })
+          .collation({ locale: "uk" })
+          .sort({ name: 1 })
+          .lean()
+      : [],
+    isAdmin ? Member.find({ familyId }).sort({ createdAt: 1 }).lean() : [],
+    isOwner ? BudgetItem.find({ familyId }).sort({ createdAt: 1 }).lean() : [],
+    isAdmin ? Expense.distinct("categoryId", { familyId }) : [],
+    isOwner
+      ? PeriodSnapshot.findOne({ familyId, from: previousStart })
+          .select("items")
+          .lean()
+      : null,
+  ]);
 
   const inviteCode = isAdmin ? await getInviteCode(user.familyId) : null;
   const used = new Set(usedCategoryIds.map(String));
@@ -127,5 +168,12 @@ export async function getSettingsData(
       role: member.role,
       status: member.status,
     })),
+    previous: previousSnapshot
+      ? {
+          startDate: previousStart,
+          income: toSnapshotRows(previousSnapshot.items, "income"),
+          fixed: toSnapshotRows(previousSnapshot.items, "fixed"),
+        }
+      : null,
   };
 }

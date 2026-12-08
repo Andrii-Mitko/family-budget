@@ -9,6 +9,7 @@ import {
   rejectMemberAction,
   setMemberRoleAction,
   regenerateInviteCodeAction,
+  updatePreviousItemAction,
 } from "@/actions/settings";
 import ActionForm from "@/components/forms/ActionForm/ActionForm";
 import IdForm from "@/components/forms/IdForm/IdForm";
@@ -26,6 +27,7 @@ import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
 import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
 import InstallButton from "@/components/install/InstallButton/InstallButton";
+import { getIntlLocale } from "@/i18n/server";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,10 +40,11 @@ const sum = (items: SettingsItem[]): number =>
   items.reduce((total, item) => total + item.amount, 0);
 
 export default async function SettingsPage() {
-  const [t, tc, user] = await Promise.all([
+  const [t, tc, user, locale] = await Promise.all([
     getTranslations("settings"),
     getTranslations("common"),
     requireUser(),
+    getIntlLocale(),
   ]);
   const data = await getSettingsData(user);
 
@@ -83,6 +86,34 @@ export default async function SettingsPage() {
         ))}
       </ul>
     );
+
+  // Статті минулого місяця: лише назва й сума, без видалення
+  const renderPreviousItems = (items: SettingsItem[]) =>
+    items.length === 0 ? (
+      <p className={styles.empty}>{t("empty")}</p>
+    ) : (
+      <ul>
+        {items.map((item) => (
+          <BudgetItemRow
+            key={item.id}
+            id={item.id}
+            title={item.title}
+            amount={item.amount}
+            amountLabel={formatCurrency(item.amount, locale)}
+            actions={null}
+            action={updatePreviousItemAction}
+          />
+        ))}
+      </ul>
+    );
+
+  const previousMonth = data.previous
+    ? new Intl.DateTimeFormat(locale, {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${data.previous.startDate}T12:00:00Z`))
+    : null;
 
   const itemFields = [
     { name: "title", label: t("itemTitle"), maxLength: 100 },
@@ -126,6 +157,19 @@ export default async function SettingsPage() {
             </Section>
           )}
 
+          {isOwner && data.previous && previousMonth && (
+            <Section
+              title={t("previousTitle", { month: previousMonth })}
+              description={t("previousText")}
+            >
+              <h3 className={styles.subTitle}>{t("income")}</h3>
+              {renderPreviousItems(data.previous.income)}
+
+              <h3 className={styles.subTitle}>{t("fixed")}</h3>
+              {renderPreviousItems(data.previous.fixed)}
+            </Section>
+          )}
+
           {isOwner && (
             <Section
               title={t("fixed")}
@@ -143,7 +187,6 @@ export default async function SettingsPage() {
               />
             </Section>
           )}
-
           {isAdmin && (
             <Section
               title={t("groupsTitle")}
@@ -168,7 +211,6 @@ export default async function SettingsPage() {
               </AddInline>
             </Section>
           )}
-
           {isAdmin && (
             <Section title={t("members")} wide>
               <ul>
@@ -197,7 +239,6 @@ export default async function SettingsPage() {
               </ul>
             </Section>
           )}
-
           {isAdmin && pending.length > 0 && (
             <Section title={t("requests")} wide>
               <ul>
@@ -226,7 +267,6 @@ export default async function SettingsPage() {
               </ul>
             </Section>
           )}
-
           {isAdmin && data.inviteCode && (
             <Section title={t("inviteTitle")} description={t("inviteText")}>
               <p className={styles.code}>{formatInviteCode(data.inviteCode)}</p>
@@ -240,13 +280,11 @@ export default async function SettingsPage() {
               )}
             </Section>
           )}
-
           <Section title={t("guideTitle")} description={t("guideText")}>
             <Link href="/guide" className={styles.guideLink}>
               {t("guideLink")}
             </Link>
           </Section>
-
           <Section title={t("installTitle")} description={t("installText")}>
             <InstallButton />
           </Section>

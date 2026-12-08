@@ -6,9 +6,10 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
+import { getEditDenial } from "@/lib/edit-window";
 import { getTodayIso } from "@/lib/format";
 import { getFormValues, type FormState } from "@/lib/form-state";
-import { canManageSettings } from "@/lib/permissions";
+import { syncPreviousCarryover } from "@/lib/period-history";
 import { requireUser } from "@/lib/session";
 import { objectIdSchema } from "@/lib/validations/budget";
 import {
@@ -28,6 +29,10 @@ const toMessages = (t: Translator): IncomeErrorMessages => ({
   commentTooLong: t("commentTooLong"),
 });
 
+const revalidate = (): void => {
+  revalidatePath("/", "layout");
+};
+
 export async function addIncomeEntryAction(
   _prevState: FormState,
   formData: FormData,
@@ -35,6 +40,7 @@ export async function addIncomeEntryAction(
   const user = await requireUser();
   const t = await getTranslations("errors");
   const values = getFormValues(formData);
+  const today = getTodayIso();
 
   const parsed = createIncomeEntrySchema(toMessages(t)).safeParse(
     Object.fromEntries(formData),
@@ -44,8 +50,15 @@ export async function addIncomeEntryAction(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
-  if (parsed.data.date > getTodayIso()) {
+  if (parsed.data.date > today) {
     return { fieldErrors: { date: [t("futureDate")] }, values };
+  }
+
+  // Поточний місяць: усі; попередній: лише глава сім’ї; старіші: ніхто
+  const denial = getEditDenial(user, parsed.data.date, today);
+
+  if (denial) {
+    return { fieldErrors: { date: [t(`denied.${denial}`)] }, values };
   }
 
   await connectDB();
@@ -75,7 +88,9 @@ export async function addIncomeEntryAction(
     },
   });
 
-  revalidatePath("/", "layout");
+  await syncPreviousCarryover(user.familyId, [parsed.data.date], today);
+
+  revalidate();
 
   return { success: true };
 }
@@ -87,6 +102,7 @@ export async function updateIncomeEntryAction(
   const user = await requireUser();
   const t = await getTranslations("errors");
   const values = getFormValues(formData);
+  const today = getTodayIso();
 
   const parsed = createIncomeEntryUpdateSchema(toMessages(t)).safeParse(
     Object.fromEntries(formData),
@@ -96,7 +112,7 @@ export async function updateIncomeEntryAction(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
-  if (parsed.data.date > getTodayIso()) {
+  if (parsed.data.date > today) {
     return { fieldErrors: { date: [t("futureDate")] }, values };
   }
 
@@ -107,17 +123,22 @@ export async function updateIncomeEntryAction(
     familyId: new Types.ObjectId(user.familyId),
   });
 
-  // Чужий запис і відсутній відповідають однаково, щоб не підказувати, що він існує
-  if (
-    !entry ||
-    (!canManageSettings(user.role) && entry.createdBy !== user.userId)
-  ) {
+  if (!entry) {
     return { error: t("incomeNotFound"), values };
   }
 
   // Суму переносу рахує система, тому редагувати його не можна, лише видалити
   if (entry.carryoverFrom) {
     return { error: t("carryoverReadonly"), values };
+  }
+
+  // Обидві дати: не можна ні змінити закритий місяць, ні перенести запис у нього
+  const denial =
+    getEditDenial(user, entry.date, today, entry.createdBy) ??
+    getEditDenial(user, parsed.data.date, today, entry.createdBy);
+
+  if (denial) {
+    return { error: t(`denied.${denial}`), values };
   }
 
   const previous = {
@@ -152,7 +173,13 @@ export async function updateIncomeEntryAction(
     },
   });
 
-  revalidatePath("/", "layout");
+  await syncPreviousCarryover(
+    user.familyId,
+    [previous.date, parsed.data.date],
+    today,
+  );
+
+  revalidate();
 
   return { success: true };
 }
@@ -162,6 +189,7 @@ export async function deleteIncomeEntryAction(
 ): Promise<void> {
   const user = await requireUser();
   const id = objectIdSchema.safeParse(formData.get("id"));
+  const today = getTodayIso();
 
   if (!id.success) return;
 
@@ -174,8 +202,7 @@ export async function deleteIncomeEntryAction(
 
   if (!entry) return;
 
-  // Видалити може лише автор або керуючий
-  if (!canManageSettings(user.role) && entry.createdBy !== user.userId) {
+  if (getEditDenial(user, entry.date, today, entry.createdBy)) {
     return;
   }
 
@@ -186,8 +213,15 @@ export async function deleteIncomeEntryAction(
     action: "income.delete",
     entity: "IncomeEntry",
     entityId: id.data,
-    details: { title: entry.title, amount: entry.amount, date: entry.date },
+    details: {
+      title: entry.title,
+      amount: entry.amount,
+      date: entry.date,
+      comment: entry.comment,
+    },
   });
 
-  revalidatePath("/", "layout");
+  await syncPreviousCarryover(user.familyId, [entry.date], today);
+
+  revalidate();
 }

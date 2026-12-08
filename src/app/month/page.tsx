@@ -4,11 +4,19 @@ import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import DayGroup from "@/components/expenses/DayGroup/DayGroup";
 import Header from "@/components/layout/Header/Header";
-import { getMonthExpensesData } from "@/lib/data/month-expenses";
-import { formatCurrency, getTodayIso } from "@/lib/format";
-import { requireUser } from "@/lib/session";
+import MonthSwitcher from "@/components/ui/MonthSwitcher/MonthSwitcher";
 import { getIntlLocale } from "@/i18n/server";
+import { getMonthExpensesData } from "@/lib/data/month-expenses";
+import { getEditWindow } from "@/lib/edit-window";
+import { formatCurrency, getTodayIso } from "@/lib/format";
+import { canManageAdmins } from "@/lib/permissions";
+import { parseMonthParam, toMonthKey } from "@/lib/period";
+import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
+
+type MonthPageProps = {
+  searchParams: Promise<{ m?: string | string[] }>;
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("month");
@@ -16,21 +24,33 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("metaTitle")} — Family Budget` };
 }
 
-export default async function MonthPage() {
-  const [t, te, tc, user, locale] = await Promise.all([
+export default async function MonthPage({ searchParams }: MonthPageProps) {
+  const [t, te, tc, user, locale, params] = await Promise.all([
     getTranslations("month"),
     getTranslations("expenses"),
     getTranslations("common"),
     requireUser(),
     getIntlLocale(),
+    searchParams,
   ]);
+
+  const today = getTodayIso();
+  const month = parseMonthParam(params.m, today);
 
   const data = await getMonthExpensesData(user, {
     locale,
     uncategorizedLabel: t("uncategorized"),
+    month,
   });
 
-  const today = getTodayIso();
+  // Підказка, чому в місяці немає олівців
+  const editWindow = getEditWindow(`${month}-01`, today);
+  const readOnlyNote =
+    editWindow === "closed"
+      ? t("readOnlyClosed")
+      : editWindow === "previous" && !canManageAdmins(user.role)
+        ? t("readOnlyOwner")
+        : null;
 
   const labels = {
     edit: te("editExpense"),
@@ -61,7 +81,19 @@ export default async function MonthPage() {
 
         <section className={styles.summary}>
           <div className={styles.summaryContent}>
-            <p className={styles.month}>{data.monthLabel}</p>
+            <MonthSwitcher
+              basePath="/month"
+              month={month}
+              currentMonth={toMonthKey(today)}
+              label={data.monthLabel}
+              labels={{
+                prevMonth: t("prevMonth"),
+                nextMonth: t("nextMonth"),
+                prevYear: t("prevYear"),
+                nextYear: t("nextYear"),
+                currentMonth: t("currentMonth"),
+              }}
+            />
 
             <p className={styles.sum}>
               {formatCurrency(data.monthTotal, locale)}
@@ -72,6 +104,8 @@ export default async function MonthPage() {
 
           <div className={styles.summaryDecoration} aria-hidden="true" />
         </section>
+
+        {readOnlyNote && <p className={styles.readOnly}>{readOnlyNote}</p>}
 
         {data.days.length === 0 ? (
           <p className={styles.empty}>{t("empty")}</p>

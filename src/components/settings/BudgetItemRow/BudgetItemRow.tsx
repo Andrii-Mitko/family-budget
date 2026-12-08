@@ -9,6 +9,11 @@ import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import type { FormState } from "@/lib/form-state";
 import styles from "./BudgetItemRow.module.css";
 
+type ItemAction = (
+  prevState: FormState,
+  formData: FormData,
+) => Promise<FormState>;
+
 type BudgetItemRowProps = {
   id: string;
   title: string;
@@ -16,21 +21,24 @@ type BudgetItemRowProps = {
   amountLabel: string;
   // Кнопка видалення, зібрана на сервері
   actions: ReactNode;
+  // За замовчуванням — поточні статті; для минулого місяця — правка знімка
+  action?: ItemAction;
 };
 
 type EditFormProps = Pick<BudgetItemRowProps, "id" | "title" | "amount"> & {
+  action: ItemAction;
   onClose: () => void;
 };
 
 const initialState: FormState = {};
 
-function EditForm({ id, title, amount, onClose }: EditFormProps) {
+function EditForm({ id, title, amount, action, onClose }: EditFormProps) {
   const uid = useId();
 
   // Форма закривається сама після успішного збереження
   const [state, formAction, pending] = useActionState(
     async (prevState: FormState, formData: FormData): Promise<FormState> => {
-      const result = await updateBudgetItemAction(prevState, formData);
+      const result = await action(prevState, formData);
 
       if (result.success) {
         onClose();
@@ -116,6 +124,7 @@ export default function BudgetItemRow({
   amount,
   amountLabel,
   actions,
+  action = updateBudgetItemAction,
 }: BudgetItemRowProps) {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -125,6 +134,7 @@ export default function BudgetItemRow({
         id={id}
         title={title}
         amount={amount}
+        action={action}
         onClose={() => setIsEditing(false)}
       />
     );

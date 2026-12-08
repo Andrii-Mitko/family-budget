@@ -44,7 +44,12 @@
     "futureDate": "The date cannot be in the future",
     "commentTooLong": "No more than 200 characters",
     "incomeNotFound": "Income entry not found",
-    "carryoverReadonly": "The carried-over balance can't be edited, only deleted"
+    "carryoverReadonly": "The carried-over balance can't be edited, only deleted",
+    "denied": {
+      "closed": "Цей місяць закрито, його можна лише переглядати",
+      "ownerOnly": "Попередній місяць може змінювати лише глава сім’ї",
+      "notAuthor": "Недостатньо прав для цієї дії"
+    }
   },
   "common": {
     "back": "← Back to home",
@@ -117,6 +122,8 @@
     "members": "Members",
     "makeAdmin": "Make manager",
     "revokeAdmin": "Remove manager rights",
+    "previousTitle": "Previous month · {month}",
+    "previousText": "Fix last month's recurring income and expenses here. The balance carried over to this month is recalculated automatically.",
     "roles": {
       "owner": "Owner",
       "admin": "Manager",
@@ -147,7 +154,14 @@
     "metaTitle": "Monthly expenses",
     "count": "Entries: {count}",
     "empty": "No expenses this month yet",
-    "uncategorized": "Uncategorized"
+    "uncategorized": "Uncategorized",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "prevYear": "One year back",
+    "nextYear": "One year forward",
+    "currentMonth": "Current month",
+    "readOnlyClosed": "This month is closed — view only",
+    "readOnlyOwner": "Only the family head can change the previous month"
   },
   "expenses": {
     "title": "Add expenses",

@@ -1,8 +1,8 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { getEditDenial } from "@/lib/edit-window";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
-import { canManageSettings } from "@/lib/permissions";
-import { getPeriodRange } from "@/lib/period";
+import { getMonthRange } from "@/lib/period";
 import type { CurrentUser } from "@/lib/session";
 import type { ExpenseListItem, PickerGroup } from "@/lib/data/expenses";
 import { Category } from "@/models/Category";
@@ -35,13 +35,15 @@ type MonthExpensesOptions = {
   locale: string;
   // Назва для витрат, категорію яких видалено
   uncategorizedLabel: string;
+  // YYYY-MM, вже перевірений parseMonthParam
+  month: string;
 };
 
 type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
 
 export async function getMonthExpensesData(
   user: CurrentUser,
-  { locale, uncategorizedLabel }: MonthExpensesOptions,
+  { locale, uncategorizedLabel, month }: MonthExpensesOptions,
 ): Promise<MonthExpensesData> {
   await connectDB();
 
@@ -67,9 +69,7 @@ export async function getMonthExpensesData(
 
   const familyId = new Types.ObjectId(user.familyId);
   const today = getTodayIso();
-  const monthPrefix = today.slice(0, 7);
-  const { startDate, endDate } = getPeriodRange(today);
-  const isAdmin = canManageSettings(user.role);
+  const { startDate, endDate } = getMonthRange(month);
 
   const [allGroups, categories, rows] = await Promise.all([
     CategoryGroup.find({ familyId })
@@ -120,8 +120,13 @@ export async function getMonthExpensesData(
       daysMap.set(row.date, day);
     }
 
-    // String() потрібен, бо createdBy може бути ObjectId
-    const canManage = isAdmin || String(row.createdBy) === user.userId;
+    // Ті самі правила, що й на сервері: закритий місяць лише для перегляду
+    const canManage = !getEditDenial(
+      user,
+      row.date,
+      today,
+      String(row.createdBy),
+    );
     const group = groupByCategory.get(row.categoryId.toString());
 
     day.total += row.amount;
@@ -142,7 +147,7 @@ export async function getMonthExpensesData(
   }
 
   return {
-    monthLabel: monthFormatter.format(new Date(`${monthPrefix}-01T12:00:00Z`)),
+    monthLabel: monthFormatter.format(new Date(`${month}-01T12:00:00Z`)),
     monthTotal: rows.reduce((sum, row) => sum + row.amount, 0),
     count: rows.length,
     days: [...daysMap.values()],
