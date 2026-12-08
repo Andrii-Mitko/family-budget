@@ -10,6 +10,7 @@ import {
   type Role,
 } from "@/lib/permissions";
 import { Member } from "@/models/Member";
+import { ApiError } from "@/lib/api";
 
 export type CurrentUser = {
   userId: string;
@@ -58,6 +59,20 @@ export async function requireUser(): Promise<CurrentUser> {
 
   if (user.status !== "active") {
     redirect("/pending");
+  }
+
+  return user;
+}
+
+export async function requireApiUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new ApiError(401, "unauthorized");
+  }
+
+  if (user.status !== "active") {
+    throw new ApiError(403, "pending");
   }
 
   return user;

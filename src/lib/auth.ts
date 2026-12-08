@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { mongoClient } from "@/lib/mongo-client";
 import { sendEmail } from "@/lib/email";
+import { expo } from "@better-auth/expo";
 
 export const auth = betterAuth({
   database: mongodbAdapter(mongoClient.db()),
@@ -47,5 +48,5 @@ export const auth = betterAuth({
   },
 
   // nextCookies має бути останнім у списку
-  plugins: [nextCookies()],
+  plugins: [nextCookies(), expo()],
 });

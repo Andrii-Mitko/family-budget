@@ -21,8 +21,6 @@ export type RegisterResult =
       ok: true;
       userId: string;
       status: MemberStatus;
-      // Set-Cookie з сесією, API передає їх мобільному клієнту
-      headers: Headers;
     }
   | { ok: false; code: RegisterErrorCode };
 
@@ -75,8 +73,8 @@ export async function registerUser(
   }
 
   let userId: string;
-  let headers: Headers;
 
+  // Cookie сесії ставить плагін nextCookies, і в action, і в Route Handler
   try {
     const result = await auth.api.signUpEmail({
       body: {
@@ -84,10 +82,8 @@ export async function registerUser(
         email: data.email,
         password: data.password,
       },
-      returnHeaders: true,
     });
-    userId = result.response.user.id;
-    headers = result.headers;
+    userId = result.user.id;
   } catch {
     await rollback(data, familyId);
 
@@ -122,5 +118,5 @@ export async function registerUser(
     }
   }
 
-  return { ok: true, userId, status, headers };
+  return { ok: true, userId, status };
 }
