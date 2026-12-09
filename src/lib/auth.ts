@@ -47,6 +47,9 @@ export const auth = betterAuth({
     },
   },
 
-  // nextCookies має бути останнім у списку
-  plugins: [nextCookies(), expo()],
+  // Схема застосунку з app.json мобілки; exp:// для Expo Go плагін додає сам у dev
+  trustedOrigins: ["familybudget://"],
+
+  // expo() приймає сесію з мобілки, nextCookies має бути останнім у списку
+  plugins: [expo(), nextCookies()],
 });
