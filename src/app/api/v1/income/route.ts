@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { withApi } from "@/lib/api";
+import { z } from "zod";
+import { apiError, getApiLocale, withApi } from "@/lib/api";
+import { getIncomeSchema, incomeResponse } from "@/lib/api-income";
 import { getIncomeOverview } from "@/lib/data/income";
+import { getTodayIso } from "@/lib/format";
 import { requireApiUser } from "@/lib/session";
+import { createIncome } from "@/services/income";
 
 // Доходи поточного періоду; мобілка сама групує їх по днях, як сторінка /income/month
 export const GET = withApi(async () => {
@@ -9,4 +13,28 @@ export const GET = withApi(async () => {
   const overview = await getIncomeOverview(user);
 
   return NextResponse.json(overview);
+});
+
+// Додати дохід: { title, amount, date?, comment? }
+export const POST = withApi(async (request: Request) => {
+  const user = await requireApiUser();
+  const schema = await getIncomeSchema(getApiLocale(request));
+  const body: unknown = await request.json().catch(() => null);
+
+  // Без дати дохід іде на "сьогодні" за київським часом, як і витрати
+  const parsed = schema.safeParse(
+    body && typeof body === "object" && !("date" in body)
+      ? { ...body, date: getTodayIso() }
+      : body,
+  );
+
+  if (!parsed.success) {
+    return apiError(
+      400,
+      "validation",
+      z.flattenError(parsed.error).fieldErrors,
+    );
+  }
+
+  return incomeResponse(await createIncome(user, parsed.data), 201);
 });

@@ -29,3 +29,18 @@ export const createIncomeEntrySchema = (m: IncomeErrorMessages) =>
 
 export const createIncomeEntryUpdateSchema = (m: IncomeErrorMessages) =>
   createIncomeEntrySchema(m).extend({ id: objectIdSchema });
+
+export type IncomeEntryInput = z.infer<
+  ReturnType<typeof createIncomeEntrySchema>
+>;
+
+// Тексти помилок валідації поточною мовою (t — перекладач простору "errors")
+export const toIncomeMessages = (
+  t: (key: keyof IncomeErrorMessages) => string,
+): IncomeErrorMessages => ({
+  required: t("required"),
+  titleTooLong: t("titleTooLong"),
+  invalidAmount: t("invalidAmount"),
+  invalidDate: t("invalidDate"),
+  commentTooLong: t("commentTooLong"),
+});
