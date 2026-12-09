@@ -1,5 +1,11 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import {
+  defaultLocale,
+  intlLocales,
+  isLocale,
+  type Locale,
+} from "@/i18n/config";
 
 export type ApiErrorBody = {
   code: string;
@@ -41,4 +47,20 @@ export function withApi<Args extends unknown[]>(
       return apiError(500, "unknown");
     }
   };
+}
+
+export type ApiLocale = {
+  // uk або en, для перекладів next-intl
+  locale: Locale;
+  // uk-UA або en-US, для Intl (дати, час, суми)
+  intlLocale: string;
+};
+
+// Мобілка не має cookie locale, тому мову беремо з Accept-Language
+export function getApiLocale(request: Request): ApiLocale {
+  const header = request.headers.get("accept-language") ?? "";
+  const tag = header.split(",")[0]?.split("-")[0]?.trim().toLowerCase();
+  const locale = isLocale(tag) ? tag : defaultLocale;
+
+  return { locale, intlLocale: intlLocales[locale] };
 }
