@@ -134,6 +134,8 @@
     "installTitle": "App",
     "installText": "Install Family Budget on your phone or computer to open it like a regular app.",
     "installLink": "Download the app",
+    "installAndroid": "Download for Android",
+    "installAndroidHint": "APK file. After downloading, allow installing apps from unknown sources.",
     "deleteItemTitle": "Delete item?",
     "rejectTitle": "Reject request?",
     "guideTitle": "Guide",

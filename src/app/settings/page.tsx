@@ -26,6 +26,7 @@ import CategoryList from "@/components/settings/CategoryList/CategoryList";
 import AddInline from "@/components/settings/AddInline/AddInline";
 import IconPicker from "@/components/forms/IconPicker/IconPicker";
 import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
+import AndroidAppLink from "@/components/install/AndroidAppLink/AndroidAppLink";
 import InstallButton from "@/components/install/InstallButton/InstallButton";
 import { getIntlLocale } from "@/i18n/server";
 import styles from "./page.module.css";
@@ -286,6 +287,10 @@ export default async function SettingsPage() {
             </Link>
           </Section>
           <Section title={t("installTitle")} description={t("installText")}>
+            <AndroidAppLink
+              label={t("installAndroid")}
+              hint={t("installAndroidHint")}
+            />
             <InstallButton />
           </Section>
         </div>

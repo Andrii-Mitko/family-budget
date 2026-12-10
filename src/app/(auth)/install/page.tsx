@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AndroidAppLink from "@/components/install/AndroidAppLink/AndroidAppLink";
 import InstallButton from "@/components/install/InstallButton/InstallButton";
 import styles from "@/app/layout.module.css";
 
@@ -10,9 +11,14 @@ export default function InstallPage() {
     <>
       <h1 className={styles.title}>Встановити застосунок</h1>
 
+      <AndroidAppLink
+        label="Завантажити для Android"
+        hint="Файл APK. Після завантаження дозвольте встановлення з невідомих джерел."
+      />
+
       <p className={styles.text}>
-        Іконка з’явиться на головному екрані, а застосунок відкриватиметься на
-        весь екран.
+        Або встановіть сайт як застосунок: іконка з’явиться на головному екрані,
+        а застосунок відкриватиметься на весь екран.
       </p>
 
       <InstallButton />

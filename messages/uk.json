@@ -134,6 +134,8 @@
     "installTitle": "Застосунок",
     "installText": "Встановіть Family Budget на телефон або комп’ютер, щоб відкривати його як звичайний застосунок.",
     "installLink": "Завантажити застосунок",
+    "installAndroid": "Завантажити для Android",
+    "installAndroidHint": "Файл APK. Після завантаження дозвольте встановлення з невідомих джерел.",
     "deleteItemTitle": "Видалити статтю?",
     "rejectTitle": "Відхилити заявку?",
     "guideTitle": "Інструкція",
