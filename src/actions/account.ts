@@ -3,10 +3,9 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { deleteAccount, verifyPassword } from "@/lib/account";
 import type { FormState } from "@/lib/form-state";
-import { isRateLimited, limits } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
+import { deleteOwnAccount } from "@/services/account";
 
 const passwordSchema = z.string().min(1);
 
@@ -17,22 +16,16 @@ export async function deleteAccountAction(
   const user = await requireUser();
   const t = await getTranslations("errors");
 
-  // Без ліміту пароль можна підбирати через цю дію
-  if (await isRateLimited([limits.accountDelete, user.userId])) {
-    return { error: t("tooManyRequests") };
+  const parsed = passwordSchema.safeParse(formData.get("password"));
+
+  if (!parsed.success) {
+    return { error: t("required") };
   }
 
-  const parsed = passwordSchema.safeParse(formData.get("password"));
-  if (!parsed.success) return { error: t("required") };
+  const result = await deleteOwnAccount(user, parsed.data);
 
-  try {
-    if (!(await verifyPassword(user.userId, parsed.data))) {
-      return { error: t("invalidPassword") };
-    }
-
-    await deleteAccount(user);
-  } catch {
-    return { error: t("unknown") };
+  if (!result.ok) {
+    return { error: t(result.code) };
   }
 
   redirect("/login");

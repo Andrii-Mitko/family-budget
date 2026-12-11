@@ -39,6 +39,7 @@
     "invalidInviteCode": "Невірний код сім’ї",
     "signUpFailed": "Не вдалося зареєструватись. Можливо, ця пошта вже використана",
     "invalidImage": "Файл не є зображенням JPG, PNG або WebP.",
+    "fileTooLarge": "Файл більший за 4 МБ",
     "invalidPassword": "Невірний пароль",
     "titleTooLong": "Назва занадто довга",
     "invalidAmount": "Вкажіть суму більшу за нуль",

@@ -39,6 +39,7 @@
     "invalidInviteCode": "Invalid family code",
     "signUpFailed": "Could not sign up. This email may already be in use",
     "invalidImage": "The file is not a JPG, PNG or WebP image.",
+    "fileTooLarge": "File is larger than 4 MB",
     "invalidPassword": "Incorrect password",
     "titleTooLong": "Title is too long",
     "invalidAmount": "Enter an amount greater than zero",

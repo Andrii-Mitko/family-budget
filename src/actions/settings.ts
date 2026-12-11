@@ -31,6 +31,7 @@ import { getPreviousPeriod } from "@/lib/period";
 import { recalculateCarryover } from "@/lib/period-history";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 import { reviewMember, type MemberDecision } from "@/services/members";
+import { updateDisplayName } from "@/services/profile";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -59,25 +60,7 @@ export async function updateDisplayNameAction(
     return invalid(parsed.error, formData);
   }
 
-  await connectDB();
-
-  const { displayName } = parsed.data;
-
-  await Member.updateOne({ userId: user.userId }, { displayName });
-
-  // Автор у вже внесених витратах теж отримує нове ім’я
-  await Expense.updateMany(
-    { familyId: toId(user.familyId), createdBy: user.userId },
-    { createdByName: displayName },
-  );
-
-  await writeAudit({
-    actor: user,
-    action: "member.rename",
-    entity: "Member",
-    entityId: user.userId,
-    details: { from: user.displayName, to: displayName },
-  });
+  await updateDisplayName(user, parsed.data.displayName);
 
   revalidateAll();
 
