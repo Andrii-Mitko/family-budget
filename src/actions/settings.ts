@@ -30,6 +30,7 @@ import { getTodayIso } from "@/lib/format";
 import { getPreviousPeriod } from "@/lib/period";
 import { recalculateCarryover } from "@/lib/period-history";
 import { PeriodSnapshot } from "@/models/PeriodSnapshot";
+import { reviewMember, type MemberDecision } from "@/services/members";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -520,9 +521,9 @@ export async function restoreCategoryAction(formData: FormData): Promise<void> {
 
 /* ---------- Учасники ---------- */
 
-async function reviewMember(
+async function reviewMemberForm(
   formData: FormData,
-  status: "active" | "rejected",
+  status: MemberDecision,
 ): Promise<void> {
   const admin = await requireAdmin();
   const id = getId(formData);
@@ -531,33 +532,20 @@ async function reviewMember(
     return;
   }
 
-  await connectDB();
+  // Логіка спільна з мобільним API
+  const result = await reviewMember(admin, id, status);
 
-  // Обробляємо лише заявки в очікуванні
-  const member = await Member.findOneAndUpdate(
-    { _id: id, familyId: toId(admin.familyId), status: "pending" },
-    { status, reviewedBy: admin.userId },
-  );
-
-  if (member) {
-    await writeAudit({
-      actor: admin,
-      action: status === "active" ? "member.approve" : "member.reject",
-      entity: "Member",
-      entityId: id,
-      details: { displayName: member.displayName },
-    });
+  if (result.ok) {
+    revalidateAll();
   }
-
-  revalidateAll();
 }
 
 export async function approveMemberAction(formData: FormData): Promise<void> {
-  await reviewMember(formData, "active");
+  await reviewMemberForm(formData, "active");
 }
 
 export async function rejectMemberAction(formData: FormData): Promise<void> {
-  await reviewMember(formData, "rejected");
+  await reviewMemberForm(formData, "rejected");
 }
 
 // Права керуючого видає й знімає лише глава сім’ї
