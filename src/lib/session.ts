@@ -78,6 +78,28 @@ export async function requireApiUser(): Promise<CurrentUser> {
   return user;
 }
 
+// Для API: керуючий або власник, інакше 403
+export async function requireApiAdmin(): Promise<CurrentUser> {
+  const user = await requireApiUser();
+
+  if (!canManageSettings(user.role)) {
+    throw new ApiError(403, "forbidden");
+  }
+
+  return user;
+}
+
+// Для API: лише глава сім’ї, інакше 403
+export async function requireApiOwner(): Promise<CurrentUser> {
+  const user = await requireApiUser();
+
+  if (!canManageAdmins(user.role)) {
+    throw new ApiError(403, "forbidden");
+  }
+
+  return user;
+}
+
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
 

@@ -5,7 +5,6 @@ import { Types } from "mongoose";
 import { z } from "zod";
 import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
-import { regenerateInviteCode } from "@/lib/family";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireAdmin, requireOwner, requireUser } from "@/lib/session";
 import {
@@ -19,19 +18,20 @@ import {
   groupUpdateSchema,
   budgetItemUpdateSchema,
 } from "@/lib/validations/budget";
-import { BudgetItem } from "@/models/BudgetItem";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense } from "@/models/Expense";
-import { Member } from "@/models/Member";
 import { isDuplicateError } from "@/lib/mongo-errors";
-import { closePastPeriods } from "@/lib/period-history";
-import { getTodayIso } from "@/lib/format";
-import { getPreviousPeriod } from "@/lib/period";
-import { recalculateCarryover } from "@/lib/period-history";
-import { PeriodSnapshot } from "@/models/PeriodSnapshot";
 import { reviewMember, type MemberDecision } from "@/services/members";
 import { updateDisplayName } from "@/services/profile";
+import {
+  addBudgetItem,
+  deleteBudgetItem,
+  regenerateFamilyCode,
+  setMemberRole,
+  updateBudgetItem,
+  updatePreviousItem,
+} from "@/services/settings";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -72,14 +72,7 @@ export async function updateDisplayNameAction(
 export async function regenerateInviteCodeAction(): Promise<void> {
   const owner = await requireOwner();
 
-  await regenerateInviteCode(owner.familyId);
-
-  await writeAudit({
-    actor: owner,
-    action: "family.regenerateInviteCode",
-    entity: "Family",
-    entityId: owner.familyId,
-  });
+  await regenerateFamilyCode(owner);
 
   revalidateAll();
 }
@@ -95,22 +88,9 @@ export async function addBudgetItemAction(
     return invalid(parsed.error, formData);
   }
 
-  await connectDB();
+  const { type, title, amount } = parsed.data;
 
-  const item = await BudgetItem.create({
-    ...parsed.data,
-    familyId: toId(owner.familyId),
-    createdBy: owner.userId,
-    updatedBy: owner.userId,
-  });
-
-  await writeAudit({
-    actor: owner,
-    action: "budgetItem.create",
-    entity: "BudgetItem",
-    entityId: item._id.toString(),
-    details: parsed.data,
-  });
+  await addBudgetItem(owner, type, { title, amount });
 
   revalidateAll();
 
@@ -127,25 +107,7 @@ export async function deleteBudgetItemAction(
     return;
   }
 
-  await connectDB();
-
-  // Спочатку фіксуємо минулі періоди з цією статтею
-  await closePastPeriods(owner.familyId);
-
-  // Фільтр по familyId не дає видалити чужий запис
-  const item = await BudgetItem.findOneAndDelete({
-    _id: id,
-    familyId: toId(owner.familyId),
-  });
-  if (item) {
-    await writeAudit({
-      actor: owner,
-      action: "budgetItem.delete",
-      entity: "BudgetItem",
-      entityId: id,
-      details: { type: item.type, title: item.title, amount: item.amount },
-    });
-  }
+  await deleteBudgetItem(owner, id);
 
   revalidateAll();
 }
@@ -540,31 +502,7 @@ export async function setMemberRoleAction(formData: FormData): Promise<void> {
     return;
   }
 
-  await connectDB();
-
-  const member = await Member.findOneAndUpdate(
-    {
-      _id: parsed.data.id,
-      familyId: toId(owner.familyId),
-      status: "active",
-      role: { $ne: "owner" },
-    },
-    { role: parsed.data.role },
-  );
-
-  if (member) {
-    await writeAudit({
-      actor: owner,
-      action: "member.setRole",
-      entity: "Member",
-      entityId: parsed.data.id,
-      details: {
-        displayName: member.displayName,
-        from: member.role,
-        to: parsed.data.role,
-      },
-    });
-  }
+  await setMemberRole(owner, parsed.data.id, parsed.data.role);
 
   revalidateAll();
 }
@@ -582,30 +520,7 @@ export async function updateBudgetItemAction(
 
   const { id, title, amount } = parsed.data;
 
-  await connectDB();
-
-  // Спочатку фіксуємо минулі періоди зі старою сумою
-  await closePastPeriods(owner.familyId);
-
-  // Фільтр по familyId не дає змінити чужий запис; повертається стара версія
-  const previous = await BudgetItem.findOneAndUpdate(
-    { _id: id, familyId: toId(owner.familyId) },
-    { title, amount, updatedBy: owner.userId },
-  );
-
-  if (previous) {
-    await writeAudit({
-      actor: owner,
-      action: "budgetItem.update",
-      entity: "BudgetItem",
-      entityId: id,
-      details: {
-        type: previous.type,
-        from: { title: previous.title, amount: previous.amount },
-        to: { title, amount },
-      },
-    });
-  }
+  await updateBudgetItem(owner, id, { title, amount });
 
   revalidateAll();
 
@@ -625,48 +540,14 @@ export async function updatePreviousItemAction(
   }
 
   const { id, title, amount } = parsed.data;
+  const result = await updatePreviousItem(owner, id, { title, amount });
 
-  await connectDB();
-
-  const period = getPreviousPeriod(getTodayIso());
-  const snapshot = await PeriodSnapshot.findOne({
-    familyId: toId(owner.familyId),
-    from: period.startDate,
-  })
-    .select("items")
-    .lean();
-
-  const item = snapshot?.items.find(
-    (snapshotItem) => snapshotItem.budgetItemId.toString() === id,
-  );
-
-  if (!snapshot || !item) {
+  if (!result.ok) {
     return {
       error: "Статтю попереднього місяця не знайдено",
       values: getFormValues(formData),
     };
   }
-
-  await PeriodSnapshot.updateOne(
-    { _id: snapshot._id, "items.budgetItemId": item.budgetItemId },
-    { $set: { "items.$.title": title, "items.$.amount": amount } },
-  );
-
-  await writeAudit({
-    actor: owner,
-    action: "snapshotItem.update",
-    entity: "PeriodSnapshot",
-    entityId: snapshot._id.toString(),
-    details: {
-      period: period.startDate,
-      type: item.type,
-      from: { title: item.title, amount: item.amount },
-      to: { title, amount },
-    },
-  });
-
-  // Залишок попереднього місяця змінився — оновлюємо перенос у поточний
-  await recalculateCarryover(owner.familyId, period);
 
   revalidateAll();
 
