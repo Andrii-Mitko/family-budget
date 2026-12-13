@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { withApi } from "@/lib/api";
+import { getApiLocale, withApi } from "@/lib/api";
 import { averagePerMonth } from "@/lib/budget";
 import { getStatistics } from "@/lib/data/statistics";
 import { requireApiUser } from "@/lib/session";
@@ -22,9 +22,11 @@ function toRawParams(searchParams: URLSearchParams): RawParams {
 export const GET = withApi(async (request: Request) => {
   const user = await requireApiUser();
   const { searchParams } = new URL(request.url);
+  const { locale } = getApiLocale(request);
   const { expenses, income } = await getStatistics(
     user.familyId,
     toRawParams(searchParams),
+    locale,
   );
 
   return NextResponse.json({

@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { defaultLocale, intlLocales, type Locale } from "@/i18n/config";
 import { connectDB } from "@/lib/db";
 import { formatCurrency, getTodayIso } from "@/lib/format";
 import { getPeriodRange } from "@/lib/period";
@@ -79,13 +80,46 @@ type BudgetType = "income" | "fixed";
 
 const MAX_MONTHS = 240;
 const FIXED_GROUP_ID = "fixed";
-const FIXED_GROUP_NAME = "Постійні витрати";
 
-const monthFormatter = new Intl.DateTimeFormat("uk-UA", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+// Підписи, які формує сервер; назви розділів і статей — дані сім'ї, їх не перекладаємо
+type StatisticsLabels = {
+  fixedGroup: string;
+  uncategorized: string;
+  noGroup: string;
+  includesFixed: (amount: string) => string;
+  formatMonth: (key: string) => string;
+  formatCurrency: (value: number) => string;
+};
+
+function createLabels(locale: Locale): StatisticsLabels {
+  const intlLocale = intlLocales[locale];
+  const monthFormatter = new Intl.DateTimeFormat(intlLocale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const formatMonth = (key: string): string =>
+    monthFormatter.format(new Date(`${key}-01T00:00:00Z`)).replace(" р.", "");
+  const money = (value: number): string => formatCurrency(value, intlLocale);
+
+  return locale === "en"
+    ? {
+        fixedGroup: "Fixed expenses",
+        uncategorized: "Uncategorized",
+        noGroup: "No section",
+        includesFixed: (amount) => `incl. fixed ${amount}`,
+        formatMonth,
+        formatCurrency: money,
+      }
+    : {
+        fixedGroup: "Постійні витрати",
+        uncategorized: "Без категорії",
+        noGroup: "Без розділу",
+        includesFixed: (amount) => `у т. ч. постійні ${amount}`,
+        formatMonth,
+        formatCurrency: money,
+      };
+}
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 
@@ -113,9 +147,6 @@ function listMonths(from: string, to: string): string[] {
 
   return result;
 }
-
-const formatMonth = (key: string): string =>
-  monthFormatter.format(new Date(`${key}-01T00:00:00Z`)).replace(" р.", "");
 
 // Місяць періоду: якщо день початку ще не настав, період почався минулого місяця.
 // Так витрати й постійні статті потрапляють в один рядок
@@ -250,6 +281,7 @@ async function getExpenseStatistics(
   id: Types.ObjectId,
   query: StatisticsQuery,
   startDay: number,
+  labels: StatisticsLabels,
 ): Promise<ExpenseStatistics> {
   const [groups, categories, fixedOptions, fixedEntries] = await Promise.all([
     CategoryGroup.find({ familyId: id })
@@ -337,10 +369,10 @@ async function getExpenseStatistics(
 
     return {
       id: key,
-      label: formatMonth(key),
+      label: labels.formatMonth(key),
       meta:
         fixedAmount > 0
-          ? `у т. ч. постійні ${formatCurrency(fixedAmount)}`
+          ? labels.includesFixed(labels.formatCurrency(fixedAmount))
           : undefined,
       amount: (expenseByMonth.get(key) ?? 0) + fixedAmount,
     };
@@ -371,7 +403,7 @@ async function getExpenseStatistics(
 
     return {
       id: key,
-      label: info?.name ?? "Без категорії",
+      label: info?.name ?? labels.uncategorized,
       meta: info ? groupNames.get(info.groupId) : undefined,
       amount: item.total,
     };
@@ -382,7 +414,7 @@ async function getExpenseStatistics(
     ([itemId, item]) => ({
       id: `fixed-${itemId}`,
       label: item.title,
-      meta: FIXED_GROUP_NAME,
+      meta: labels.fixedGroup,
       amount: item.amount,
     }),
   );
@@ -392,11 +424,11 @@ async function getExpenseStatistics(
   const groupRows: StatRow[] = [
     ...[...groupTotals.entries()].map(([groupId, amount]) => ({
       id: groupId,
-      label: groupNames.get(groupId) ?? "Без розділу",
+      label: groupNames.get(groupId) ?? labels.noGroup,
       amount,
     })),
     ...(fixed.length > 0
-      ? [{ id: FIXED_GROUP_ID, label: FIXED_GROUP_NAME, amount: fixedTotal }]
+      ? [{ id: FIXED_GROUP_ID, label: labels.fixedGroup, amount: fixedTotal }]
       : []),
   ].sort(byAmountDesc);
 
@@ -433,6 +465,7 @@ async function getIncomeStatistics(
   id: Types.ObjectId,
   query: IncomeQuery,
   startDay: number,
+  labels: StatisticsLabels,
 ): Promise<IncomeStatistics> {
   const [options, allTitles, fixedEntries, monthDocs] = await Promise.all([
     getItemOptions(id, "income"),
@@ -470,7 +503,7 @@ async function getIncomeStatistics(
     periodMonth(query.to, startDay),
   ).map((key) => ({
     id: key,
-    label: formatMonth(key),
+    label: labels.formatMonth(key),
     amount: byMonth.get(key) ?? 0,
   }));
 
@@ -493,9 +526,11 @@ async function getIncomeStatistics(
   };
 }
 
+// locale — мова підписів, які формує сервер (місяці, «Постійні витрати»)
 export async function getStatistics(
   familyId: string,
   params: RawParams,
+  locale: Locale = defaultLocale,
 ): Promise<StatisticsData> {
   await connectDB();
 
@@ -507,10 +542,21 @@ export async function getStatistics(
   // Період календарний, тому місяць завжди починається з 1 числа
   const startDay = 1;
   const defaults = getPeriodRange(getTodayIso());
+  const labels = createLabels(locale);
 
   const [expenses, income] = await Promise.all([
-    getExpenseStatistics(id, parseStatisticsQuery(params, defaults), startDay),
-    getIncomeStatistics(id, parseIncomeQuery(params, defaults), startDay),
+    getExpenseStatistics(
+      id,
+      parseStatisticsQuery(params, defaults),
+      startDay,
+      labels,
+    ),
+    getIncomeStatistics(
+      id,
+      parseIncomeQuery(params, defaults),
+      startDay,
+      labels,
+    ),
   ]);
 
   return { expenses, income };
