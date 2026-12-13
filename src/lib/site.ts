@@ -9,4 +9,4 @@ export const SITE_URL =
 // Після нової збірки онови адресу тут або задай NEXT_PUBLIC_ANDROID_APP_URL у Vercel
 export const ANDROID_APP_URL =
   process.env.NEXT_PUBLIC_ANDROID_APP_URL ??
-  "https://expo.dev/accounts/andrii-mitko/projects/family-budget/builds/3fc4d666-8529-4993-a3c6-bbdcdc6ff4bd";
+  "https://expo.dev/accounts/andrii-mitko/projects/family-budget/builds/678e2e69-4ca5-4d33-bb4b-b9dcbe805035";
