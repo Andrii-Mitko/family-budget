@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, apiError } from "@/lib/api";
 import { objectIdSchema } from "@/lib/validations/budget";
-import type { SettingsResult } from "@/services/settings";
 
 export type IdRouteContext = { params: Promise<{ id: string }> };
 
@@ -40,13 +39,22 @@ export async function parseBody<Schema extends z.ZodType>(
   return parsed.data;
 }
 
+// Результат будь-якого сервісу налаштувань: постійні статті, розділи, категорії
+type ServiceResult =
+  | { ok: true; id: string; hidden?: boolean }
+  | { ok: false; code: string };
+
+// Не знайдено → 404, така назва вже є (groupExists, categoryExists) → 409
 export function settingsResponse(
-  result: SettingsResult,
+  result: ServiceResult,
   successStatus = 200,
 ): Response {
   if (!result.ok) {
-    return apiError(404, result.code);
+    return apiError(result.code.endsWith("Exists") ? 409 : 404, result.code);
   }
 
-  return NextResponse.json({ id: result.id }, { status: successStatus });
+  return NextResponse.json(
+    { id: result.id, hidden: result.hidden },
+    { status: successStatus },
+  );
 }
