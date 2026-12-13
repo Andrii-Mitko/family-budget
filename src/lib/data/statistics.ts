@@ -28,6 +28,8 @@ export type StatRow = {
 export type FilterGroup = {
   id: string;
   name: string;
+  // Емодзі розділу, як у налаштуваннях
+  icon: string | null;
   isHidden: boolean;
   categories: { id: string; name: string; isHidden: boolean }[];
 };
@@ -408,6 +410,7 @@ async function getExpenseStatistics(
     groupOptions: groups.map((group) => ({
       id: group._id.toString(),
       name: group.name,
+      icon: group.icon ?? null,
       isHidden: group.isHidden,
       categories: categories
         .filter(
