@@ -45,6 +45,27 @@ const signOutCurrent = async (): Promise<void> => {
   await auth.api.signOut({ headers: await headers() }).catch(() => undefined);
 };
 
+// Записи людини лишаються в сім'ї, але без її імені
+const anonymizeRecords = async (
+  familyId: Types.ObjectId,
+  userId: string,
+): Promise<void> => {
+  await Promise.all([
+    Expense.updateMany(
+      { familyId, createdBy: userId },
+      { createdByName: DELETED_NAME },
+    ),
+    IncomeEntry.updateMany(
+      { familyId, createdBy: userId },
+      { createdByName: DELETED_NAME },
+    ),
+    AuditLog.updateMany(
+      { familyId, actorId: userId },
+      { actorName: DELETED_NAME },
+    ),
+  ]);
+};
+
 const removePhotos = async (userIds: string[]): Promise<void> => {
   if (userIds.length === 0) return;
 
@@ -97,23 +118,26 @@ export async function deleteAccount(user: CurrentUser): Promise<void> {
   }
 
   // Учасник або керуючий: витрати лишаються, але без імені
-  await Promise.all([
-    Expense.updateMany(
-      { familyId, createdBy: user.userId },
-      { createdByName: DELETED_NAME },
-    ),
-    IncomeEntry.updateMany(
-      { familyId, createdBy: user.userId },
-      { createdByName: DELETED_NAME },
-    ),
-    AuditLog.updateMany(
-      { familyId, actorId: user.userId },
-      { actorName: DELETED_NAME },
-    ),
-  ]);
+  await anonymizeRecords(familyId, user.userId);
 
   await signOutCurrent();
   await deleteAuthUsers([user.userId]);
   await Member.deleteOne({ userId: user.userId });
   await removePhotos(hasPhoto(user.avatar) ? [user.userId] : []);
+}
+
+// Акаунт іншого учасника: людина більше не увійде (сесії теж видаляються),
+// її витрати й доходи лишаються в сім'ї без імені. Права перевіряє той, хто викликає
+export async function deleteMemberAccount(
+  familyId: string,
+  member: { userId: string; avatar?: string | null },
+): Promise<void> {
+  await connectDB();
+
+  const id = new Types.ObjectId(familyId);
+
+  await anonymizeRecords(id, member.userId);
+  await deleteAuthUsers([member.userId]);
+  await Member.deleteOne({ familyId: id, userId: member.userId });
+  await removePhotos(hasPhoto(member.avatar) ? [member.userId] : []);
 }

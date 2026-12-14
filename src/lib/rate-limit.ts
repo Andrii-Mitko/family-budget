@@ -20,6 +20,8 @@ export const limits = {
   resetPassword: { name: "reset", limit: 5, windowSeconds: 15 * 60 },
   avatarUpload: { name: "avatar", limit: 10, windowSeconds: 60 * 60 },
   accountDelete: { name: "account-delete", limit: 3, windowSeconds: 60 * 60 },
+  // Кожна спроба перевіряє пароль, тож без ліміту його можна було б підбирати
+  memberRemove: { name: "member-remove", limit: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitCheck = [rule: RateLimitRule, identifier: string];
