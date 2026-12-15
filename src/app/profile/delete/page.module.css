@@ -1,0 +1,12 @@
+.main {
+  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.content {
+  display: grid;
+  row-gap: 1rem;
+  max-width: 40rem;
+}

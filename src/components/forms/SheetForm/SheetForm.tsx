@@ -3,15 +3,14 @@
 import {
   startTransition,
   useActionState,
-  useEffect,
-  useId,
   useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Button from "@/components/ui/Button/Button";
+import Sheet from "@/components/ui/Sheet/Sheet";
 import type { FormState } from "@/lib/form-state";
 import styles from "./SheetForm.module.css";
 
@@ -38,8 +37,7 @@ type SheetFormProps = {
 
 const initialState: FormState = {};
 
-// Форма у вікні, як окремі екрани редагування в застосунку:
-// на телефоні виїжджає знизу, на ширших екранах стоїть по центру
+// Форма у вікні, як окремі екрани редагування в застосунку
 export default function SheetForm({
   trigger,
   title,
@@ -51,27 +49,36 @@ export default function SheetForm({
   children,
   extra,
 }: SheetFormProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const titleId = useId();
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [isOpen, setIsOpen] = useState(false);
+  // Після успішного збереження вікно закривається само
+  const [state, formAction, isPending] = useActionState(
+    async (prevState: FormState, formData: FormData): Promise<FormState> => {
+      const result = await action(prevState, formData);
+
+      if (result.success) {
+        setIsOpen(false);
+      }
+
+      return result;
+    },
+    initialState,
+  );
   // Відповідь, яку вже показували: після повторного відкриття старі помилки не видно
   const [seenState, setSeenState] = useState<FormState | null>(null);
 
-  useEffect(() => {
-    if (state.success) {
-      dialogRef.current?.close();
-    }
-  }, [state]);
-
   const open = () => {
     setSeenState(state);
-    dialogRef.current?.showModal();
+    setIsOpen(true);
   };
 
-  const close = () => dialogRef.current?.close();
+  // Після закриття поля повертаються до збережених значень
+  const close = () => {
+    setIsOpen(false);
+    formRef.current?.reset();
+  };
 
-  // Сама надсилаємо дані: так React не очищує поля, якщо сервер повернув помилку
+  // Сама надсилаю дані: так React не очищує поля, якщо сервер повернув помилку
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -125,57 +132,34 @@ export default function SheetForm({
         </Button>
       )}
 
-      <dialog
-        ref={dialogRef}
-        className={styles.sheet}
-        aria-labelledby={titleId}
-        // Після закриття поля повертаються до збережених значень
-        onClose={() => formRef.current?.reset()}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            close();
-          }
-        }}
+      <Sheet
+        open={isOpen}
+        onClose={close}
+        title={title}
+        closeLabel={closeLabel}
+        hint={hint}
       >
-        <div className={styles.body}>
-          <header className={styles.header}>
-            <h2 id={titleId} className={styles.title}>
-              {title}
-            </h2>
-            <button
-              type="button"
-              className={styles.close}
-              aria-label={closeLabel}
-              onClick={close}
-            >
-              <X size={20} aria-hidden="true" />
-            </button>
-          </header>
+        <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
+          {hidden &&
+            Object.entries(hidden).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
 
-          {hint && <p className={styles.hint}>{hint}</p>}
+          {children}
 
-          <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
-            {hidden &&
-              Object.entries(hidden).map(([name, value]) => (
-                <input key={name} type="hidden" name={name} value={value} />
-              ))}
+          {messages.length > 0 && (
+            <p className={styles.error} role="alert">
+              {messages.join(" ")}
+            </p>
+          )}
 
-            {children}
+          <Button type="submit" className={styles.wide} disabled={isPending}>
+            {submitLabel}
+          </Button>
+        </form>
 
-            {messages.length > 0 && (
-              <p className={styles.error} role="alert">
-                {messages.join(" ")}
-              </p>
-            )}
-
-            <Button type="submit" className={styles.wide} disabled={isPending}>
-              {submitLabel}
-            </Button>
-          </form>
-
-          {extra && <div className={styles.extra}>{extra}</div>}
-        </div>
-      </dialog>
+        {extra && <div className={styles.extra}>{extra}</div>}
+      </Sheet>
     </>
   );
 }

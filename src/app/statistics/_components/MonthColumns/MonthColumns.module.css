@@ -1,0 +1,112 @@
+.wrapper {
+  --tone: var(--color-accent);
+
+  display: grid;
+  row-gap: 0.5rem;
+}
+
+.income {
+  --tone: var(--color-positive);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+}
+
+.headerLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.headerAmount {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  column-gap: 0.25rem;
+  height: 7.5rem;
+}
+
+/* Пунктир — середнє за місяць */
+.average {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--color-text-muted);
+  pointer-events: none;
+}
+
+.column {
+  display: flex;
+  flex-grow: 1;
+  flex-basis: 0;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0;
+
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+
+  background-color: var(--tone);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  opacity: 0.45;
+  transition: opacity var(--transition-fast);
+}
+
+.column[aria-pressed="true"] .bar {
+  opacity: 1;
+}
+
+.labels {
+  display: flex;
+  column-gap: 0.25rem;
+}
+
+.monthLabel {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
+
+  font-size: 0.6875rem;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.current {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.legend {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) {
+  .column:hover .bar {
+    opacity: 0.8;
+  }
+}

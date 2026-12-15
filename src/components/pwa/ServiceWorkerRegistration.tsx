@@ -2,12 +2,31 @@
 
 import { useEffect } from "react";
 
+// У режимі розробки service worker лише заважає: віддає з кешу старі скрипти
+const removeDevServiceWorkers = async (): Promise<void> => {
+  const registrations = await navigator.serviceWorker.getRegistrations();
+
+  await Promise.all(
+    registrations.map((registration) => registration.unregister()),
+  );
+
+  const keys = await caches.keys();
+
+  await Promise.all(
+    keys
+      .filter((key) => key.startsWith("family-budget-"))
+      .map((key) => caches.delete(key)),
+  );
+};
+
 export default function ServiceWorkerRegistration() {
   useEffect(() => {
-    if (
-      process.env.NODE_ENV !== "production" ||
-      !("serviceWorker" in navigator)
-    ) {
+    if (!("serviceWorker" in navigator)) {
+      return;
+    }
+
+    if (process.env.NODE_ENV !== "production") {
+      void removeDevServiceWorkers();
       return;
     }
 

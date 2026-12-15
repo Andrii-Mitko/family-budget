@@ -85,7 +85,9 @@ export async function loginAction(
       body: { email: parsed.data.email, password: parsed.data.password },
     });
   } catch {
-    return { error: "Невірна пошта або пароль", values };
+    const t = await getTranslations("errors");
+
+    return { error: t("invalidCredentials"), values };
   }
 
   // Успішний вхід обнуляє лічильник для цього email
@@ -152,10 +154,9 @@ export async function resetPasswordAction(
       body: { newPassword: parsed.data.password, token: parsed.data.token },
     });
   } catch {
-    return {
-      error: "Посилання недійсне або застаріло. Запросіть нове",
-      values,
-    };
+    const t = await getTranslations("errors");
+
+    return { error: t("invalidResetLink"), values };
   }
 
   redirect("/login");

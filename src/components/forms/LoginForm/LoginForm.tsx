@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { loginAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
@@ -10,7 +11,9 @@ import styles from "../AuthForm.module.css";
 
 const initialState: FormState = {};
 
+// Вхід як у застосунку: пошта, пароль, кнопка, під нею "Забули пароль?"
 export default function LoginForm() {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(
     loginAction,
     initialState,
@@ -22,7 +25,9 @@ export default function LoginForm() {
   return (
     <form action={formAction} className={styles.form} noValidate>
       <Field
-        label="Електронна пошта"
+        label={t("email")}
+        hideLabel
+        placeholder={t("email")}
         name="email"
         type="email"
         inputMode="email"
@@ -33,17 +38,15 @@ export default function LoginForm() {
       />
 
       <Field
-        label="Пароль"
+        label={t("password")}
+        hideLabel
+        placeholder={t("password")}
         name="password"
         type="password"
         autoComplete="current-password"
         error={errors.password?.[0]}
         required
       />
-
-      <Link href="/forgot-password" className={styles.link}>
-        Забули пароль?
-      </Link>
 
       {state.error && (
         <p role="alert" className={styles.error}>
@@ -52,8 +55,12 @@ export default function LoginForm() {
       )}
 
       <Button type="submit" disabled={pending}>
-        Увійти
+        {t("submitLogin")}
       </Button>
+
+      <Link href="/forgot-password" className={styles.link}>
+        {t("forgot")}
+      </Link>
     </form>
   );
 }

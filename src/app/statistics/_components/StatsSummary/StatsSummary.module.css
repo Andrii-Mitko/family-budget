@@ -1,0 +1,86 @@
+.summary {
+  --tone: var(--color-accent);
+
+  display: grid;
+  row-gap: 0.25rem;
+  padding: 1rem;
+
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--tone) 14%, transparent) 0%,
+    transparent 60%
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.income {
+  --tone: var(--color-positive);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.total {
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--tone);
+}
+
+.meta {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.average {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.balance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.balanceItem {
+  display: grid;
+  row-gap: 0.125rem;
+}
+
+.balanceLabel {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.balanceValue {
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.positive {
+  color: var(--color-positive);
+}
+
+.negative {
+  color: var(--color-negative);
+}
+
+@media (min-width: 768px) {
+  .summary {
+    padding: 1.25rem;
+  }
+
+  .total {
+    font-size: 2.5rem;
+  }
+}

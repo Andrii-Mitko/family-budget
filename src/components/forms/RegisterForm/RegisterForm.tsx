@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
 import { registerAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
@@ -11,49 +12,53 @@ type Mode = "create" | "join";
 
 const initialState: FormState = {};
 
+// Реєстрація як у застосунку: перемикач "Створити сім'ю / Приєднатися",
+// підказка й поля з підписами всередині
 export default function RegisterForm() {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(
     registerAction,
     initialState,
   );
-  const [mode, setMode] = useState<Mode>("create");
+  const [mode, setMode] = useState<Mode>(
+    state.values?.mode === "join" ? "join" : "create",
+  );
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
 
   return (
     <form action={formAction} className={styles.form} noValidate>
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>Що ви хочете зробити?</legend>
+      <fieldset className={styles.segment}>
+        <legend className="visually-hidden">{t("modeLegend")}</legend>
 
-        <label className={styles.choice}>
-          <input
-            type="radio"
-            name="mode"
-            value="create"
-            checked={mode === "create"}
-            onChange={() => setMode("create")}
-          />
-          Створити нову сім’ю
-        </label>
-
-        <label className={styles.choice}>
-          <input
-            type="radio"
-            name="mode"
-            value="join"
-            checked={mode === "join"}
-            onChange={() => setMode("join")}
-          />
-          Приєднатись до існуючої
-        </label>
+        {(["create", "join"] as const).map((value) => (
+          <label key={value} className={styles.segmentItem}>
+            <input
+              type="radio"
+              name="mode"
+              value={value}
+              className="visually-hidden"
+              checked={mode === value}
+              onChange={() => setMode(value)}
+            />
+            {value === "create" ? t("create") : t("join")}
+          </label>
+        ))}
       </fieldset>
+
+      <p className={styles.hint}>
+        {mode === "create" ? t("createHint") : t("joinHint")}
+      </p>
 
       {mode === "create" ? (
         <Field
           key="familyName"
-          label="Прізвище сім’ї"
+          label={t("familyName")}
+          hideLabel
+          placeholder={t("familyName")}
           name="familyName"
+          maxLength={50}
           defaultValue={values.familyName}
           error={errors.familyName?.[0]}
           required
@@ -61,9 +66,12 @@ export default function RegisterForm() {
       ) : (
         <Field
           key="inviteCode"
-          label="Код сім’ї (його дає керуючий або глава сім’ї)"
+          label={t("inviteCode")}
+          hideLabel
+          placeholder={t("inviteCode")}
           name="inviteCode"
           autoComplete="off"
+          autoCapitalize="characters"
           maxLength={9}
           defaultValue={values.inviteCode}
           error={errors.inviteCode?.[0]}
@@ -72,16 +80,21 @@ export default function RegisterForm() {
       )}
 
       <Field
-        label="Ваше ім’я"
+        label={t("displayName")}
+        hideLabel
+        placeholder={t("displayName")}
         name="displayName"
         autoComplete="name"
+        maxLength={50}
         defaultValue={values.displayName}
         error={errors.displayName?.[0]}
         required
       />
 
       <Field
-        label="Електронна пошта"
+        label={t("email")}
+        hideLabel
+        placeholder={t("email")}
         name="email"
         type="email"
         inputMode="email"
@@ -92,7 +105,9 @@ export default function RegisterForm() {
       />
 
       <Field
-        label="Пароль"
+        label={t("newPassword")}
+        hideLabel
+        placeholder={t("newPassword")}
         name="password"
         type="password"
         autoComplete="new-password"
@@ -107,7 +122,7 @@ export default function RegisterForm() {
       )}
 
       <Button type="submit" disabled={pending}>
-        {mode === "create" ? "Створити сім’ю" : "Надіслати заявку"}
+        {t("submitRegister")}
       </Button>
     </form>
   );

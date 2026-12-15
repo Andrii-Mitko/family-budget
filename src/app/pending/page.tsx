@@ -12,8 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PendingPage() {
-  const [t, user] = await Promise.all([
+  const [t, ta, user] = await Promise.all([
     getTranslations("pending"),
+    getTranslations("auth"),
     getCurrentUser(),
   ]);
 
@@ -28,12 +29,13 @@ export default async function PendingPage() {
   const key = user.status === "rejected" ? "rejected" : "waiting";
 
   return (
-    <>
-      <h1 className={styles.title}>{t(`${key}Title`)}</h1>
-
-      <p className={styles.text}>{t(`${key}Text`)}</p>
-
-      <LogoutButton />
-    </>
+    <main className={styles.main}>
+      <div className={styles.card}>
+        <p className={styles.brand}>{ta("brand")}</p>
+        <h1 className={styles.title}>{t(`${key}Title`)}</h1>
+        <p className={styles.text}>{t(`${key}Text`)}</p>
+        <LogoutButton />
+      </div>
+    </main>
   );
 }

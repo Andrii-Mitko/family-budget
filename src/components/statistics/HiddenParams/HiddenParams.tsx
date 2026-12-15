@@ -1,4 +1,4 @@
-import type { ParamList } from "@/lib/statistics-params";
+import type { ParamList } from "@/lib/statistics-view";
 
 type HiddenParamsProps = {
   params: ParamList;

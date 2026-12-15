@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { resetPasswordAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
@@ -14,6 +15,7 @@ type ResetPasswordFormProps = {
 const initialState: FormState = {};
 
 export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(
     resetPasswordAction,
     initialState,
@@ -26,7 +28,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       <input type="hidden" name="token" value={token} />
 
       <Field
-        label="Новий пароль"
+        label={t("resetPassword")}
         name="password"
         type="password"
         autoComplete="new-password"
@@ -35,7 +37,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       />
 
       <Field
-        label="Повторіть пароль"
+        label={t("resetConfirm")}
         name="confirmPassword"
         type="password"
         autoComplete="new-password"
@@ -50,7 +52,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       )}
 
       <Button type="submit" disabled={pending}>
-        Зберегти пароль
+        {t("resetSubmit")}
       </Button>
     </form>
   );

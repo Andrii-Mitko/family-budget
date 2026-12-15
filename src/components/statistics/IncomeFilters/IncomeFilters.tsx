@@ -4,9 +4,8 @@ import FacetFilter from "@/components/statistics/FacetFilter/FacetFilter";
 import HiddenParams from "@/components/statistics/HiddenParams/HiddenParams";
 import styles from "@/components/statistics/StatisticsFilters/StatisticsFilters.module.css";
 import Button from "@/components/ui/Button/Button";
-import Field from "@/components/ui/Field/Field";
 import type { ItemOption } from "@/lib/data/statistics";
-import type { ParamList } from "@/lib/statistics-params";
+import type { ParamList } from "@/lib/statistics-view";
 import type { IncomeQuery } from "@/lib/validations/statistics";
 
 type IncomeFiltersProps = {
@@ -15,7 +14,7 @@ type IncomeFiltersProps = {
   options: ItemOption[];
   // Разові доходи за місяць
   monthOptions: ItemOption[];
-  // Параметри витрат, щоб не втратити їх при відправці форми
+  // Вкладка, період і фільтр витрат, щоб відправка форми їх не скидала
   hiddenParams: ParamList;
   resetHref: string;
 };
@@ -38,7 +37,10 @@ export default async function IncomeFilters({
     {
       id: "income-month",
       title: t("incomeMonthItems"),
-      items: monthOptions,
+      // Постійні й разові доходи можуть мати спільний id: без повторів
+      items: monthOptions.filter(
+        (option) => !options.some((item) => item.id === option.id),
+      ),
     },
   ]
     .filter((facet) => facet.items.length > 0)
@@ -53,18 +55,8 @@ export default async function IncomeFilters({
     }));
 
   return (
-    <form method="get" className={styles.form}>
+    <form method="get" action="/statistics" className={styles.form}>
       <HiddenParams params={hiddenParams} />
-
-      <div className={styles.dates}>
-        <Field
-          label={t("from")}
-          name="ifrom"
-          type="date"
-          defaultValue={query.from}
-        />
-        <Field label={t("to")} name="ito" type="date" defaultValue={query.to} />
-      </div>
 
       {facets.length > 0 && (
         <div>

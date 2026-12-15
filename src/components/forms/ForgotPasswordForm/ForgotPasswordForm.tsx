@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { forgotPasswordAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
@@ -11,6 +11,7 @@ import styles from "../AuthForm.module.css";
 const initialState: FormState = {};
 
 export default function ForgotPasswordForm() {
+  const t = useTranslations("auth");
   const [state, formAction, pending] = useActionState(
     forgotPasswordAction,
     initialState,
@@ -23,13 +24,14 @@ export default function ForgotPasswordForm() {
     <div className={styles.form}>
       {state.success ? (
         <p role="status" className={styles.success}>
-          Якщо акаунт із такою поштою існує, ми надіслали лист із посиланням для
-          відновлення. Перевірте також папку «Спам».
+          {t("forgotSent")}
         </p>
       ) : (
         <form action={formAction} className={styles.form} noValidate>
           <Field
-            label="Електронна пошта"
+            label={t("email")}
+            hideLabel
+            placeholder={t("email")}
             name="email"
             type="email"
             inputMode="email"
@@ -39,15 +41,17 @@ export default function ForgotPasswordForm() {
             required
           />
 
+          {state.error && (
+            <p role="alert" className={styles.error}>
+              {state.error}
+            </p>
+          )}
+
           <Button type="submit" disabled={pending}>
-            Надіслати посилання
+            {t("sendLink")}
           </Button>
         </form>
       )}
-
-      <Link href="/login" className={styles.link}>
-        ← Назад до входу
-      </Link>
     </div>
   );
 }

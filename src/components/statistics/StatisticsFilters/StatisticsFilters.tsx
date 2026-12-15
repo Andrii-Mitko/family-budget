@@ -5,9 +5,8 @@ import FacetFilter, {
 } from "@/components/statistics/FacetFilter/FacetFilter";
 import HiddenParams from "@/components/statistics/HiddenParams/HiddenParams";
 import Button from "@/components/ui/Button/Button";
-import Field from "@/components/ui/Field/Field";
 import type { FilterGroup, ItemOption } from "@/lib/data/statistics";
-import type { ParamList } from "@/lib/statistics-params";
+import type { ParamList } from "@/lib/statistics-view";
 import type { StatisticsQuery } from "@/lib/validations/statistics";
 import styles from "./StatisticsFilters.module.css";
 
@@ -15,7 +14,7 @@ type StatisticsFiltersProps = {
   query: StatisticsQuery;
   groups: FilterGroup[];
   fixedOptions: ItemOption[];
-  // Параметри доходів, щоб не втратити їх при відправці форми
+  // Вкладка, період і фільтр доходів, щоб відправка форми їх не скидала
   hiddenParams: ParamList;
   resetHref: string;
 };
@@ -61,18 +60,8 @@ export default async function StatisticsFilters({
   }
 
   return (
-    <form method="get" className={styles.form}>
+    <form method="get" action="/statistics" className={styles.form}>
       <HiddenParams params={hiddenParams} />
-
-      <div className={styles.dates}>
-        <Field
-          label={t("from")}
-          name="from"
-          type="date"
-          defaultValue={query.from}
-        />
-        <Field label={t("to")} name="to" type="date" defaultValue={query.to} />
-      </div>
 
       {facets.length > 0 && (
         <div>
