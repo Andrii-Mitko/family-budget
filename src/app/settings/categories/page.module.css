@@ -1,4 +1,47 @@
-.empty {
+.hint {
   font-size: var(--font-size-sm);
+  line-height: 1.45;
   color: var(--color-text-secondary);
+}
+
+.empty {
+  padding: 1.5rem 0;
+
+  font-size: var(--font-size-base);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Прихований розділ блідіший за решту */
+.hiddenCard {
+  opacity: 0.7;
+}
+
+.hidden {
+  display: flex;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+}
+
+.hiddenName {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strong {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.badge {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }

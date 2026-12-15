@@ -3,14 +3,21 @@ import styles from "./IconPicker.module.css";
 
 type IconPickerProps = {
   defaultValue?: string;
+  // Підпис набору й назва варіанта без іконки
+  legend: string;
+  noIconLabel: string;
 };
 
 const options = ["", ...GROUP_ICONS];
 
-export default function IconPicker({ defaultValue = "" }: IconPickerProps) {
+export default function IconPicker({
+  defaultValue = "",
+  legend,
+  noIconLabel,
+}: IconPickerProps) {
   return (
     <fieldset className={styles.picker}>
-      <legend className="visually-hidden">Іконка розділу</legend>
+      <legend className={styles.legend}>{legend}</legend>
 
       {options.map((icon) => (
         <label key={icon || "none"} className={styles.option}>
@@ -19,7 +26,7 @@ export default function IconPicker({ defaultValue = "" }: IconPickerProps) {
             name="icon"
             value={icon}
             defaultChecked={icon === defaultValue}
-            aria-label={icon ? `Іконка ${icon}` : "Без іконки"}
+            aria-label={icon || noIconLabel}
             className="visually-hidden"
           />
           <span className={styles.face}>{icon || "—"}</span>

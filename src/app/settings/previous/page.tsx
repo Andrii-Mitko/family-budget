@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { updatePreviousItemAction } from "@/actions/settings";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
-import BudgetItemRow from "@/components/settings/BudgetItemRow/BudgetItemRow";
+import BudgetItemSheet from "@/components/settings/BudgetItemSheet/BudgetItemSheet";
 import Card from "@/components/ui/Card/Card";
+import RowList from "@/components/ui/RowList/RowList";
 import { getIntlLocale } from "@/i18n/server";
-import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
-import { formatCurrency } from "@/lib/format";
+import { getSettingsData } from "@/lib/data/settings";
 import { canManageAdmins } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
@@ -33,55 +32,63 @@ export default async function PreviousMonthPage() {
 
   const { previous } = await getSettingsData(user);
 
-  const previousMonth = previous
-    ? new Intl.DateTimeFormat(locale, {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(`${previous.startDate}T12:00:00Z`))
-    : null;
+  const header = (
+    <PageHeader
+      title={t("pages.previous")}
+      back={{ href: "/menu", label: tc("backMenu") }}
+    />
+  );
 
-  // Лише назва й сума, без видалення: змінюється знімок минулого місяця
-  const renderItems = (items: SettingsItem[]) =>
-    items.length === 0 ? (
-      <p className={styles.empty}>{t("empty")}</p>
-    ) : (
-      <ul>
-        {items.map((item) => (
-          <BudgetItemRow
-            key={item.id}
-            id={item.id}
-            title={item.title}
-            amount={item.amount}
-            amountLabel={formatCurrency(item.amount, locale)}
-            actions={null}
-            action={updatePreviousItemAction}
-          />
-        ))}
-      </ul>
+  if (!previous) {
+    return (
+      <>
+        {header}
+        <p className={styles.empty}>{t("previousEmpty")}</p>
+      </>
     );
+  }
+
+  const month = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${previous.startDate}T12:00:00Z`));
+
+  const sections = [
+    {
+      type: "income" as const,
+      title: t("previousIncome"),
+      items: previous.income,
+    },
+    { type: "fixed" as const, title: t("fixed"), items: previous.fixed },
+  ];
 
   return (
     <>
-      <PageHeader
-        title={t("pages.previous")}
-        back={{ href: "/menu", label: tc("backMenu") }}
-      />
+      {header}
 
-      {previous && previousMonth ? (
-        <Card
-          title={t("previousTitle", { month: previousMonth })}
-          description={t("previousText")}
-        >
-          <h3 className={styles.subTitle}>{t("income")}</h3>
-          {renderItems(previous.income)}
+      <p className={styles.hint}>{t("previousHint", { month })}</p>
 
-          <h3 className={styles.subTitle}>{t("fixed")}</h3>
-          {renderItems(previous.fixed)}
+      {sections.map((section) => (
+        <Card key={section.type} title={section.title}>
+          {section.items.length === 0 ? (
+            <p className={styles.none}>{tc("none")}</p>
+          ) : (
+            <RowList>
+              {section.items.map((item) => (
+                <li key={item.id}>
+                  <BudgetItemSheet
+                    mode="previous"
+                    type={section.type}
+                    item={item}
+                    locale={locale}
+                  />
+                </li>
+              ))}
+            </RowList>
+          )}
         </Card>
-      ) : (
-        <p className={styles.empty}>{t("previousEmpty")}</p>
-      )}
+      ))}
     </>
   );
 }

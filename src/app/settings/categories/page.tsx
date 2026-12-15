@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { addGroupAction } from "@/actions/settings";
-import IconPicker from "@/components/forms/IconPicker/IconPicker";
+import { restoreCategoryAction, restoreGroupAction } from "@/actions/settings";
+import IdForm from "@/components/forms/IdForm/IdForm";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
-import AddInline from "@/components/settings/AddInline/AddInline";
-import CategoryList from "@/components/settings/CategoryList/CategoryList";
+import CategorySheet from "@/components/settings/CategorySheet/CategorySheet";
+import GroupSheet from "@/components/settings/GroupSheet/GroupSheet";
 import Card from "@/components/ui/Card/Card";
+import RowList from "@/components/ui/RowList/RowList";
 import { getSettingsData } from "@/lib/data/settings";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("pages.categories")} — Family Budget` };
 }
 
-// Розділи й категорії; змінюють глава й керуючі
+// Розділи й категорії як у застосунку; змінюють глава й керуючі
 export default async function CategoriesPage() {
   const [t, tc, user] = await Promise.all([
     getTranslations("settings"),
@@ -32,6 +33,26 @@ export default async function CategoriesPage() {
 
   const { groups } = await getSettingsData(user);
 
+  // Приховане не редагується: лише видно назву й кнопку "Повернути"
+  const renderHidden = (
+    title: string,
+    restore: (formData: FormData) => Promise<void>,
+    id: string,
+    strong = false,
+  ) => (
+    <div className={styles.hidden}>
+      <span
+        className={
+          strong ? `${styles.hiddenName} ${styles.strong}` : styles.hiddenName
+        }
+      >
+        {title}
+      </span>
+      <span className={styles.badge}>{t("hiddenBadge")}</span>
+      <IdForm action={restore} id={id} label={tc("restore")} />
+    </div>
+  );
+
   return (
     <>
       <PageHeader
@@ -39,24 +60,51 @@ export default async function CategoriesPage() {
         back={{ href: "/menu", label: tc("backMenu") }}
       />
 
-      <Card description={t("groupsText")}>
-        <AddInline
-          action={addGroupAction}
-          variant="primary"
-          buttonLabel={t("newGroup")}
-          fieldLabel={t("newGroupLabel")}
-          placeholder={t("newGroupPlaceholder")}
-          submitLabel={t("addGroup")}
-        >
-          <IconPicker />
-        </AddInline>
-      </Card>
+      <GroupSheet />
 
-      {groups.length > 0 ? (
-        <CategoryList groups={groups} />
-      ) : (
-        <p className={styles.empty}>{t("noGroups")}</p>
-      )}
+      <p className={styles.hint}>{t("categoriesHint")}</p>
+
+      {groups.length === 0 && <p className={styles.empty}>{t("noGroups")}</p>}
+
+      {groups.map((group) => (
+        <div
+          key={group.id}
+          className={group.isHidden ? styles.hiddenCard : undefined}
+        >
+          <Card>
+            <RowList>
+              <li>
+                {group.isHidden ? (
+                  renderHidden(
+                    `${group.icon ? `${group.icon} ` : ""}${group.name}`,
+                    restoreGroupAction,
+                    group.id,
+                    true,
+                  )
+                ) : (
+                  <GroupSheet group={group} />
+                )}
+              </li>
+
+              {group.categories.map((category) => (
+                <li key={category.id}>
+                  {category.isHidden ? (
+                    renderHidden(
+                      category.name,
+                      restoreCategoryAction,
+                      category.id,
+                    )
+                  ) : (
+                    <CategorySheet group={group} category={category} />
+                  )}
+                </li>
+              ))}
+            </RowList>
+
+            {!group.isHidden && <CategorySheet group={group} />}
+          </Card>
+        </div>
+      ))}
     </>
   );
 }

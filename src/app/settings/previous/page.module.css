@@ -1,10 +1,18 @@
-.empty {
+.hint {
   font-size: var(--font-size-sm);
+  line-height: 1.45;
   color: var(--color-text-secondary);
 }
 
-.subTitle {
+.empty {
+  padding: 1.5rem 0;
+
+  font-size: var(--font-size-base);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.none {
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
 }

@@ -1,4 +1,35 @@
-/* Код запрошення: виділений блок із пунктирною рамкою */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.info {
+  display: grid;
+  row-gap: 0.125rem;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.buttons {
+  display: flex;
+  column-gap: 0.5rem;
+}
+
+/* Код запрошення: великий, моноширинний, легко виділити */
 .code {
   padding: 0.875rem 1rem;
 
@@ -11,7 +42,11 @@
   user-select: all;
 
   background-color: var(--color-input-bg);
-  background-image: var(--gradient-page);
   border: 1px dashed var(--color-border-hover);
   border-radius: var(--radius-md);
+}
+
+.regenerate {
+  display: grid;
+  justify-items: center;
 }
