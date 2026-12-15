@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { deleteExpenseAction } from "@/actions/expenses";
 import CategoryPicker from "@/components/forms/CategoryPicker/CategoryPicker";
-import Header from "@/components/layout/Header/Header";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import Section from "@/components/ui/Section/Section";
 import { getExpensesPageData } from "@/lib/data/expenses";
@@ -37,13 +37,7 @@ export default async function ExpensesPage() {
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header displayName={user.displayName} />
-
-        <Link href="/" className={styles.back}>
-          {tc("back")}
-        </Link>
-
-        <h1 className={styles.title}>{t("title")}</h1>
+        <PageHeader title={t("title")} />
 
         <div className={styles.stack}>
           <Section title={t("pickCategory")} defaultOpen>
@@ -53,7 +47,7 @@ export default async function ExpensesPage() {
               <p className={styles.empty}>
                 {t("noCategories")}{" "}
                 {isAdmin ? (
-                  <Link href="/settings" className={styles.link}>
+                  <Link href="/settings/categories" className={styles.link}>
                     {t("addInSettings")}
                   </Link>
                 ) : (

@@ -1,0 +1,17 @@
+/* Код запрошення: виділений блок із пунктирною рамкою */
+.code {
+  padding: 0.875rem 1rem;
+
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.15em;
+  text-align: center;
+  color: var(--color-accent-hover);
+  user-select: all;
+
+  background-color: var(--color-input-bg);
+  background-image: var(--gradient-page);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-md);
+}

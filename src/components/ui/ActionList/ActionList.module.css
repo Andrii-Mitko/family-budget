@@ -1,0 +1,12 @@
+.list {
+  overflow: hidden;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+/* Розділювачі між рядками, без лінії під останнім */
+.list > li + li {
+  border-top: 1px solid var(--color-border);
+}

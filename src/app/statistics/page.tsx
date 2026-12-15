@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import Header from "@/components/layout/Header/Header";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import BreakdownChart from "@/components/statistics/BreakdownChart/BreakdownChart";
 import IncomeFilters from "@/components/statistics/IncomeFilters/IncomeFilters";
 import MonthBars from "@/components/statistics/MonthBars/MonthBars";
@@ -52,13 +51,10 @@ export default async function StatisticsPage({
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header displayName={user.displayName} />
-
-        <Link href="/" className={styles.back}>
-          {tc("back")}
-        </Link>
-
-        <h1 className={styles.title}>{t("title")}</h1>
+        <PageHeader
+          title={t("title")}
+          back={{ href: "/", label: tc("backHome") }}
+        />
 
         <div className={styles.zones}>
           <StatisticsZone

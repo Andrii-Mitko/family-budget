@@ -5,7 +5,7 @@
   left: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
   background-color: var(--color-surface);
@@ -22,7 +22,7 @@
   min-height: var(--bottom-nav-height);
 
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   text-decoration-line: none;
 
   -webkit-tap-highlight-color: transparent;
@@ -33,11 +33,10 @@
   color: var(--color-accent);
 }
 
-/* 6 пунктів на вузькому екрані: дрібніший шрифт, довгі назви обрізаємо */
 .label {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.6875rem;
+  font-size: var(--font-size-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -49,18 +48,5 @@
 
   .link[aria-current="page"]:hover {
     color: var(--color-accent);
-  }
-}
-
-@media (min-width: 400px) {
-  .label {
-    font-size: var(--font-size-xs);
-  }
-}
-
-/* Mobile-first: на десктопі навігація є в шапці */
-@media (min-width: 768px) {
-  .nav {
-    display: none;
   }
 }

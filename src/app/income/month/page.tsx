@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import Header from "@/components/layout/Header/Header";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
 import Section from "@/components/ui/Section/Section";
 import { getIntlLocale } from "@/i18n/server";
@@ -24,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function IncomeMonthPage() {
-  const [t, tc, locale, user] = await Promise.all([
+  const [t, tn, locale, user] = await Promise.all([
     getTranslations("income"),
-    getTranslations("common"),
+    getTranslations("nav"),
     getIntlLocale(),
     requireUser(),
   ]);
@@ -53,13 +52,10 @@ export default async function IncomeMonthPage() {
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header displayName={user.displayName} />
-
-        <Link href="/" className={styles.back}>
-          {tc("back")}
-        </Link>
-
-        <h1 className={styles.title}>{t("monthTitle")}</h1>
+        <PageHeader
+          title={t("monthTitle")}
+          back={{ href: "/income", label: tn("income") }}
+        />
 
         {days.length === 0 ? (
           <p className={styles.empty}>{t("monthEmpty")}</p>

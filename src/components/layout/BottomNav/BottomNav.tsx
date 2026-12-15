@@ -4,64 +4,69 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
+  Banknote,
   CalendarDays,
-  ChartColumn,
+  CirclePlus,
   House,
-  Plus,
-  User,
-  Wallet,
+  Menu,
+  type LucideIcon,
 } from "lucide-react";
 import styles from "./BottomNav.module.css";
 
-const items = [
-  { href: "/", key: "home", icon: House },
-  { href: "/expenses", key: "expenses", icon: Plus },
-  { href: "/income", key: "income", icon: Wallet },
-  { href: "/month", key: "month", icon: CalendarDays },
-  { href: "/statistics", key: "statistics", icon: ChartColumn },
-  { href: "/profile", key: "profile", icon: User },
-] as const;
+type NavItem = {
+  href: string;
+  key: "home" | "expenses" | "income" | "month" | "menu";
+  icon: LucideIcon;
+  // Інші сторінки, на яких підсвічується ця вкладка
+  also?: string[];
+};
 
-// Сторінки застосунку, де потрібна навігація
-const APP_ROUTES = [
-  "/expenses",
-  "/income",
-  "/month",
-  "/statistics",
-  "/settings",
-  "/profile",
+// Ті самі 5 вкладок, що в мобільному застосунку
+const items: NavItem[] = [
+  { href: "/", key: "home", icon: House, also: ["/statistics"] },
+  { href: "/expenses", key: "expenses", icon: CirclePlus },
+  { href: "/income", key: "income", icon: Banknote },
+  { href: "/month", key: "month", icon: CalendarDays },
+  {
+    href: "/menu",
+    key: "menu",
+    icon: Menu,
+    also: ["/settings", "/profile", "/guide"],
+  },
 ];
 
 const isInside = (pathname: string, href: string): boolean =>
   pathname === href || pathname.startsWith(`${href}/`);
 
+const isActive = (pathname: string, item: NavItem): boolean =>
+  (item.href === "/" ? pathname === "/" : isInside(pathname, item.href)) ||
+  (item.also ?? []).some((route) => isInside(pathname, route));
+
 export default function BottomNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
-  const isAppPage =
-    pathname === "/" || APP_ROUTES.some((route) => isInside(pathname, route));
-
-  if (!isAppPage) {
+  // Навігація лише на сторінках застосунку: на вході, реєстрації й документах її немає
+  if (!items.some((item) => isActive(pathname, item))) {
     return null;
   }
 
   return (
     // data-bottom-nav вмикає відступ у globals.css
     <nav className={styles.nav} aria-label={t("label")} data-bottom-nav>
-      {items.map(({ href, key, icon: Icon }) => {
-        const active =
-          href === "/" ? pathname === "/" : isInside(pathname, href);
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = isActive(pathname, item);
 
         return (
           <Link
-            key={href}
-            href={href}
+            key={item.href}
+            href={item.href}
             className={styles.link}
             aria-current={active ? "page" : undefined}
           >
-            <Icon size={22} aria-hidden="true" />
-            <span className={styles.label}>{t(key)}</span>
+            <Icon size={24} aria-hidden="true" />
+            <span className={styles.label}>{t(item.key)}</span>
           </Link>
         );
       })}

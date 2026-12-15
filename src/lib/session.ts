@@ -16,6 +16,8 @@ export type CurrentUser = {
   userId: string;
   familyId: string;
   displayName: string;
+  // Пошта акаунта: показуємо в картці профілю в меню
+  email: string;
   // "preset:cat" або URL фото в Cloudinary
   avatar: string | null;
   role: Role;
@@ -43,6 +45,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     userId: member.userId,
     familyId: member.familyId.toString(),
     displayName: member.displayName,
+    email: session.user.email,
     avatar: member.avatar ?? null,
     role: member.role,
     status: member.status,

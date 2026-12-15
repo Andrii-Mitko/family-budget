@@ -59,7 +59,9 @@
     "delete": "Delete",
     "loading": "Loading...",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "backHome": "Home",
+    "backMenu": "Menu"
   },
   "statistics": {
     "title": "Statistics",
@@ -141,7 +143,14 @@
     "rejectTitle": "Reject request?",
     "guideTitle": "Guide",
     "guideText": "A step-by-step explanation of how to use the app.",
-    "guideLink": "Open the guide"
+    "guideLink": "Open the guide",
+    "pages": {
+      "budget": "Recurring income & expenses",
+      "categories": "Sections & categories",
+      "previous": "Previous month",
+      "members": "Members & invitations"
+    },
+    "previousEmpty": "The previous month isn’t closed yet, so there’s nothing to fix."
   },
   "pending": {
     "metaTitle": "Pending",
@@ -191,39 +200,26 @@
     "dailyLimit": "Limit for today",
     "remaining": "{remaining} left until {date}",
     "navigation": "Main navigation",
-    "columns": {
-      "expenses": "Expenses",
-      "income": "Income"
-    },
-    "nav": {
-      "expenses": {
-        "title": "Add expenses",
-        "description": "Choose a category and enter the amount"
-      },
-      "month": {
-        "title": "Monthly expenses",
-        "description": "All entries by day"
-      },
-      "statisticsExpenses": {
-        "title": "Expense statistics",
-        "description": "By period, groups and categories"
-      },
-      "incomeAdd": {
-        "title": "Add income",
-        "description": "Title, amount and date"
-      },
-      "incomeMonth": {
-        "title": "Monthly income",
-        "description": "All entries by day"
-      },
-      "statisticsIncome": {
-        "title": "Income statistics",
-        "description": "By period and items"
-      }
-    },
     "remainingLabel": "Left until {date}",
     "limitDescription": "Limit for today: {amount}",
-    "switchView": "Switch view"
+    "switchView": "Switch view",
+    "greeting": "Hi, {name} 👋",
+    "newRequests": "New join requests: {count}",
+    "tapToView": "Tap to view",
+    "actions": {
+      "expense": {
+        "title": "Add expense",
+        "description": "Amount and category — a few seconds"
+      },
+      "income": {
+        "title": "Add income",
+        "description": "Side job, bonus, gift"
+      },
+      "statistics": {
+        "title": "Statistics",
+        "description": "Where the money goes over a month, half a year, a year"
+      }
+    }
   },
   "meta": {
     "title": "Family Budget — family expense tracker",
@@ -268,7 +264,8 @@
     "income": "Income",
     "statistics": "Statistics",
     "profile": "Profile",
-    "month": "Month"
+    "month": "Month",
+    "menu": "Menu"
   },
   "guide": {
     "title": "How to use the app",
@@ -610,5 +607,24 @@
     "label": "Comment",
     "add": "Add a comment",
     "placeholder": "For example: gift for mom"
+  },
+  "menu": {
+    "title": "Menu",
+    "budget": "Recurring income & expenses",
+    "budgetHint": "Salary, advance, rent, loan",
+    "categories": "Sections & categories",
+    "categoriesHint": "Car, Groceries, Health…",
+    "previous": "Previous month",
+    "previousHint": "Fix recurring items, the balance is recalculated",
+    "members": "Members & invitations",
+    "membersHint": "Requests, roles, invite code",
+    "export": "Export data",
+    "exportOwner": "All family data to a CSV file for Excel",
+    "exportAdmin": "All family expenses to a CSV file for Excel",
+    "exportMember": "Your expenses to a CSV file for Excel",
+    "guide": "Guide",
+    "guideHint": "How to use the app",
+    "android": "Android app",
+    "androidHint": "Install Family Budget on your phone"
   }
 }

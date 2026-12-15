@@ -1,39 +1,50 @@
 .main {
   min-height: calc(100vh - var(--bottom-nav-offset, 0px));
   min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
-  padding-top: 1.25rem;
+  padding-top: 1.5rem;
   padding-bottom: 2rem;
 }
 
-.navigation {
-  margin-top: 1.25rem;
-}
-
-/* Дві колонки на будь-якому екрані: ліворуч витрати, праворуч доходи */
-.columns {
+.content {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.625rem;
+  row-gap: 1rem;
 }
 
-.column {
+.greeting {
+  display: flex;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.greetingText {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Нові заявки: рамка акцентного кольору, як у застосунку */
+.requests {
   display: grid;
-  align-content: start;
-  gap: 0.625rem;
+  row-gap: 0.25rem;
+  padding: 1rem;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  transition: background-color var(--transition-fast);
 }
 
-@media (min-width: 768px) {
-  .main {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-  }
+.requestsTitle {
+  font-weight: 600;
+}
 
-  .navigation {
-    margin-top: 2rem;
-  }
+.requestsText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
 
-  .columns,
-  .column {
-    gap: 1rem;
+@media (hover: hover) {
+  .requests:hover {
+    background-color: var(--color-surface-secondary);
   }
 }

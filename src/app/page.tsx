@@ -1,19 +1,22 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import Header from "@/components/layout/Header/Header";
+import { Banknote, ChartColumn, ShoppingCart } from "lucide-react";
+import ActionList from "@/components/ui/ActionList/ActionList";
+import ActionRow from "@/components/ui/ActionRow/ActionRow";
+import Avatar from "@/components/ui/Avatar/Avatar";
 import BalanceCard from "@/components/ui/BalanceCard/BalanceCard";
-import NavigationCard from "@/components/ui/NavigationCard/NavigationCard";
 import { getIntlLocale } from "@/i18n/server";
 import { getBudgetOverview } from "@/lib/data/budget";
 import { getPendingCount } from "@/lib/data/members";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { HOME_VIEW_COOKIE, parseHomeView } from "@/lib/home-view";
-import { navigationColumns } from "@/lib/navigation";
 import { closePastPeriods } from "@/lib/period-history";
 import { requireUser } from "@/lib/session";
 import ViewSwitch from "./_components/ViewSwitch/ViewSwitch";
 import styles from "./page.module.css";
 
+// Головна як у застосунку: привітання, ліміт, заявки, три швидкі дії
 export default async function Home() {
   // Незалежні запити виконуються паралельно
   const [t, locale, user, cookieStore] = await Promise.all([
@@ -39,8 +42,13 @@ export default async function Home() {
 
   return (
     <main className={styles.main}>
-      <div className="container">
-        <Header displayName={user.displayName} pendingCount={pendingCount} />
+      <div className={`container ${styles.content}`}>
+        <div className={styles.greeting}>
+          <Avatar name={user.displayName} src={user.avatar} size={44} />
+          <h1 className={styles.greetingText}>
+            {t("greeting", { name: user.displayName })}
+          </h1>
+        </div>
 
         <BalanceCard
           label={isLimitView ? t("dailyLimit") : t("remainingLabel", { date })}
@@ -54,29 +62,38 @@ export default async function Home() {
           action={<ViewSwitch next={isLimitView ? "remaining" : "limit"} />}
         />
 
-        <section className={styles.navigation}>
-          <nav aria-label={t("navigation")}>
-            <div className={styles.columns}>
-              {navigationColumns.map((column) => (
-                <ul
-                  key={column.id}
-                  className={styles.column}
-                  aria-label={t(`columns.${column.id}`)}
-                >
-                  {column.items.map(({ key, ...item }) => (
-                    <li key={item.href}>
-                      <NavigationCard
-                        {...item}
-                        title={t(`nav.${key}.title`)}
-                        description={t(`nav.${key}.description`)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </nav>
-        </section>
+        {pendingCount > 0 && (
+          <Link href="/settings/members" className={styles.requests}>
+            <span className={styles.requestsTitle}>
+              {t("newRequests", { count: pendingCount })}
+            </span>
+            <span className={styles.requestsText}>{t("tapToView")}</span>
+          </Link>
+        )}
+
+        <ActionList label={t("navigation")}>
+          <ActionRow
+            href="/expenses"
+            title={t("actions.expense.title")}
+            description={t("actions.expense.description")}
+            icon={ShoppingCart}
+            tint="var(--color-accent)"
+          />
+          <ActionRow
+            href="/income"
+            title={t("actions.income.title")}
+            description={t("actions.income.description")}
+            icon={Banknote}
+            tint="var(--color-positive)"
+          />
+          <ActionRow
+            href="/statistics"
+            title={t("actions.statistics.title")}
+            description={t("actions.statistics.description")}
+            icon={ChartColumn}
+            tint="var(--color-accent-secondary)"
+          />
+        </ActionList>
       </div>
     </main>
   );

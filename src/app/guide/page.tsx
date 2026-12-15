@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import Header from "@/components/layout/Header/Header";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 
@@ -30,21 +29,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GuidePage() {
-  const [t, user] = await Promise.all([
+  // requireUser — інструкція лише для тих, хто увійшов
+  const [t, tc] = await Promise.all([
     getTranslations("guide"),
+    getTranslations("common"),
     requireUser(),
   ]);
 
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header displayName={user.displayName} />
-
-        <Link href="/settings" className={styles.back}>
-          {t("back")}
-        </Link>
-
-        <h1 className={styles.title}>{t("title")}</h1>
+        <PageHeader
+          title={t("title")}
+          back={{ href: "/menu", label: tc("backMenu") }}
+        />
         <p className={styles.lead}>{t("lead")}</p>
 
         <nav className={styles.toc} aria-label={t("tocLabel")}>

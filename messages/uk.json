@@ -59,7 +59,9 @@
     "delete": "Видалити",
     "loading": "Завантаження...",
     "cancel": "Скасувати",
-    "save": "Зберегти"
+    "save": "Зберегти",
+    "backHome": "Головна",
+    "backMenu": "Меню"
   },
   "statistics": {
     "title": "Статистика",
@@ -141,7 +143,14 @@
     "rejectTitle": "Відхилити заявку?",
     "guideTitle": "Інструкція",
     "guideText": "Покрокове пояснення, як користуватись застосунком.",
-    "guideLink": "Відкрити інструкцію"
+    "guideLink": "Відкрити інструкцію",
+    "pages": {
+      "budget": "Постійні доходи й витрати",
+      "categories": "Розділи й категорії",
+      "previous": "Минулий місяць",
+      "members": "Учасники й запрошення"
+    },
+    "previousEmpty": "Минулий місяць ще не закрито, тож виправляти поки нічого."
   },
   "pending": {
     "metaTitle": "Очікування",
@@ -191,39 +200,26 @@
     "dailyLimit": "Ліміт на сьогодні",
     "remaining": "Залишилось {remaining} до {date}",
     "navigation": "Основна навігація",
-    "columns": {
-      "expenses": "Витрати",
-      "income": "Доходи"
-    },
-    "nav": {
-      "expenses": {
-        "title": "Додати витрати",
-        "description": "Оберіть категорію й введіть суму"
-      },
-      "month": {
-        "title": "Витрати за місяць",
-        "description": "Усі записи по днях"
-      },
-      "statisticsExpenses": {
-        "title": "Статистика витрат",
-        "description": "За період, розділами й категоріями"
-      },
-      "incomeAdd": {
-        "title": "Додати доходи",
-        "description": "Назва, сума й дата"
-      },
-      "incomeMonth": {
-        "title": "Доходи за місяць",
-        "description": "Усі записи по днях"
-      },
-      "statisticsIncome": {
-        "title": "Статистика доходів",
-        "description": "За період і статтями"
-      }
-    },
     "remainingLabel": "Залишилось до {date}",
     "limitDescription": "Ліміт на сьогодні: {amount}",
-    "switchView": "Змінити вигляд"
+    "switchView": "Змінити вигляд",
+    "greeting": "Привіт, {name} 👋",
+    "newRequests": "Нові заявки на приєднання: {count}",
+    "tapToView": "Натисніть, щоб переглянути",
+    "actions": {
+      "expense": {
+        "title": "Додати витрату",
+        "description": "Сума, категорія — кілька секунд"
+      },
+      "income": {
+        "title": "Додати дохід",
+        "description": "Підробіток, премія, подарунок"
+      },
+      "statistics": {
+        "title": "Статистика",
+        "description": "Куди йдуть гроші за місяць, пів року, рік"
+      }
+    }
   },
   "meta": {
     "title": "Family Budget — облік сімейного бюджету",
@@ -268,7 +264,8 @@
     "income": "Доходи",
     "statistics": "Статистика",
     "profile": "Профіль",
-    "month": "Місяць"
+    "month": "Місяць",
+    "menu": "Меню"
   },
   "guide": {
     "title": "Як користуватись застосунком",
@@ -612,5 +609,24 @@
     "label": "Коментар",
     "add": "Додати коментар",
     "placeholder": "Наприклад: подарунок мамі"
+  },
+  "menu": {
+    "title": "Меню",
+    "budget": "Постійні доходи й витрати",
+    "budgetHint": "Зарплата, аванс, квартплата, кредит",
+    "categories": "Розділи й категорії",
+    "categoriesHint": "Авто, Продукти, Здоров’я…",
+    "previous": "Минулий місяць",
+    "previousHint": "Виправити постійні статті, залишок перерахується",
+    "members": "Учасники й запрошення",
+    "membersHint": "Заявки, ролі, код для приєднання",
+    "export": "Експорт даних",
+    "exportOwner": "Усі дані сім’ї у файл CSV для Excel",
+    "exportAdmin": "Усі витрати сім’ї у файл CSV для Excel",
+    "exportMember": "Ваші витрати у файл CSV для Excel",
+    "guide": "Інструкція",
+    "guideHint": "Як користуватися застосунком",
+    "android": "Застосунок для Android",
+    "androidHint": "Встановити Family Budget на телефон"
   }
 }

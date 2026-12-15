@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import DayGroup from "@/components/expenses/DayGroup/DayGroup";
-import Header from "@/components/layout/Header/Header";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import MonthSwitcher from "@/components/ui/MonthSwitcher/MonthSwitcher";
 import { getIntlLocale } from "@/i18n/server";
 import { getMonthExpensesData } from "@/lib/data/month-expenses";
@@ -68,16 +66,7 @@ export default async function MonthPage({ searchParams }: MonthPageProps) {
   return (
     <main className={styles.main}>
       <div className="container">
-        <Header displayName={user.displayName} />
-
-        <div className={styles.pageHeading}>
-          <Link href="/" className={styles.back}>
-            <ArrowLeft size={17} aria-hidden="true" />
-            {tc("back")}
-          </Link>
-
-          <h1 className={styles.title}>{t("metaTitle")}</h1>
-        </div>
+        <PageHeader title={t("metaTitle")} />
 
         <section className={styles.summary}>
           <div className={styles.summaryContent}>
