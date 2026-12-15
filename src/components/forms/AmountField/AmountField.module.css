@@ -1,0 +1,72 @@
+.field {
+  display: grid;
+  row-gap: 0.375rem;
+}
+
+.box {
+  display: grid;
+  padding: 0.625rem 0.875rem 0.25rem;
+
+  background-color: var(--color-input-bg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: text;
+  transition: border-color var(--transition-fast);
+}
+
+.box:focus-within {
+  border-color: var(--color-accent);
+}
+
+.label {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.box:focus-within .label {
+  color: var(--color-accent);
+}
+
+.input {
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.25rem 0;
+
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-text);
+
+  background-color: transparent;
+  border: 0;
+  outline: none;
+  caret-color: var(--color-accent);
+  appearance: textfield;
+}
+
+/* Стрілки числового поля тут лише заважають */
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Як у застосунку: щойно поле активне, "0 ₴" зникає */
+.input:focus::placeholder {
+  color: transparent;
+}
+
+.box:has(.input[aria-invalid="true"]) {
+  border-color: var(--color-negative);
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--color-negative);
+}

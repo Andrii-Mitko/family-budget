@@ -194,7 +194,12 @@
     "category": "Category",
     "deleteTitle": "Delete expense?",
     "deleteText": "This action cannot be undone.",
-    "deleteConfirm": "Delete"
+    "deleteConfirm": "Delete",
+    "amountLabel": "Amount, UAH",
+    "commentPlaceholder": "Comment (optional)",
+    "submit": "Add expense",
+    "addedFor": "Added for {day}. You’ll see it in the “Month” tab.",
+    "categoryRequired": "Choose a category"
   },
   "home": {
     "dailyLimit": "Limit for today",
@@ -408,7 +413,13 @@
       "surplus": "Leftover from last month",
       "deficit": "Overspent last month",
       "author": "Automatic"
-    }
+    },
+    "amountLabel": "Amount, UAH",
+    "titlePlaceholder": "Name, e.g. salary",
+    "commentPlaceholder": "Comment (optional)",
+    "submitIncome": "Add income",
+    "thisMonth": "This month",
+    "addedForPrevious": "Added for {day} (previous month)."
   },
   "legal": {
     "back": "← Home",

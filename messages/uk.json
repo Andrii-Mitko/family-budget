@@ -194,7 +194,12 @@
     "category": "Категорія",
     "deleteTitle": "Видалити витрату?",
     "deleteText": "Цю дію не можна скасувати.",
-    "deleteConfirm": "Видалити"
+    "deleteConfirm": "Видалити",
+    "amountLabel": "Сума, гривень",
+    "commentPlaceholder": "Коментар (необов’язково)",
+    "submit": "Додати витрату",
+    "addedFor": "Додано на {day}. Її видно у вкладці «Місяць».",
+    "categoryRequired": "Оберіть категорію"
   },
   "home": {
     "dailyLimit": "Ліміт на сьогодні",
@@ -408,7 +413,13 @@
       "surplus": "Залишок з минулого місяця",
       "deficit": "Перевитрата минулого місяця",
       "author": "Автоматично"
-    }
+    },
+    "amountLabel": "Сума, гривень",
+    "titlePlaceholder": "Назва, наприклад: зарплата",
+    "commentPlaceholder": "Коментар (необов’язково)",
+    "submitIncome": "Додати дохід",
+    "thisMonth": "Цей місяць",
+    "addedForPrevious": "Додано на {day} (минулий місяць)."
   },
   "legal": {
     "back": "← На головну",

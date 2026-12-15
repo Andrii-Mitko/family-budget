@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { deleteExpenseAction } from "@/actions/expenses";
-import CategoryPicker from "@/components/forms/CategoryPicker/CategoryPicker";
+import ExpenseRow from "@/components/expenses/ExpenseRow/ExpenseRow";
+import ExpenseEditForm from "@/components/forms/ExpenseEditForm/ExpenseEditForm";
+import ExpenseForm from "@/components/forms/ExpenseForm/ExpenseForm";
+import IdForm from "@/components/forms/IdForm/IdForm";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
-import ItemRow from "@/components/ui/ItemRow/ItemRow";
-import Section from "@/components/ui/Section/Section";
+import { getIntlLocale } from "@/i18n/server";
 import { getExpensesPageData } from "@/lib/data/expenses";
 import { formatCurrency, getTodayIso } from "@/lib/format";
+import { getPreviousPeriod } from "@/lib/period";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
-import IdForm from "@/components/forms/IdForm/IdForm";
-import { getIntlLocale } from "@/i18n/server";
-import ExpenseEditForm from "@/components/forms/ExpenseEditForm/ExpenseEditForm";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("title")} — Family Budget` };
 }
 
+// Як вкладка "Витрати" в застосунку: форма зверху, сьогоднішні записи внизу
 export default async function ExpensesPage() {
   const [t, tc, user, locale] = await Promise.all([
     getTranslations("expenses"),
@@ -34,83 +35,93 @@ export default async function ExpensesPage() {
   });
   const isAdmin = canManageSettings(user.role);
 
+  const today = getTodayIso();
+  // Записувати можна в поточний і минулий місяць, як у застосунку
+  const minDate = getPreviousPeriod(today).startDate;
+
   return (
     <main className={styles.main}>
-      <div className="container">
+      <div className={`container ${styles.content}`}>
         <PageHeader title={t("title")} />
 
-        <div className={styles.stack}>
-          <Section title={t("pickCategory")} defaultOpen>
-            {data.groups.length > 0 ? (
-              <CategoryPicker groups={data.groups} today={getTodayIso()} />
+        {data.groups.length > 0 ? (
+          <ExpenseForm groups={data.groups} today={today} minDate={minDate} />
+        ) : (
+          <p className={styles.empty}>
+            {t("noCategories")}{" "}
+            {isAdmin ? (
+              <Link href="/settings/categories" className={styles.link}>
+                {t("addInSettings")}
+              </Link>
             ) : (
-              <p className={styles.empty}>
-                {t("noCategories")}{" "}
-                {isAdmin ? (
-                  <Link href="/settings/categories" className={styles.link}>
-                    {t("addInSettings")}
-                  </Link>
-                ) : (
-                  t("askAdmin")
-                )}
-              </p>
+              t("askAdmin")
             )}
-          </Section>
+          </p>
+        )}
 
-          <Section
-            title={t("today")}
-            description={t("todayTotal", {
-              total: formatCurrency(data.dayTotal),
-            })}
-            defaultOpen
-          >
-            {data.expenses.length === 0 ? (
-              <p className={styles.empty}>{t("noExpenses")}</p>
-            ) : (
-              <ul>
-                {data.expenses.map((expense) => (
-                  <ItemRow
-                    key={expense.id}
-                    title={expense.categoryName}
-                    meta={`${formatCurrency(expense.amount)} · ${expense.authorName}, ${expense.time}`}
-                  >
-                    {expense.canEdit && (
-                      <ExpenseEditForm
-                        expense={expense}
-                        groups={data.groups}
-                        today={getTodayIso()}
-                        labels={{
-                          edit: t("editExpense"),
-                          amount: t("amount"),
-                          date: t("date"),
-                          category: t("category"),
-                          cancel: tc("cancel"),
-                          save: tc("save"),
-                        }}
-                      />
-                    )}
+        <section className={styles.today}>
+          <header className={styles.todayHeader}>
+            <h2 className={styles.todayTitle}>{t("today")}</h2>
+            <span className={styles.todayTotal}>
+              {t("todayTotal", {
+                total: formatCurrency(data.dayTotal, locale),
+              })}
+            </span>
+          </header>
 
-                    {expense.canDelete && (
-                      <IdForm
-                        action={deleteExpenseAction}
-                        id={expense.id}
-                        label={t("deleteExpense")}
-                        variant="danger"
-                        icon="trash"
-                        confirm={{
-                          title: t("deleteTitle"),
-                          text: `${expense.categoryName} · ${formatCurrency(expense.amount)}`,
-                          confirm: t("deleteConfirm"),
-                          cancel: tc("cancel"),
-                        }}
-                      />
-                    )}
-                  </ItemRow>
-                ))}
-              </ul>
-            )}
-          </Section>
-        </div>
+          {data.expenses.length === 0 ? (
+            <p className={styles.empty}>{t("noExpenses")}</p>
+          ) : (
+            <ul>
+              {data.expenses.map((expense) => (
+                <ExpenseRow
+                  key={expense.id}
+                  title={expense.categoryName}
+                  meta={[expense.time, expense.authorName, expense.comment]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  amount={formatCurrency(expense.amount, locale)}
+                  actions={
+                    <>
+                      {expense.canEdit && (
+                        <ExpenseEditForm
+                          expense={expense}
+                          groups={data.groups}
+                          today={today}
+                          labels={{
+                            edit: t("editExpense"),
+                            amount: t("amount"),
+                            date: t("date"),
+                            category: t("category"),
+                            cancel: tc("cancel"),
+                            save: tc("save"),
+                          }}
+                        />
+                      )}
+
+                      {expense.canDelete && (
+                        <IdForm
+                          action={deleteExpenseAction}
+                          id={expense.id}
+                          label={t("deleteExpense")}
+                          variant="danger"
+                          icon="trash"
+                          bare
+                          confirm={{
+                            title: t("deleteTitle"),
+                            text: `${expense.categoryName} · ${formatCurrency(expense.amount, locale)}`,
+                            confirm: t("deleteConfirm"),
+                            cancel: tc("cancel"),
+                          }}
+                        />
+                      )}
+                    </>
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </main>
   );

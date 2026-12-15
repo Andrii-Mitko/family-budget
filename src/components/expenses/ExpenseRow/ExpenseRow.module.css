@@ -1,0 +1,49 @@
+.row {
+  display: flex;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.info {
+  display: grid;
+  flex-grow: 1;
+  min-width: 0;
+  row-gap: 0.125rem;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  flex-shrink: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.negative {
+  color: var(--color-negative);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  column-gap: 0.25rem;
+}

@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { deleteIncomeEntryAction } from "@/actions/income";
+import ExpenseRow from "@/components/expenses/ExpenseRow/ExpenseRow";
 import IdForm from "@/components/forms/IdForm/IdForm";
 import IncomeEditForm from "@/components/forms/IncomeEditForm/IncomeEditForm";
-import ItemRow from "@/components/ui/ItemRow/ItemRow";
 import type { IncomeEntryRow } from "@/lib/data/income";
 import { formatCurrency } from "@/lib/format";
 
@@ -13,6 +13,7 @@ type IncomeListProps = {
   today: string;
 };
 
+// Записи доходів як рядки в застосунку: назва, автор і коментар, сума праворуч
 export default async function IncomeList({
   entries,
   locale,
@@ -36,31 +37,37 @@ export default async function IncomeList({
           : entry.authorName;
 
         return (
-          <ItemRow
+          <ExpenseRow
             key={entry.id}
             title={title}
-            meta={`${amount} · ${author}`}
-            comment={entry.comment}
-          >
-            {entry.canEdit && <IncomeEditForm entry={entry} today={today} />}
+            meta={[author, entry.comment].filter(Boolean).join(" · ")}
+            amount={amount}
+            negative={entry.carryover === "deficit"}
+            actions={
+              <>
+                {entry.canEdit && (
+                  <IncomeEditForm entry={entry} today={today} />
+                )}
 
-            {entry.canDelete && (
-              <IdForm
-                action={deleteIncomeEntryAction}
-                id={entry.id}
-                label={tc("delete")}
-                variant="danger"
-                icon="trash"
-                size="sm"
-                confirm={{
-                  title: t("deleteTitle"),
-                  text: `${title} · ${amount}`,
-                  confirm: tc("delete"),
-                  cancel: tc("cancel"),
-                }}
-              />
-            )}
-          </ItemRow>
+                {entry.canDelete && (
+                  <IdForm
+                    action={deleteIncomeEntryAction}
+                    id={entry.id}
+                    label={tc("delete")}
+                    variant="danger"
+                    icon="trash"
+                    bare
+                    confirm={{
+                      title: t("deleteTitle"),
+                      text: `${title} · ${amount}`,
+                      confirm: tc("delete"),
+                      cancel: tc("cancel"),
+                    }}
+                  />
+                )}
+              </>
+            }
+          />
         );
       })}
     </ul>

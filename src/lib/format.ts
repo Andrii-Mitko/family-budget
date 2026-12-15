@@ -40,3 +40,15 @@ export const formatDate = (
     // Дата календарна, UTC не зсуває день
     timeZone: "UTC",
   }).format(new Date(`${iso}T12:00:00Z`));
+
+// YYYY-MM-DD → "понеділок, 7 грудня" (uk) / "Monday, December 7" (en): підпис дня в списках
+export const formatDayLabel = (
+  iso: string,
+  locale: string = DEFAULT_LOCALE,
+): string =>
+  new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T12:00:00Z`));

@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import IncomeForm from "@/components/forms/IncomeForm/IncomeForm";
-import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
-import Section from "@/components/ui/Section/Section";
+import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import { getIntlLocale } from "@/i18n/server";
-import { getIncomeOverview, isNewIncome } from "@/lib/data/income";
-import { formatCurrency, getTodayIso } from "@/lib/format";
+import {
+  getIncomeOverview,
+  isNewIncome,
+  type IncomeEntryRow,
+} from "@/lib/data/income";
+import { formatCurrency, formatDayLabel, getTodayIso } from "@/lib/format";
+import { getPreviousPeriod } from "@/lib/period";
 import { requireUser } from "@/lib/session";
-
 import styles from "./page.module.css";
+
+type Day = { date: string; total: number; entries: IncomeEntryRow[] };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("income");
@@ -17,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("metaTitle")} — Family Budget` };
 }
 
+// Як вкладка "Доходи" в застосунку: форма зверху, увесь поточний місяць по днях
 export default async function IncomePage() {
   const [t, locale, user] = await Promise.all([
     getTranslations("income"),
@@ -26,38 +32,69 @@ export default async function IncomePage() {
   const overview = await getIncomeOverview(user);
 
   const today = getTodayIso();
-  const todayEntries = overview.entries.filter((entry) => entry.date === today);
-  const todayTotal = todayEntries
-    .filter(isNewIncome)
-    .reduce((sum, entry) => sum + entry.amount, 0);
+  const minDate = getPreviousPeriod(today).startDate;
+
+  // Записи вже відсортовані від нових днів до старих, тому однакові дні йдуть підряд
+  const days = overview.entries.reduce<Day[]>((result, entry) => {
+    const last = result.at(-1);
+    // Перенос видно у списку дня, але в підсумок він не входить
+    const amount = isNewIncome(entry) ? entry.amount : 0;
+
+    if (last?.date === entry.date) {
+      last.entries.push(entry);
+      last.total += amount;
+    } else {
+      result.push({ date: entry.date, total: amount, entries: [entry] });
+    }
+
+    return result;
+  }, []);
 
   return (
     <main className={styles.main}>
-      <div className="container">
+      <div className={`container ${styles.content}`}>
         <PageHeader title={t("title")} />
 
-        <div className={styles.grid}>
-          <Section title={t("addTitle")}>
-            <IncomeForm suggestions={overview.suggestions} today={today} />
-          </Section>
+        <IncomeForm
+          suggestions={overview.suggestions}
+          today={today}
+          minDate={minDate}
+        />
 
-          <Section
-            title={t("todayTitle")}
-            description={t("todayDescription", {
-              total: formatCurrency(todayTotal, locale),
-            })}
-          >
-            {todayEntries.length === 0 ? (
-              <p className={styles.empty}>{t("todayEmpty")}</p>
-            ) : (
-              <IncomeList
-                entries={todayEntries}
-                locale={locale}
-                today={today}
-              />
-            )}
-          </Section>
-        </div>
+        <section className={styles.month}>
+          <header className={styles.monthHeader}>
+            <h2 className={styles.monthTitle}>{t("thisMonth")}</h2>
+            <span className={styles.monthSummary}>
+              {t("monthSummary", {
+                count: overview.count,
+                total: formatCurrency(overview.total, locale),
+              })}
+            </span>
+          </header>
+
+          {days.length === 0 ? (
+            <p className={styles.empty}>{t("monthEmpty")}</p>
+          ) : (
+            days.map((day) => (
+              <section key={day.date} className={styles.day}>
+                <header className={styles.dayHeader}>
+                  <h3 className={styles.dayTitle}>
+                    {formatDayLabel(day.date, locale)}
+                  </h3>
+                  <span className={styles.dayTotal}>
+                    {formatCurrency(day.total, locale)}
+                  </span>
+                </header>
+
+                <IncomeList
+                  entries={day.entries}
+                  locale={locale}
+                  today={today}
+                />
+              </section>
+            ))
+          )}
+        </section>
       </div>
     </main>
   );
