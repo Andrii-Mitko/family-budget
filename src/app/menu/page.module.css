@@ -1,6 +1,6 @@
 .main {
-  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
-  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100vh - var(--nav-offset, 0px));
+  min-height: calc(100dvh - var(--nav-offset, 0px));
   padding-top: 1.5rem;
   padding-bottom: 2rem;
 }
@@ -51,5 +51,16 @@
 @media (hover: hover) {
   .profile:hover {
     background-color: var(--color-surface-secondary);
+  }
+}
+
+/* Від планшета — одна колонка по центру, як список налаштувань */
+@media (min-width: 768px) {
+  .main {
+    padding-top: 2rem;
+  }
+
+  .content {
+    max-width: 42rem;
   }
 }

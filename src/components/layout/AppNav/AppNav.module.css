@@ -1,0 +1,146 @@
+/* Телефон: панель знизу з 5 вкладками, як у застосунку */
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Назва потрібна лише у верхній панелі */
+.brand {
+  display: none;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  row-gap: 0.125rem;
+  min-width: 0;
+  min-height: var(--bottom-nav-height);
+
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration-line: none;
+
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.link[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-text);
+  }
+
+  .link[aria-current="page"]:hover {
+    color: var(--color-accent);
+  }
+}
+
+/* Планшет і комп'ютер: верхня панель — назва ліворуч, вкладки праворуч */
+@media (min-width: 768px) {
+  .nav {
+    top: 0;
+    bottom: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+    height: var(--top-nav-height);
+    padding: 0 max(1.5rem, calc((100vw - var(--container-width)) / 2 + 1.5rem));
+
+    background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
+    border-top: 0;
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    column-gap: 0.625rem;
+
+    font-size: var(--font-size-lg);
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .logo {
+    border-radius: var(--radius-sm);
+  }
+
+  /* На планшеті вистачає значка, назва з'являється від 1024px */
+  .brandText {
+    display: none;
+  }
+
+  .tabs {
+    display: flex;
+    column-gap: 0.25rem;
+  }
+
+  .link {
+    flex-direction: row;
+    column-gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-full);
+  }
+
+  .link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .link[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  }
+
+  .label {
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .link:hover {
+    background-color: var(--color-surface-secondary);
+  }
+}
+
+@media (min-width: 1024px) {
+  .brandText {
+    display: inline;
+  }
+}
+
+@media (min-width: 1200px) {
+  .nav {
+    padding: 0 max(2rem, calc((100vw - var(--container-width)) / 2 + 2rem));
+  }
+}

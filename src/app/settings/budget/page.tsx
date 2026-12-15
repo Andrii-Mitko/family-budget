@@ -10,6 +10,7 @@ import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
 import { formatCurrency } from "@/lib/format";
 import { canManageAdmins } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
+import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -61,30 +62,33 @@ export default async function BudgetPage() {
         back={{ href: "/menu", label: tc("backMenu") }}
       />
 
-      {sections.map((section) => (
-        <Card
-          key={section.type}
-          title={section.title}
-          description={section.description}
-        >
-          {section.items.length > 0 && (
-            <RowList>
-              {section.items.map((item) => (
-                <li key={item.id}>
-                  <BudgetItemSheet
-                    mode="edit"
-                    type={section.type}
-                    item={item}
-                    locale={locale}
-                  />
-                </li>
-              ))}
-            </RowList>
-          )}
+      {/* Від 1024px — доходи й витрати поруч */}
+      <div className={styles.columns}>
+        {sections.map((section) => (
+          <Card
+            key={section.type}
+            title={section.title}
+            description={section.description}
+          >
+            {section.items.length > 0 && (
+              <RowList>
+                {section.items.map((item) => (
+                  <li key={item.id}>
+                    <BudgetItemSheet
+                      mode="edit"
+                      type={section.type}
+                      item={item}
+                      locale={locale}
+                    />
+                  </li>
+                ))}
+              </RowList>
+            )}
 
-          <BudgetItemSheet mode="add" type={section.type} locale={locale} />
-        </Card>
-      ))}
+            <BudgetItemSheet mode="add" type={section.type} locale={locale} />
+          </Card>
+        ))}
+      </div>
     </>
   );
 }

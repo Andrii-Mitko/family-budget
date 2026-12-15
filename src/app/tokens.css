@@ -56,7 +56,8 @@
   --page-padding: 1rem;
 
   --bottom-nav-height: 4rem;
-  --bottom-nav-offset: 0px;
+  --top-nav-height: 4rem;
+  --nav-offset: 0px;
 
   /* Radius */
   --radius-sm: 6px;

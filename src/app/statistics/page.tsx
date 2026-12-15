@@ -257,120 +257,129 @@ export default async function StatisticsPage({
           back={{ href: "/", label: tc("backHome") }}
         />
 
-        <ZoneSwitch
-          zone={zone}
-          items={[
-            {
-              zone: "expenses",
-              label: t("zoneExpenses"),
-              href: zoneHref("expenses"),
-            },
-            {
-              zone: "income",
-              label: t("zoneIncome"),
-              href: zoneHref("income"),
-            },
-          ]}
-        />
+        {/* Від 1024px — вибір і підсумок ліворуч, графіки праворуч */}
+        <div className={styles.columns}>
+          <div className={styles.controls}>
+            <ZoneSwitch
+              zone={zone}
+              items={[
+                {
+                  zone: "expenses",
+                  label: t("zoneExpenses"),
+                  href: zoneHref("expenses"),
+                },
+                {
+                  zone: "income",
+                  label: t("zoneIncome"),
+                  href: zoneHref("income"),
+                },
+              ]}
+            />
 
-        <PeriodPicker
-          period={period}
-          currentMonth={toMonthKey(today)}
-          baseParams={withoutPeriod(params)}
-          labels={{
-            periods: {
-              month: t("periods.month"),
-              quarter: t("periods.quarter"),
-              halfYear: t("periods.halfYear"),
-              year: t("periods.year"),
-              custom: t("periods.custom"),
-            },
-            previous: t("previousPeriod"),
-            next: t("nextPeriod"),
-            from: tf("from"),
-            to: tf("to"),
-            show: t("showPeriod"),
-            monthNames: toStringList(t.raw("monthNames")),
-          }}
-        />
+            <PeriodPicker
+              period={period}
+              currentMonth={toMonthKey(today)}
+              baseParams={withoutPeriod(params)}
+              labels={{
+                periods: {
+                  month: t("periods.month"),
+                  quarter: t("periods.quarter"),
+                  halfYear: t("periods.halfYear"),
+                  year: t("periods.year"),
+                  custom: t("periods.custom"),
+                },
+                previous: t("previousPeriod"),
+                next: t("nextPeriod"),
+                from: tf("from"),
+                to: tf("to"),
+                show: t("showPeriod"),
+                monthNames: toStringList(t.raw("monthNames")),
+              }}
+            />
 
-        <StatsSummary
-          tone={tone}
-          label={`${isExpenses ? t("spent") : t("received")}${
-            tags.length > 0 ? ` (${t("filtered")})` : ""
-          }`}
-          total={money(stats.total)}
-          meta={`${formatDate(range.from, intlLocale)} – ${formatDate(range.to, intlLocale)} · ${t("recordsCount", { count: stats.count })}`}
-          average={
-            average === undefined
-              ? undefined
-              : t("average", { amount: money(average) })
-          }
-          balance={
-            hasNoFilters
-              ? {
-                  otherLabel: isExpenses
-                    ? t("incomeShort")
-                    : t("expensesShort"),
-                  otherAmount: money(
-                    isExpenses ? income.total : expenses.total,
-                  ),
-                  label: balance >= 0 ? t("balance") : t("overspend"),
-                  amount: money(Math.abs(balance)),
-                  isPositive: balance >= 0,
-                }
-              : undefined
-          }
-        />
+            <StatsSummary
+              tone={tone}
+              label={`${isExpenses ? t("spent") : t("received")}${
+                tags.length > 0 ? ` (${t("filtered")})` : ""
+              }`}
+              total={money(stats.total)}
+              meta={`${formatDate(range.from, intlLocale)} – ${formatDate(range.to, intlLocale)} · ${t("recordsCount", { count: stats.count })}`}
+              average={
+                average === undefined
+                  ? undefined
+                  : t("average", { amount: money(average) })
+              }
+              balance={
+                hasNoFilters
+                  ? {
+                      otherLabel: isExpenses
+                        ? t("incomeShort")
+                        : t("expensesShort"),
+                      otherAmount: money(
+                        isExpenses ? income.total : expenses.total,
+                      ),
+                      label: balance >= 0 ? t("balance") : t("overspend"),
+                      amount: money(Math.abs(balance)),
+                      isPositive: balance >= 0,
+                    }
+                  : undefined
+              }
+            />
 
-        <FilterBar
-          label={isExpenses ? t("expenseFilter") : t("incomeFilter")}
-          closeLabel={tc("close")}
-          removeLabel={(name) => t("removeFilter", { name })}
-          tags={tags}
-          form={filterForm}
-        />
+            <FilterBar
+              label={isExpenses ? t("expenseFilter") : t("incomeFilter")}
+              closeLabel={tc("close")}
+              removeLabel={(name) => t("removeFilter", { name })}
+              tags={tags}
+              form={filterForm}
+            />
+          </div>
 
-        {stats.count === 0 ? (
-          <p className={styles.empty}>
-            {isExpenses ? t("emptyExpenses") : t("emptyIncome")}
-          </p>
-        ) : (
-          <div className={styles.cards}>
-            <Card
-              title={isExpenses ? t("whereMoneyWent") : t("whereMoneyCame")}
-              description={isExpenses ? t("tapGroup") : undefined}
-            >
-              <BreakdownList
-                rows={rows}
-                total={stats.total}
-                formatAmount={money}
-              />
-            </Card>
+          <div>
+            {stats.count === 0 ? (
+              <p className={styles.empty}>
+                {isExpenses ? t("emptyExpenses") : t("emptyIncome")}
+              </p>
+            ) : (
+              <div className={styles.cards}>
+                <Card
+                  title={isExpenses ? t("whereMoneyWent") : t("whereMoneyCame")}
+                  description={isExpenses ? t("tapGroup") : undefined}
+                >
+                  <BreakdownList
+                    rows={rows}
+                    total={stats.total}
+                    formatAmount={money}
+                  />
+                </Card>
 
-            {stats.months.length > 1 && (
-              <Card title={t("byMonth")}>
-                <MonthColumns
-                  tone={tone}
-                  legend={t("averageLine", { amount: money(monthAverage) })}
-                  columns={stats.months.map((row) => {
-                    const [year, month] = row.id.split("-");
-                    const short = monthsShort[Number(month) - 1] ?? row.id;
+                {stats.months.length > 1 && (
+                  <Card title={t("byMonth")}>
+                    <MonthColumns
+                      tone={tone}
+                      legend={t("averageLine", { amount: money(monthAverage) })}
+                      columns={stats.months.map((row) => {
+                        const [year, month] = row.id.split("-");
+                        const short = monthsShort[Number(month) - 1] ?? row.id;
 
-                    return {
-                      id: row.id,
-                      label: row.label,
-                      short: spansYears ? `${short} ${year.slice(2)}` : short,
-                      amount: row.amount,
-                      amountText: money(row.amount),
-                      meta: row.meta,
-                    };
-                  })}
-                />
-              </Card>
+                        return {
+                          id: row.id,
+                          label: row.label,
+                          short: spansYears
+                            ? `${short} ${year.slice(2)}`
+                            : short,
+                          amount: row.amount,
+                          amountText: money(row.amount),
+                          meta: row.meta,
+                        };
+                      })}
+                    />
+                  </Card>
+                )}
+              </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </main>
   );

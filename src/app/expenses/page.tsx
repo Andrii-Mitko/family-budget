@@ -44,84 +44,93 @@ export default async function ExpensesPage() {
       <div className={`container ${styles.content}`}>
         <PageHeader title={t("title")} />
 
-        {data.groups.length > 0 ? (
-          <ExpenseForm groups={data.groups} today={today} minDate={minDate} />
-        ) : (
-          <p className={styles.empty}>
-            {t("noCategories")}{" "}
-            {isAdmin ? (
-              <Link href="/settings/categories" className={styles.link}>
-                {t("addInSettings")}
-              </Link>
+        {/* Від 1024px — форма ліворуч, сьогоднішні записи праворуч */}
+        <div className={styles.columns}>
+          <div className={styles.form}>
+            {data.groups.length > 0 ? (
+              <ExpenseForm
+                groups={data.groups}
+                today={today}
+                minDate={minDate}
+              />
             ) : (
-              t("askAdmin")
+              <p className={styles.empty}>
+                {t("noCategories")}{" "}
+                {isAdmin ? (
+                  <Link href="/settings/categories" className={styles.link}>
+                    {t("addInSettings")}
+                  </Link>
+                ) : (
+                  t("askAdmin")
+                )}
+              </p>
             )}
-          </p>
-        )}
+          </div>
 
-        <section className={styles.today}>
-          <header className={styles.todayHeader}>
-            <h2 className={styles.todayTitle}>{t("today")}</h2>
-            <span className={styles.todayTotal}>
-              {t("todayTotal", {
-                total: formatCurrency(data.dayTotal, locale),
-              })}
-            </span>
-          </header>
+          <section className={styles.today}>
+            <header className={styles.todayHeader}>
+              <h2 className={styles.todayTitle}>{t("today")}</h2>
+              <span className={styles.todayTotal}>
+                {t("todayTotal", {
+                  total: formatCurrency(data.dayTotal, locale),
+                })}
+              </span>
+            </header>
 
-          {data.expenses.length === 0 ? (
-            <p className={styles.empty}>{t("noExpenses")}</p>
-          ) : (
-            <ul>
-              {data.expenses.map((expense) => (
-                <ExpenseRow
-                  key={expense.id}
-                  title={expense.categoryName}
-                  meta={[expense.time, expense.authorName, expense.comment]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  amount={formatCurrency(expense.amount, locale)}
-                  actions={
-                    <>
-                      {expense.canEdit && (
-                        <ExpenseEditForm
-                          expense={expense}
-                          groups={data.groups}
-                          today={today}
-                          labels={{
-                            edit: t("editExpense"),
-                            amount: t("amount"),
-                            date: t("date"),
-                            category: t("category"),
-                            cancel: tc("cancel"),
-                            save: tc("save"),
-                          }}
-                        />
-                      )}
+            {data.expenses.length === 0 ? (
+              <p className={styles.empty}>{t("noExpenses")}</p>
+            ) : (
+              <ul>
+                {data.expenses.map((expense) => (
+                  <ExpenseRow
+                    key={expense.id}
+                    title={expense.categoryName}
+                    meta={[expense.time, expense.authorName, expense.comment]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    amount={formatCurrency(expense.amount, locale)}
+                    actions={
+                      <>
+                        {expense.canEdit && (
+                          <ExpenseEditForm
+                            expense={expense}
+                            groups={data.groups}
+                            today={today}
+                            labels={{
+                              edit: t("editExpense"),
+                              amount: t("amount"),
+                              date: t("date"),
+                              category: t("category"),
+                              cancel: tc("cancel"),
+                              save: tc("save"),
+                            }}
+                          />
+                        )}
 
-                      {expense.canDelete && (
-                        <IdForm
-                          action={deleteExpenseAction}
-                          id={expense.id}
-                          label={t("deleteExpense")}
-                          variant="danger"
-                          icon="trash"
-                          bare
-                          confirm={{
-                            title: t("deleteTitle"),
-                            text: `${expense.categoryName} · ${formatCurrency(expense.amount, locale)}`,
-                            confirm: t("deleteConfirm"),
-                            cancel: tc("cancel"),
-                          }}
-                        />
-                      )}
-                    </>
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </section>
+                        {expense.canDelete && (
+                          <IdForm
+                            action={deleteExpenseAction}
+                            id={expense.id}
+                            label={t("deleteExpense")}
+                            variant="danger"
+                            icon="trash"
+                            bare
+                            confirm={{
+                              title: t("deleteTitle"),
+                              text: `${expense.categoryName} · ${formatCurrency(expense.amount, locale)}`,
+                              confirm: t("deleteConfirm"),
+                              cancel: tc("cancel"),
+                            }}
+                          />
+                        )}
+                      </>
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );

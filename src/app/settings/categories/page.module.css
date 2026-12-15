@@ -45,3 +45,22 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
+
+.groups {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Розділи різної висоти: колонки, як у газеті, без порожніх проміжків */
+@media (min-width: 1024px) {
+  .groups {
+    display: block;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  .groups > * {
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
+  }
+}

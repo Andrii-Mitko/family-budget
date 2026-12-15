@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,7 +12,7 @@ import {
   Menu,
   type LucideIcon,
 } from "lucide-react";
-import styles from "./BottomNav.module.css";
+import styles from "./AppNav.module.css";
 
 type NavItem = {
   href: string;
@@ -42,7 +43,8 @@ const isActive = (pathname: string, item: NavItem): boolean =>
   (item.href === "/" ? pathname === "/" : isInside(pathname, item.href)) ||
   (item.also ?? []).some((route) => isInside(pathname, route));
 
-export default function BottomNav() {
+// На телефоні — панель знизу, як у застосунку; від 768px — верхня панель з назвою
+export default function AppNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
@@ -52,24 +54,37 @@ export default function BottomNav() {
   }
 
   return (
-    // data-bottom-nav вмикає відступ у globals.css
-    <nav className={styles.nav} aria-label={t("label")} data-bottom-nav>
-      {items.map((item) => {
-        const Icon = item.icon;
-        const active = isActive(pathname, item);
+    // data-app-nav вмикає відступ для панелі в globals.css
+    <nav className={styles.nav} aria-label={t("label")} data-app-nav>
+      <Link href="/" className={styles.brand} aria-label="Family Budget">
+        <Image
+          src="/icon-192.png"
+          alt=""
+          width={28}
+          height={28}
+          className={styles.logo}
+        />
+        <span className={styles.brandText}>Family Budget</span>
+      </Link>
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={styles.link}
-            aria-current={active ? "page" : undefined}
-          >
-            <Icon size={24} aria-hidden="true" />
-            <span className={styles.label}>{t(item.key)}</span>
-          </Link>
-        );
-      })}
+      <div className={styles.tabs}>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = isActive(pathname, item);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={styles.link}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon size={24} aria-hidden="true" />
+              <span className={styles.label}>{t(item.key)}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

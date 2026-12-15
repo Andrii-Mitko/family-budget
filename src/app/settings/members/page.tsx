@@ -50,93 +50,102 @@ export default async function MembersPage() {
         back={{ href: "/menu", label: tc("backMenu") }}
       />
 
-      {/* Нові заявки першими: їх треба розглянути */}
-      {pending.length > 0 && (
-        <Card title={t("requests")}>
-          <RowList>
-            {pending.map((member) => (
-              <li key={member.id} className={styles.row}>
-                <span className={styles.name}>{member.displayName}</span>
+      {/* Від 1024px — учасники ліворуч, запрошення праворуч */}
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          {/* Нові заявки першими: їх треба розглянути */}
+          {pending.length > 0 && (
+            <Card title={t("requests")}>
+              <RowList>
+                {pending.map((member) => (
+                  <li key={member.id} className={styles.row}>
+                    <span className={styles.name}>{member.displayName}</span>
 
-                <div className={styles.buttons}>
-                  <IdForm
-                    action={rejectMemberAction}
-                    id={member.id}
-                    label={t("reject")}
-                    variant="secondary"
-                    confirm={{
-                      title: t("rejectTitle"),
-                      text: member.displayName,
-                      confirm: t("reject"),
-                      cancel: tc("cancel"),
-                    }}
-                  />
-                  <IdForm
-                    action={approveMemberAction}
-                    id={member.id}
-                    label={t("approve")}
-                    variant="primary"
-                  />
-                </div>
-              </li>
-            ))}
-          </RowList>
-        </Card>
-      )}
-
-      <Card title={t("members")}>
-        <RowList>
-          {active.map((member) => (
-            <li key={member.id} className={styles.row}>
-              <div className={styles.info}>
-                <span className={styles.name}>{member.displayName}</span>
-                <span className={styles.role}>{t(`roles.${member.role}`)}</span>
-              </div>
-
-              {isOwner && member.role !== "owner" && (
-                <IdForm
-                  action={setMemberRoleAction}
-                  id={member.id}
-                  hidden={{
-                    role: member.role === "admin" ? "member" : "admin",
-                  }}
-                  label={
-                    member.role === "admin" ? t("revokeRights") : t("makeAdmin")
-                  }
-                />
-              )}
-            </li>
-          ))}
-        </RowList>
-      </Card>
-
-      {code && (
-        <Card title={t("inviteTitle")} description={t("invite.hint")}>
-          <p className={styles.code}>{code}</p>
-
-          <ShareCodeButton
-            message={t("invite.shareMessage", { code })}
-            shareLabel={t("invite.share")}
-            copiedLabel={t("invite.copied")}
-          />
-
-          {isOwner && (
-            <div className={styles.regenerate}>
-              <IdForm
-                action={regenerateInviteCodeAction}
-                id="invite"
-                label={t("regenerateCode")}
-                confirm={{
-                  title: t("invite.regenerateTitle"),
-                  text: t("invite.regenerateText"),
-                  confirm: t("invite.regenerate"),
-                  cancel: tc("cancel"),
-                }}
-              />
-            </div>
+                    <div className={styles.buttons}>
+                      <IdForm
+                        action={rejectMemberAction}
+                        id={member.id}
+                        label={t("reject")}
+                        variant="secondary"
+                        confirm={{
+                          title: t("rejectTitle"),
+                          text: member.displayName,
+                          confirm: t("reject"),
+                          cancel: tc("cancel"),
+                        }}
+                      />
+                      <IdForm
+                        action={approveMemberAction}
+                        id={member.id}
+                        label={t("approve")}
+                        variant="primary"
+                      />
+                    </div>
+                  </li>
+                ))}
+              </RowList>
+            </Card>
           )}
-        </Card>
-      )}
+
+          <Card title={t("members")}>
+            <RowList>
+              {active.map((member) => (
+                <li key={member.id} className={styles.row}>
+                  <div className={styles.info}>
+                    <span className={styles.name}>{member.displayName}</span>
+                    <span className={styles.role}>
+                      {t(`roles.${member.role}`)}
+                    </span>
+                  </div>
+
+                  {isOwner && member.role !== "owner" && (
+                    <IdForm
+                      action={setMemberRoleAction}
+                      id={member.id}
+                      hidden={{
+                        role: member.role === "admin" ? "member" : "admin",
+                      }}
+                      label={
+                        member.role === "admin"
+                          ? t("revokeRights")
+                          : t("makeAdmin")
+                      }
+                    />
+                  )}
+                </li>
+              ))}
+            </RowList>
+          </Card>
+        </div>
+
+        {code && (
+          <Card title={t("inviteTitle")} description={t("invite.hint")}>
+            <p className={styles.code}>{code}</p>
+
+            <ShareCodeButton
+              message={t("invite.shareMessage", { code })}
+              shareLabel={t("invite.share")}
+              copiedLabel={t("invite.copied")}
+            />
+
+            {isOwner && (
+              <div className={styles.regenerate}>
+                <IdForm
+                  action={regenerateInviteCodeAction}
+                  id="invite"
+                  label={t("regenerateCode")}
+                  confirm={{
+                    title: t("invite.regenerateTitle"),
+                    text: t("invite.regenerateText"),
+                    confirm: t("invite.regenerate"),
+                    cancel: tc("cancel"),
+                  }}
+                />
+              </div>
+            )}
+          </Card>
+        )}
+      </div>
     </>
   );
 }

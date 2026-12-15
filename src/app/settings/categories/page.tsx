@@ -66,45 +66,48 @@ export default async function CategoriesPage() {
 
       {groups.length === 0 && <p className={styles.empty}>{t("noGroups")}</p>}
 
-      {groups.map((group) => (
-        <div
-          key={group.id}
-          className={group.isHidden ? styles.hiddenCard : undefined}
-        >
-          <Card>
-            <RowList>
-              <li>
-                {group.isHidden ? (
-                  renderHidden(
-                    `${group.icon ? `${group.icon} ` : ""}${group.name}`,
-                    restoreGroupAction,
-                    group.id,
-                    true,
-                  )
-                ) : (
-                  <GroupSheet group={group} />
-                )}
-              </li>
-
-              {group.categories.map((category) => (
-                <li key={category.id}>
-                  {category.isHidden ? (
+      {/* Від 1024px — розділи у дві колонки */}
+      <div className={styles.groups}>
+        {groups.map((group) => (
+          <div
+            key={group.id}
+            className={group.isHidden ? styles.hiddenCard : undefined}
+          >
+            <Card>
+              <RowList>
+                <li>
+                  {group.isHidden ? (
                     renderHidden(
-                      category.name,
-                      restoreCategoryAction,
-                      category.id,
+                      `${group.icon ? `${group.icon} ` : ""}${group.name}`,
+                      restoreGroupAction,
+                      group.id,
+                      true,
                     )
                   ) : (
-                    <CategorySheet group={group} category={category} />
+                    <GroupSheet group={group} />
                   )}
                 </li>
-              ))}
-            </RowList>
 
-            {!group.isHidden && <CategorySheet group={group} />}
-          </Card>
-        </div>
-      ))}
+                {group.categories.map((category) => (
+                  <li key={category.id}>
+                    {category.isHidden ? (
+                      renderHidden(
+                        category.name,
+                        restoreCategoryAction,
+                        category.id,
+                      )
+                    ) : (
+                      <CategorySheet group={group} category={category} />
+                    )}
+                  </li>
+                ))}
+              </RowList>
+
+              {!group.isHidden && <CategorySheet group={group} />}
+            </Card>
+          </div>
+        ))}
+      </div>
     </>
   );
 }

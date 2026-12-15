@@ -1,41 +1,8 @@
 .main {
-  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
-  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100vh - var(--nav-offset, 0px));
+  min-height: calc(100dvh - var(--nav-offset, 0px));
   padding-top: 1.5rem;
   padding-bottom: 2rem;
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
-  padding: 0.625rem 1rem;
-
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  text-decoration-line: none;
-
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-
-  transition:
-    color var(--transition-fast),
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.title {
-  margin-bottom: 0.5rem;
-  font-size: var(--font-size-2xl);
-
-  color: var(--color-accent);
-  background-image: var(--gradient-accent);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .lead {
@@ -79,8 +46,8 @@
 }
 
 .card {
-  /* Щоб якір не прилипав до верху екрана */
-  scroll-margin-top: 1rem;
+  /* Щоб якір не ховався під верхньою панеллю */
+  scroll-margin-top: calc(var(--nav-offset) + 1rem);
   padding: 1.25rem;
 
   background-color: var(--color-surface);
@@ -144,10 +111,6 @@
     padding-top: 2.5rem;
   }
 
-  .title {
-    font-size: var(--font-size-3xl);
-  }
-
   .tocList {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 2rem;
@@ -155,5 +118,19 @@
 
   .card {
     padding: 1.75rem;
+  }
+}
+
+/* Комп'ютер: розділи інструкції у дві колонки */
+@media (min-width: 1024px) {
+  .sections {
+    display: block;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  .card {
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
   }
 }

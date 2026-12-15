@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { zakon } from "./fonts";
-import BottomNav from "@/components/layout/BottomNav/BottomNav";
+import AppNav from "@/components/layout/AppNav/AppNav";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -74,8 +74,8 @@ export default async function RootLayout({
         />
         <ServiceWorkerRegistration />
         <NextIntlClientProvider>
+          <AppNav />
           {children}
-          <BottomNav />
         </NextIntlClientProvider>
       </body>
     </html>

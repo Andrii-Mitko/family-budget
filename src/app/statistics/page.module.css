@@ -1,6 +1,6 @@
 .main {
-  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
-  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100vh - var(--nav-offset, 0px));
+  min-height: calc(100dvh - var(--nav-offset, 0px));
   padding-top: 1.5rem;
   padding-bottom: 2rem;
 }
@@ -8,6 +8,13 @@
 .content {
   display: grid;
   row-gap: 1rem;
+}
+
+.columns,
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
 }
 
 .cards {
@@ -21,4 +28,35 @@
   font-size: var(--font-size-base);
   text-align: center;
   color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: 2rem;
+  }
+
+  .content {
+    max-width: 42rem;
+  }
+}
+
+/* Комп'ютер: вибір періоду й підсумок ліворуч лишаються на місці */
+@media (min-width: 1024px) {
+  .content {
+    max-width: var(--container-width);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+
+/* Закріплюємо колонку лише там, де вона вміщується на екрані по висоті */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .controls {
+    position: sticky;
+    top: calc(var(--nav-offset) + 1rem);
+  }
 }

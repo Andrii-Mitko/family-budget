@@ -105,11 +105,20 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body:has([data-bottom-nav]) {
-  --bottom-nav-offset: calc(
+/* Місце під панель навігації: на телефоні знизу, від 768px — зверху */
+body:has([data-app-nav]) {
+  --nav-offset: calc(
     var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px)
   );
-  padding-bottom: var(--bottom-nav-offset);
+  padding-bottom: var(--nav-offset);
+}
+
+@media (min-width: 768px) {
+  body:has([data-app-nav]) {
+    --nav-offset: var(--top-nav-height);
+    padding-top: var(--nav-offset);
+    padding-bottom: 0;
+  }
 }
 
 h1,

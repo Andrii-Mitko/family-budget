@@ -55,46 +55,51 @@ export default async function IncomePage() {
       <div className={`container ${styles.content}`}>
         <PageHeader title={t("title")} />
 
-        <IncomeForm
-          suggestions={overview.suggestions}
-          today={today}
-          minDate={minDate}
-        />
+        {/* Від 1024px — форма ліворуч, місяць праворуч */}
+        <div className={styles.columns}>
+          <div className={styles.form}>
+            <IncomeForm
+              suggestions={overview.suggestions}
+              today={today}
+              minDate={minDate}
+            />
+          </div>
 
-        <section className={styles.month}>
-          <header className={styles.monthHeader}>
-            <h2 className={styles.monthTitle}>{t("thisMonth")}</h2>
-            <span className={styles.monthSummary}>
-              {t("monthSummary", {
-                count: overview.count,
-                total: formatCurrency(overview.total, locale),
-              })}
-            </span>
-          </header>
+          <section className={styles.month}>
+            <header className={styles.monthHeader}>
+              <h2 className={styles.monthTitle}>{t("thisMonth")}</h2>
+              <span className={styles.monthSummary}>
+                {t("monthSummary", {
+                  count: overview.count,
+                  total: formatCurrency(overview.total, locale),
+                })}
+              </span>
+            </header>
 
-          {days.length === 0 ? (
-            <p className={styles.empty}>{t("monthEmpty")}</p>
-          ) : (
-            days.map((day) => (
-              <section key={day.date} className={styles.day}>
-                <header className={styles.dayHeader}>
-                  <h3 className={styles.dayTitle}>
-                    {formatDayLabel(day.date, locale)}
-                  </h3>
-                  <span className={styles.dayTotal}>
-                    {formatCurrency(day.total, locale)}
-                  </span>
-                </header>
+            {days.length === 0 ? (
+              <p className={styles.empty}>{t("monthEmpty")}</p>
+            ) : (
+              days.map((day) => (
+                <section key={day.date} className={styles.day}>
+                  <header className={styles.dayHeader}>
+                    <h3 className={styles.dayTitle}>
+                      {formatDayLabel(day.date, locale)}
+                    </h3>
+                    <span className={styles.dayTotal}>
+                      {formatCurrency(day.total, locale)}
+                    </span>
+                  </header>
 
-                <IncomeList
-                  entries={day.entries}
-                  locale={locale}
-                  today={today}
-                />
-              </section>
-            ))
-          )}
-        </section>
+                  <IncomeList
+                    entries={day.entries}
+                    locale={locale}
+                    today={today}
+                  />
+                </section>
+              ))
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );

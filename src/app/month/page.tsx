@@ -65,53 +65,62 @@ export default async function MonthPage({ searchParams }: MonthPageProps) {
 
   return (
     <main className={styles.main}>
-      <div className="container">
+      <div className={`container ${styles.content}`}>
         <PageHeader title={t("metaTitle")} />
 
-        <section className={styles.summary}>
-          <div className={styles.summaryContent}>
-            <MonthSwitcher
-              basePath="/month"
-              month={month}
-              currentMonth={toMonthKey(today)}
-              label={data.monthLabel}
-              labels={{
-                prevMonth: t("prevMonth"),
-                nextMonth: t("nextMonth"),
-                prevYear: t("prevYear"),
-                nextYear: t("nextYear"),
-                currentMonth: t("currentMonth"),
-              }}
-            />
+        {/* Від 1024px — підсумок ліворуч, дні праворуч */}
+        <div className={styles.columns}>
+          <div className={styles.aside}>
+            <section className={styles.summary}>
+              <div className={styles.summaryContent}>
+                <MonthSwitcher
+                  basePath="/month"
+                  month={month}
+                  currentMonth={toMonthKey(today)}
+                  label={data.monthLabel}
+                  labels={{
+                    prevMonth: t("prevMonth"),
+                    nextMonth: t("nextMonth"),
+                    prevYear: t("prevYear"),
+                    nextYear: t("nextYear"),
+                    currentMonth: t("currentMonth"),
+                  }}
+                />
 
-            <p className={styles.sum}>
-              {formatCurrency(data.monthTotal, locale)}
-            </p>
+                <p className={styles.sum}>
+                  {formatCurrency(data.monthTotal, locale)}
+                </p>
 
-            <p className={styles.count}>{t("count", { count: data.count })}</p>
+                <p className={styles.count}>
+                  {t("count", { count: data.count })}
+                </p>
+              </div>
+
+              <div className={styles.summaryDecoration} aria-hidden="true" />
+            </section>
+
+            {readOnlyNote && <p className={styles.readOnly}>{readOnlyNote}</p>}
           </div>
 
-          <div className={styles.summaryDecoration} aria-hidden="true" />
-        </section>
-
-        {readOnlyNote && <p className={styles.readOnly}>{readOnlyNote}</p>}
-
-        {data.days.length === 0 ? (
-          <p className={styles.empty}>{t("empty")}</p>
-        ) : (
-          <div className={styles.days}>
-            {data.days.map((day) => (
-              <DayGroup
-                key={day.date}
-                day={day}
-                groups={data.groups}
-                today={today}
-                locale={locale}
-                labels={labels}
-              />
-            ))}
+          <div>
+            {data.days.length === 0 ? (
+              <p className={styles.empty}>{t("empty")}</p>
+            ) : (
+              <div className={styles.days}>
+                {data.days.map((day) => (
+                  <DayGroup
+                    key={day.date}
+                    day={day}
+                    groups={data.groups}
+                    today={today}
+                    locale={locale}
+                    labels={labels}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </main>
   );

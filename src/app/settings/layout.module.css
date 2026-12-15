@@ -1,6 +1,6 @@
 .main {
-  min-height: calc(100vh - var(--bottom-nav-offset, 0px));
-  min-height: calc(100dvh - var(--bottom-nav-offset, 0px));
+  min-height: calc(100vh - var(--nav-offset, 0px));
+  min-height: calc(100dvh - var(--nav-offset, 0px));
   padding-top: 1.5rem;
   padding-bottom: 2rem;
 }
@@ -9,4 +9,22 @@
   display: grid;
   align-content: start;
   row-gap: 1rem;
+}
+
+/* Планшет: одна колонка по центру */
+@media (min-width: 768px) {
+  .main {
+    padding-top: 2rem;
+  }
+
+  .content {
+    max-width: 42rem;
+  }
+}
+
+/* Комп'ютер: сторінки самі ділять місце на колонки */
+@media (min-width: 1024px) {
+  .content {
+    max-width: var(--container-width);
+  }
 }

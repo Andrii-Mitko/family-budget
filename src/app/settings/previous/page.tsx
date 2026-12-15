@@ -69,26 +69,28 @@ export default async function PreviousMonthPage() {
 
       <p className={styles.hint}>{t("previousHint", { month })}</p>
 
-      {sections.map((section) => (
-        <Card key={section.type} title={section.title}>
-          {section.items.length === 0 ? (
-            <p className={styles.none}>{tc("none")}</p>
-          ) : (
-            <RowList>
-              {section.items.map((item) => (
-                <li key={item.id}>
-                  <BudgetItemSheet
-                    mode="previous"
-                    type={section.type}
-                    item={item}
-                    locale={locale}
-                  />
-                </li>
-              ))}
-            </RowList>
-          )}
-        </Card>
-      ))}
+      <div className={styles.columns}>
+        {sections.map((section) => (
+          <Card key={section.type} title={section.title}>
+            {section.items.length === 0 ? (
+              <p className={styles.none}>{tc("none")}</p>
+            ) : (
+              <RowList>
+                {section.items.map((item) => (
+                  <li key={item.id}>
+                    <BudgetItemSheet
+                      mode="previous"
+                      type={section.type}
+                      item={item}
+                      locale={locale}
+                    />
+                  </li>
+                ))}
+              </RowList>
+            )}
+          </Card>
+        ))}
+      </div>
     </>
   );
 }

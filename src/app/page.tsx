@@ -50,50 +50,59 @@ export default async function Home() {
           </h1>
         </div>
 
-        <BalanceCard
-          label={isLimitView ? t("dailyLimit") : t("remainingLabel", { date })}
-          amount={isLimitView ? overview.dailyLimit : overview.remaining}
-          locale={locale}
-          description={
-            isLimitView
-              ? t("remaining", { remaining, date })
-              : t("limitDescription", { amount: limit })
-          }
-          action={<ViewSwitch next={isLimitView ? "remaining" : "limit"} />}
-        />
+        {/* Від 1024px — дві колонки: баланс ліворуч, дії праворуч */}
+        <div className={styles.columns}>
+          <div className={styles.column}>
+            <BalanceCard
+              label={
+                isLimitView ? t("dailyLimit") : t("remainingLabel", { date })
+              }
+              amount={isLimitView ? overview.dailyLimit : overview.remaining}
+              locale={locale}
+              description={
+                isLimitView
+                  ? t("remaining", { remaining, date })
+                  : t("limitDescription", { amount: limit })
+              }
+              action={<ViewSwitch next={isLimitView ? "remaining" : "limit"} />}
+            />
 
-        {pendingCount > 0 && (
-          <Link href="/settings/members" className={styles.requests}>
-            <span className={styles.requestsTitle}>
-              {t("newRequests", { count: pendingCount })}
-            </span>
-            <span className={styles.requestsText}>{t("tapToView")}</span>
-          </Link>
-        )}
+            {pendingCount > 0 && (
+              <Link href="/settings/members" className={styles.requests}>
+                <span className={styles.requestsTitle}>
+                  {t("newRequests", { count: pendingCount })}
+                </span>
+                <span className={styles.requestsText}>{t("tapToView")}</span>
+              </Link>
+            )}
+          </div>
 
-        <ActionList label={t("navigation")}>
-          <ActionRow
-            href="/expenses"
-            title={t("actions.expense.title")}
-            description={t("actions.expense.description")}
-            icon={ShoppingCart}
-            tint="var(--color-accent)"
-          />
-          <ActionRow
-            href="/income"
-            title={t("actions.income.title")}
-            description={t("actions.income.description")}
-            icon={Banknote}
-            tint="var(--color-positive)"
-          />
-          <ActionRow
-            href="/statistics"
-            title={t("actions.statistics.title")}
-            description={t("actions.statistics.description")}
-            icon={ChartColumn}
-            tint="var(--color-accent-secondary)"
-          />
-        </ActionList>
+          <div className={styles.column}>
+            <ActionList label={t("navigation")}>
+              <ActionRow
+                href="/expenses"
+                title={t("actions.expense.title")}
+                description={t("actions.expense.description")}
+                icon={ShoppingCart}
+                tint="var(--color-accent)"
+              />
+              <ActionRow
+                href="/income"
+                title={t("actions.income.title")}
+                description={t("actions.income.description")}
+                icon={Banknote}
+                tint="var(--color-positive)"
+              />
+              <ActionRow
+                href="/statistics"
+                title={t("actions.statistics.title")}
+                description={t("actions.statistics.description")}
+                icon={ChartColumn}
+                tint="var(--color-accent-secondary)"
+              />
+            </ActionList>
+          </div>
+        </div>
       </div>
     </main>
   );
