@@ -1,8 +1,8 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { getTodayIso } from "@/lib/format";
-import { canManageSettings } from "@/lib/permissions";
-import { getPeriodRange } from "@/lib/period";
+import { getEditDenial } from "@/lib/edit-window";
+import { getMonthRange, getPeriodRange } from "@/lib/period";
 import type { CurrentUser } from "@/lib/session";
 import { BudgetItem } from "@/models/BudgetItem";
 import { IncomeEntry } from "@/models/IncomeEntry";
@@ -35,14 +35,18 @@ export type IncomeOverview = {
 export const isNewIncome = (entry: IncomeEntryRow): boolean =>
   entry.carryover === null;
 
+// Без місяця — поточний; month (YYYY-MM) потрібен сторінці "Минулий місяць"
 export async function getIncomeOverview(
   user: CurrentUser,
+  month?: string,
 ): Promise<IncomeOverview> {
   await connectDB();
 
   const familyId = new Types.ObjectId(user.familyId);
-  const { startDate, endDate } = getPeriodRange(getTodayIso());
-  const isAdmin = canManageSettings(user.role);
+  const today = getTodayIso();
+  const { startDate, endDate } = month
+    ? getMonthRange(month)
+    : getPeriodRange(today);
 
   const [entries, entryTitles, fixedTitles] = await Promise.all([
     IncomeEntry.find({ familyId, date: { $gte: startDate, $lte: endDate } })
@@ -61,7 +65,13 @@ export async function getIncomeOverview(
   );
 
   const rows: IncomeEntryRow[] = entries.map((entry) => {
-    const canManage = isAdmin || entry.createdBy === user.userId;
+    // Ті самі правила, що й на сервері: минулий місяць змінює лише глава
+    const canManage = !getEditDenial(
+      user,
+      entry.date,
+      today,
+      String(entry.createdBy),
+    );
 
     return {
       id: entry._id.toString(),

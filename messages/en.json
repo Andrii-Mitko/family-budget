@@ -245,7 +245,6 @@
       "previous": "Previous month",
       "members": "Members & invitations"
     },
-    "previousEmpty": "The previous month isn’t closed yet, so there’s nothing to fix.",
     "addIncomeLink": "+ Add income",
     "addFixedLink": "+ Add expense",
     "item": {
@@ -271,8 +270,7 @@
       "deleteText": "Past months keep its amount, it disappears from the current one.",
       "previousHint": "This only changes the previous month. The balance carried over to the current one is recalculated automatically."
     },
-    "previousHint": "Here you can fix recurring income and expenses for {month}. The balance carried over to the current month is recalculated automatically.",
-    "previousIncome": "Income",
+    "previousHint": "Here you can fix everything for {month}: recurring items, one-off income and expenses. The balance carried over to the current month is recalculated automatically.",
     "categoriesHint": "Tap a section or category to edit it. Anything that already has expenses can only be hidden: history and statistics are kept.",
     "addCategoryLink": "+ Add category",
     "hiddenBadge": "hidden",
@@ -312,7 +310,12 @@
       "regenerateText": "The old code stops working right away. Anyone who hasn’t joined yet will need the new one.",
       "regenerate": "Generate"
     },
-    "revokeRights": "Revoke rights"
+    "revokeRights": "Revoke rights",
+    "previousFixedIncome": "Recurring income",
+    "previousOneOff": "One-off income",
+    "previousExpenses": "Expenses",
+    "previousTotal": "Total: {total}",
+    "previousAddHint": "To add an entry for last month, pick its date in the form on the Expenses or Income tab."
   },
   "pending": {
     "metaTitle": "Pending",

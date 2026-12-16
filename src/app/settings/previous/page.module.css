@@ -4,14 +4,6 @@
   color: var(--color-text-secondary);
 }
 
-.empty {
-  padding: 1.5rem 0;
-
-  font-size: var(--font-size-base);
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
 .none {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
@@ -22,10 +14,51 @@
   gap: 1rem;
 }
 
+/* Витрати по днях, як на сторінці "Місяць" */
+.expenses {
+  display: grid;
+  row-gap: 0.75rem;
+}
+
+.expensesHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.expensesTitle {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.expensesTotal {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.days {
+  display: grid;
+  gap: 1rem;
+}
+
 @media (min-width: 1024px) {
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 1.5rem;
+  }
+
+  /* Дні різної висоти: колонки без порожніх проміжків */
+  .days {
+    display: block;
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+
+  .days > * {
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
   }
 }

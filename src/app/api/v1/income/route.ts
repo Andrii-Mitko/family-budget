@@ -4,13 +4,18 @@ import { apiError, getApiLocale, withApi } from "@/lib/api";
 import { getIncomeSchema, incomeResponse } from "@/lib/api-income";
 import { getIncomeOverview } from "@/lib/data/income";
 import { getTodayIso } from "@/lib/format";
+import { parseMonthParam } from "@/lib/period";
 import { requireApiUser } from "@/lib/session";
 import { createIncome } from "@/services/income";
 
-// Доходи поточного періоду; мобілка сама групує їх по днях, як сторінка /income/month
-export const GET = withApi(async () => {
+// Доходи поточного періоду або місяця ?m=2026-11; мобілка сама групує їх по днях
+export const GET = withApi(async (request: Request) => {
   const user = await requireApiUser();
-  const overview = await getIncomeOverview(user);
+  const month = new URL(request.url).searchParams.get("m");
+  const overview = await getIncomeOverview(
+    user,
+    month ? parseMonthParam(month, getTodayIso()) : undefined,
+  );
 
   return NextResponse.json(overview);
 });
