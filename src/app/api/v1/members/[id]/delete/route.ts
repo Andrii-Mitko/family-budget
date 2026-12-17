@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ApiError, apiError, withApi } from "@/lib/api";
+import { ApiError, apiError, withApi, getApiLocale } from "@/lib/api";
 import { requireApiAdmin } from "@/lib/session";
 import { objectIdSchema } from "@/lib/validations/budget";
 import {
   removeFamilyMember,
   type RemoveMemberErrorCode,
 } from "@/services/account";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -37,7 +38,7 @@ export const POST = withApi(async (request: Request, context: RouteContext) => {
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 

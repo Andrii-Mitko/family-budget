@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { z } from "zod";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
 import { objectIdSchema } from "@/lib/validations/budget";
@@ -17,6 +16,7 @@ import {
   updateIncome,
   type IncomeErrorCode,
 } from "@/services/income";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 type Translator = Awaited<ReturnType<typeof getTranslations<"errors">>>;
 
@@ -49,7 +49,7 @@ export async function addIncomeEntryAction(
   );
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   const result = await createIncome(user, parsed.data);
@@ -77,7 +77,7 @@ export async function updateIncomeEntryAction(
   );
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   const { id, ...data } = parsed.data;

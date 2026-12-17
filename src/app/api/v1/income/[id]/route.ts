@@ -1,9 +1,9 @@
-import { z } from "zod";
 import { ApiError, apiError, getApiLocale, withApi } from "@/lib/api";
 import { getIncomeSchema, incomeResponse } from "@/lib/api-income";
 import { requireApiUser } from "@/lib/session";
 import { objectIdSchema } from "@/lib/validations/budget";
 import { deleteIncome, updateIncome } from "@/services/income";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -31,7 +31,7 @@ export const PATCH = withApi(
       return apiError(
         400,
         "validation",
-        z.flattenError(parsed.error).fieldErrors,
+        await translateFieldErrors(parsed.error, getApiLocale(request).locale),
       );
     }
 

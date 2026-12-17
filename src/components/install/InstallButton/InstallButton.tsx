@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button/Button";
 import styles from "./InstallButton.module.css";
 
@@ -10,6 +11,7 @@ type InstallPromptEvent = Event & {
 };
 
 export default function InstallButton() {
+  const t = useTranslations("install");
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(
     null,
   );
@@ -70,30 +72,20 @@ export default function InstallButton() {
   };
 
   if (isInstalled) {
-    return <p className={styles.text}>Застосунок уже встановлено ✅</p>;
+    return <p className={styles.text}>{t("installed")}</p>;
   }
 
   if (promptEvent) {
     return (
       <Button type="button" onClick={handleInstall}>
-        Встановити застосунок
+        {t("button")}
       </Button>
     );
   }
 
   if (isIos) {
-    return (
-      <p className={styles.text}>
-        Відкрийте сторінку в Safari та натисніть «Поділитися» → «На початковий
-        екран» → «Додати».
-      </p>
-    );
+    return <p className={styles.text}>{t("iosHint")}</p>;
   }
 
-  return (
-    <p className={styles.text}>
-      Відкрийте меню браузера (⋮) та оберіть «Встановити застосунок» або
-      «Створити ярлик».
-    </p>
-  );
+  return <p className={styles.text}>{t("browserHint")}</p>;
 }

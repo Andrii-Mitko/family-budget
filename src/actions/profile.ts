@@ -10,6 +10,7 @@ import {
   setPresetAvatar,
   uploadAvatar,
 } from "@/services/profile";
+import { translateMessage } from "@/lib/field-errors";
 
 const revalidate = (): void => {
   revalidatePath("/", "layout");
@@ -35,7 +36,7 @@ export async function uploadAvatarAction(
   const parsed = avatarFileSchema.safeParse(formData.get("avatar"));
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0].message };
+    return { error: await translateMessage(parsed.error.issues[0].message) };
   }
 
   // Ліміт, розмір, справжній тип файлу й завантаження — у сервісі, спільному з API

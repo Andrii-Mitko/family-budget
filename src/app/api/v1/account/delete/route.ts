@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { apiError, withApi } from "@/lib/api";
+import { apiError, withApi, getApiLocale } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import {
   deleteOwnAccount,
   type DeleteAccountErrorCode,
 } from "@/services/account";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 const STATUS_BY_CODE: Record<DeleteAccountErrorCode, number> = {
   tooManyRequests: 429,
@@ -32,7 +33,7 @@ export const POST = withApi(async (request: Request) => {
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 

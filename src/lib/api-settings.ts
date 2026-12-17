@@ -1,8 +1,9 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ApiError, apiError } from "@/lib/api";
+import { ApiError, apiError, getApiLocale } from "@/lib/api";
 import { objectIdSchema } from "@/lib/validations/budget";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 export type IdRouteContext = { params: Promise<{ id: string }> };
 
@@ -29,10 +30,7 @@ export async function parseBody<Schema extends z.ZodType>(
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors as Record<
-        string,
-        string[] | undefined
-      >,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 
@@ -41,8 +39,7 @@ export async function parseBody<Schema extends z.ZodType>(
 
 // Результат будь-якого сервісу налаштувань: постійні статті, розділи, категорії
 type ServiceResult =
-  | { ok: true; id: string; hidden?: boolean }
-  | { ok: false; code: string };
+  { ok: true; id: string; hidden?: boolean } | { ok: false; code: string };
 
 // Не знайдено → 404, така назва вже є (groupExists, categoryExists) → 409
 export function settingsResponse(

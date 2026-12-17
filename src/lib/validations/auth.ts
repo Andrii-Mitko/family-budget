@@ -1,4 +1,6 @@
 import { z } from "zod";
+
+// Тексти помилок — ключі "validation.*"; перекладає їх translateFieldErrors
 import { normalizeInviteCode } from "@/lib/invite-code";
 
 // Пошту нормалізуємо, щоб A@mail.com і a@mail.com не були різними акаунтами
@@ -6,19 +8,23 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
-  .max(100, "Не більше 100 символів")
-  .pipe(z.email("Невірна адреса електронної пошти"));
+  .max(100, "validation.emailTooLong")
+  .pipe(z.email("validation.invalidEmail"));
 
-const password = z.string().min(8, "Мінімум 8 символів").max(72);
+const password = z.string().min(8, "validation.passwordMin").max(72);
 
-const familyName = z.string().trim().min(2, "Вкажіть прізвище сім’ї").max(50);
+const familyName = z
+  .string()
+  .trim()
+  .min(2, "validation.familyNameRequired")
+  .max(50);
 
-const displayName = z.string().trim().min(1, "Вкажіть ім’я").max(50);
+const displayName = z.string().trim().min(1, "validation.nameRequired").max(50);
 
 const inviteCode = z
   .string()
   .transform(normalizeInviteCode)
-  .pipe(z.string().length(8, "Код має містити 8 символів"));
+  .pipe(z.string().length(8, "validation.inviteCodeLength"));
 
 export const registerSchema = z.discriminatedUnion("mode", [
   z.object({
@@ -39,7 +45,7 @@ export const registerSchema = z.discriminatedUnion("mode", [
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Введіть пароль"),
+  password: z.string().min(1, "validation.passwordRequired"),
 });
 
 export const forgotPasswordSchema = z.object({ email });
@@ -51,7 +57,7 @@ export const resetPasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Паролі не збігаються",
+    message: "validation.passwordsMismatch",
     path: ["confirmPassword"],
   });
 

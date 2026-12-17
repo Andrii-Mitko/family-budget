@@ -1,45 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import AndroidAppLink from "@/components/install/AndroidAppLink/AndroidAppLink";
 import InstallButton from "@/components/install/InstallButton/InstallButton";
 import styles from "@/app/layout.module.css";
 
-export const metadata: Metadata = { title: "Встановлення — Family Budget" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("install");
 
-export default function InstallPage() {
+  return { title: `${t("metaTitle")} — Family Budget` };
+}
+
+export default async function InstallPage() {
+  const t = await getTranslations("install");
+
   return (
     <>
-      <h1 className={styles.title}>Встановити застосунок</h1>
+      <h1 className={styles.title}>{t("title")}</h1>
 
-      <AndroidAppLink
-        label="Завантажити для Android"
-        hint="Файл APK. Після завантаження дозвольте встановлення з невідомих джерел."
-      />
+      <AndroidAppLink label={t("android")} hint={t("androidHint")} />
 
-      <p className={styles.text}>
-        Або встановіть сайт як застосунок: іконка з’явиться на головному екрані,
-        а застосунок відкриватиметься на весь екран.
-      </p>
+      <p className={styles.text}>{t("pwaText")}</p>
 
       <InstallButton />
 
       <ol className={styles.steps}>
         <li>
-          <strong>Android (Chrome):</strong> меню ⋮ → «Встановити застосунок».
+          <strong>{t("stepAndroidLabel")}</strong> {t("stepAndroid")}
         </li>
         <li>
-          <strong>iPhone (Safari):</strong> «Поділитися» → «На початковий екран»
-          → «Додати».
+          <strong>{t("stepIosLabel")}</strong> {t("stepIos")}
         </li>
-        <li>
-          Не відкривайте посилання з Telegram чи Viber: спершу оберіть «Відкрити
-          в браузері».
-        </li>
+        <li>{t("stepMessenger")}</li>
       </ol>
 
       <p className={styles.footer}>
         <Link href="/login" className={styles.link}>
-          Перейти до входу
+          {t("toLogin")}
         </Link>
       </p>
     </>

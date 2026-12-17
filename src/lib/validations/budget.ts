@@ -2,11 +2,13 @@ import { z } from "zod";
 import { GROUP_ICONS } from "@/lib/group-icons";
 import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 
-export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Невірна дата");
+export const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "validation.invalidDate");
 
 export const objectIdSchema = z
   .string()
-  .regex(/^[a-f\d]{24}$/i, "Невірний ідентифікатор");
+  .regex(/^[a-f\d]{24}$/i, "validation.invalidId");
 
 const groupIcon = z
   .union([z.enum(GROUP_ICONS), z.literal("")])
@@ -16,18 +18,18 @@ const groupIcon = z
 const name = z
   .string()
   .trim()
-  .min(1, "Вкажіть назву")
-  .max(50, "Не більше 50 символів");
+  .min(1, "validation.titleRequired")
+  .max(50, "validation.nameTooLong");
 
 const amount = z.coerce
   .number()
-  .positive("Сума має бути більшою за 0")
-  .max(100_000_000, "Занадто велика сума");
+  .positive("validation.amountPositive")
+  .max(100_000_000, "validation.amountTooLarge");
 
 const comment = z
   .string()
   .trim()
-  .max(COMMENT_MAX_LENGTH, `Не більше ${COMMENT_MAX_LENGTH} символів`)
+  .max(COMMENT_MAX_LENGTH, "validation.commentTooLong")
   .optional()
   .transform((value) => value || undefined);
 
@@ -40,13 +42,13 @@ export const expenseSchema = z.object({
 
 export const budgetItemSchema = z.object({
   type: z.enum(["income", "fixed"]),
-  title: z.string().trim().min(1, "Вкажіть назву").max(100),
+  title: z.string().trim().min(1, "validation.titleRequired").max(100),
   amount,
 });
 
 export const budgetItemUpdateSchema = z.object({
   id: objectIdSchema,
-  title: z.string().trim().min(1, "Вкажіть назву").max(100),
+  title: z.string().trim().min(1, "validation.titleRequired").max(100),
   amount,
 });
 
@@ -60,7 +62,5 @@ export const memberRoleSchema = z.object({
   id: objectIdSchema,
   role: z.enum(["admin", "member"]),
 });
-
-
 
 export type ExpenseInput = z.infer<typeof expenseSchema>;

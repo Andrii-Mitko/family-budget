@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import {
@@ -20,6 +19,7 @@ import {
   limits,
 } from "@/lib/rate-limit";
 import { registerUser } from "@/services/registration";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 // Спільна відповідь, коли ліміт вичерпано
 async function tooManyRequests(
@@ -38,7 +38,7 @@ export async function registerAction(
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   // Уся логіка реєстрації в сервісі, тут лише форма та переклад помилок
@@ -66,7 +66,7 @@ export async function loginAction(
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   const emailKey = hashKey(parsed.data.email);
@@ -110,7 +110,7 @@ export async function forgotPasswordAction(
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   if (
@@ -142,7 +142,7 @@ export async function resetPasswordAction(
   const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   if (await isRateLimited([limits.resetPassword, await getClientIp()])) {

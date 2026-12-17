@@ -5,6 +5,17 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { mongoClient } from "@/lib/mongo-client";
 import { sendEmail } from "@/lib/email";
 import { expo } from "@better-auth/expo";
+import { getTranslations } from "next-intl/server";
+import { defaultLocale } from "@/i18n/config";
+
+// Лист мовою сайту з cookie; поза запитом сайту (наприклад, з API) — українською
+async function getEmailTranslator() {
+  try {
+    return await getTranslations("emails");
+  } catch {
+    return getTranslations({ locale: defaultLocale, namespace: "emails" });
+  }
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(mongoClient.db()),
@@ -17,15 +28,17 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     resetPasswordTokenExpiresIn: 3600,
     sendResetPassword: async ({ user, url }) => {
+      const t = await getEmailTranslator();
+
       // Не блокуємо відповідь очікуванням SMTP/API
       waitUntil(
         sendEmail({
           to: user.email,
-          subject: "Відновлення пароля — Family Budget",
+          subject: t("resetSubject"),
           htmlContent: `
-            <p>Ви запросили відновлення пароля в Family Budget.</p>
-            <p><a href="${url}">Встановити новий пароль</a></p>
-            <p>Посилання діє 1 годину. Якщо це були не ви, просто проігноруйте лист.</p>
+            <p>${t("resetIntro")}</p>
+            <p><a href="${url}">${t("resetLink")}</a></p>
+            <p>${t("resetNote")}</p>
           `,
         }),
       );

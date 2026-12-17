@@ -37,11 +37,16 @@ import {
   updateBudgetItem,
   updatePreviousItem,
 } from "@/services/settings";
+import { translateFieldErrors } from "@/lib/field-errors";
+import { getTranslations } from "next-intl/server";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
-const invalid = (error: z.ZodError, formData: FormData): FormState => ({
-  fieldErrors: z.flattenError(error).fieldErrors,
+const invalid = async (
+  error: z.ZodError,
+  formData: FormData,
+): Promise<FormState> => ({
+  fieldErrors: await translateFieldErrors(error),
   values: getFormValues(formData),
 });
 
@@ -60,7 +65,7 @@ export async function updateDisplayNameAction(
   const parsed = displayNameSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
   await updateDisplayName(user, parsed.data.displayName);
@@ -88,7 +93,7 @@ export async function addBudgetItemAction(
   const parsed = budgetItemSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
   const { type, title, amount } = parsed.data;
@@ -117,21 +122,16 @@ export async function deleteBudgetItemAction(
 
 /* ---------- Керуючий: розділи й категорії ---------- */
 
-// Логіка спільна з мобільним API, тут лише форма й тексти помилок
-const CATEGORY_ERRORS: Record<CategoryErrorCode, string> = {
-  notFound: "Не знайдено",
-  groupNotFound: "Розділ не знайдено",
-  groupExists: "Такий розділ уже є",
-  categoryExists: "Така категорія вже є",
-};
-
-const categoryFormState = (
+// Логіка спільна з мобільним API, тут лише форма й тексти помилок мовою сайту
+const categoryFormState = async (
   result: CategoryResult,
   formData: FormData,
-): FormState => {
+): Promise<FormState> => {
   if (!result.ok) {
+    const t = await getTranslations("errors");
+
     return {
-      error: CATEGORY_ERRORS[result.code],
+      error: t(result.code satisfies CategoryErrorCode),
       values: getFormValues(formData),
     };
   }
@@ -149,10 +149,10 @@ export async function addGroupAction(
   const parsed = groupSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
-  return categoryFormState(await addGroup(admin, parsed.data), formData);
+  return await categoryFormState(await addGroup(admin, parsed.data), formData);
 }
 
 export async function updateGroupAction(
@@ -163,12 +163,12 @@ export async function updateGroupAction(
   const parsed = groupUpdateSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
   const { id, name, icon } = parsed.data;
 
-  return categoryFormState(
+  return await categoryFormState(
     await updateGroup(admin, id, { name, icon }),
     formData,
   );
@@ -200,10 +200,13 @@ export async function addCategoryAction(
   const parsed = categorySchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
-  return categoryFormState(await addCategory(admin, parsed.data), formData);
+  return await categoryFormState(
+    await addCategory(admin, parsed.data),
+    formData,
+  );
 }
 
 export async function renameCategoryAction(
@@ -214,10 +217,10 @@ export async function renameCategoryAction(
   const parsed = renameSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
-  return categoryFormState(
+  return await categoryFormState(
     await renameCategory(admin, parsed.data.id, parsed.data.name),
     formData,
   );
@@ -292,7 +295,7 @@ export async function updateBudgetItemAction(
   const parsed = budgetItemUpdateSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
   const { id, title, amount } = parsed.data;
@@ -313,15 +316,17 @@ export async function updatePreviousItemAction(
   const parsed = budgetItemUpdateSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return invalid(parsed.error, formData);
+    return await invalid(parsed.error, formData);
   }
 
   const { id, title, amount } = parsed.data;
   const result = await updatePreviousItem(owner, id, { title, amount });
 
   if (!result.ok) {
+    const t = await getTranslations("errors");
+
     return {
-      error: "Статтю попереднього місяця не знайдено",
+      error: t("previousItemNotFound"),
       values: getFormValues(formData),
     };
   }

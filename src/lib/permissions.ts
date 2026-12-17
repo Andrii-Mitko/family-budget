@@ -16,9 +16,3 @@ export const canRemoveMember = (actor: Role, target: Role): boolean =>
   actor === "owner"
     ? target !== "owner"
     : actor === "admin" && target === "member";
-
-export const roleLabels: Record<Role, string> = {
-  owner: "Глава сім’ї",
-  admin: "Керуючий",
-  member: "Член сім’ї",
-};

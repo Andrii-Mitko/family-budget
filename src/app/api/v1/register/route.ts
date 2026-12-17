@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { apiError, withApi } from "@/lib/api";
+import { apiError, withApi, getApiLocale } from "@/lib/api";
 import { registerSchema } from "@/lib/validations/auth";
-import {
-  registerUser,
-  type RegisterErrorCode,
-} from "@/services/registration";
+import { registerUser, type RegisterErrorCode } from "@/services/registration";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 const STATUS_BY_CODE: Record<RegisterErrorCode, number> = {
   tooManyRequests: 429,
@@ -23,7 +20,7 @@ export const POST = withApi(async (request: Request) => {
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 

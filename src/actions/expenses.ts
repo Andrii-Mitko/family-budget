@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { z } from "zod";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
 import { expenseSchema, objectIdSchema } from "@/lib/validations/budget";
@@ -12,6 +11,7 @@ import {
   updateExpense,
   type ExpenseErrorCode,
 } from "@/services/expenses";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 // Оновлює всі сторінки, де показуються витрати (разом з /month і /statistics)
 const revalidate = (): void => {
@@ -41,7 +41,7 @@ export async function addExpenseAction(
   const parsed = expenseSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   const result = await createExpense(user, parsed.data);
@@ -73,7 +73,7 @@ export async function updateExpenseAction(
   const id = objectIdSchema.safeParse(raw.id);
 
   if (!parsed.success) {
-    return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+    return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
   const t = await getTranslations("errors");

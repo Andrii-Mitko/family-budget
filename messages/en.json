@@ -112,7 +112,12 @@
     "memberNotFound": "Member not found",
     "forbidden": "You don’t have permission for this",
     "invalidCredentials": "Wrong email or password",
-    "invalidResetLink": "The link is invalid or has expired. Request a new one"
+    "invalidResetLink": "The link is invalid or has expired. Request a new one",
+    "notFound": "Not found",
+    "groupNotFound": "Section not found",
+    "groupExists": "This section already exists",
+    "categoryExists": "This category already exists",
+    "previousItemNotFound": "Last month’s item not found"
   },
   "common": {
     "back": "← Back to home",
@@ -634,7 +639,9 @@
       "sections": [
         {
           "title": "What data we collect",
-          "paragraphs": ["We process only the data needed to run the Service."],
+          "paragraphs": [
+            "We process only the data needed to run the Service."
+          ],
           "items": [
             "Account: email, name, family surname and password. The password is stored only as a protected hash, we cannot read it.",
             "Financial data you enter: income, fixed expenses, expenses with amount, date and category, and the names of groups and categories.",
@@ -689,7 +696,9 @@
         },
         {
           "title": "Your rights",
-          "paragraphs": ["You can:"],
+          "paragraphs": [
+            "You can:"
+          ],
           "items": [
             "view and correct your data in the app;",
             "download your data as a CSV file in the Profile section;",
@@ -759,7 +768,9 @@
         },
         {
           "title": "Acceptable use",
-          "paragraphs": ["You must not:"],
+          "paragraphs": [
+            "You must not:"
+          ],
           "items": [
             "violate the law or the rights of others;",
             "try to access other families, accounts or data;",
@@ -835,5 +846,55 @@
     "guideHint": "How to use the app",
     "android": "Android app",
     "androidHint": "Install Family Budget on your phone"
+  },
+  "validation": {
+    "emailTooLong": "No more than 100 characters",
+    "invalidEmail": "Invalid email address",
+    "passwordMin": "At least 8 characters",
+    "familyNameRequired": "Enter the family name",
+    "nameRequired": "Enter your name",
+    "inviteCodeLength": "The code must have 8 characters",
+    "passwordRequired": "Enter your password",
+    "passwordsMismatch": "Passwords don’t match",
+    "fileRequired": "Choose a file",
+    "fileTooLarge": "The file is larger than 4 MB",
+    "fileType": "Allowed formats: JPG, PNG, WebP",
+    "invalidDate": "Invalid date",
+    "invalidId": "Invalid identifier",
+    "titleRequired": "Enter a name",
+    "nameTooLong": "No more than 50 characters",
+    "amountPositive": "The amount must be greater than 0",
+    "amountTooLarge": "The amount is too large",
+    "commentTooLong": "No more than {commentMax} characters"
+  },
+  "install": {
+    "metaTitle": "Install",
+    "title": "Install the app",
+    "android": "Download for Android",
+    "androidHint": "APK file. After downloading, allow installing from unknown sources.",
+    "pwaText": "Or install the website as an app: an icon appears on your home screen, and the app opens full screen.",
+    "stepAndroidLabel": "Android (Chrome):",
+    "stepAndroid": "menu ⋮ → “Install app”.",
+    "stepIosLabel": "iPhone (Safari):",
+    "stepIos": "“Share” → “Add to Home Screen” → “Add”.",
+    "stepMessenger": "Don’t open the link from Telegram or Viber: first choose “Open in browser”.",
+    "toLogin": "Go to sign in",
+    "installed": "The app is already installed ✅",
+    "button": "Install the app",
+    "iosHint": "Open this page in Safari and tap “Share” → “Add to Home Screen” → “Add”.",
+    "browserHint": "Open the browser menu (⋮) and choose “Install app” or “Create shortcut”."
+  },
+  "manifest": {
+    "shortName": "Budget",
+    "description": "Family budget tracking",
+    "addExpense": "Add expense",
+    "addExpenseShort": "Expense",
+    "statistics": "Statistics"
+  },
+  "emails": {
+    "resetSubject": "Password reset — Family Budget",
+    "resetIntro": "You asked to reset your Family Budget password.",
+    "resetLink": "Set a new password",
+    "resetNote": "The link is valid for 1 hour. If this wasn’t you, just ignore this email."
   }
 }

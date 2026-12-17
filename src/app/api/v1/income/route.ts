@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { apiError, getApiLocale, withApi } from "@/lib/api";
 import { getIncomeSchema, incomeResponse } from "@/lib/api-income";
 import { getIncomeOverview } from "@/lib/data/income";
@@ -7,6 +6,7 @@ import { getTodayIso } from "@/lib/format";
 import { parseMonthParam } from "@/lib/period";
 import { requireApiUser } from "@/lib/session";
 import { createIncome } from "@/services/income";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 // Доходи поточного періоду або місяця ?m=2026-11; мобілка сама групує їх по днях
 export const GET = withApi(async (request: Request) => {
@@ -37,7 +37,7 @@ export const POST = withApi(async (request: Request) => {
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 

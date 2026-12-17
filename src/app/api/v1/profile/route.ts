@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { apiError, withApi } from "@/lib/api";
+import { apiError, withApi, getApiLocale } from "@/lib/api";
 import { requireApiUser } from "@/lib/session";
 import { displayNameSchema } from "@/lib/validations/budget";
 import { updateDisplayName } from "@/services/profile";
+import { translateFieldErrors } from "@/lib/field-errors";
 
 // Змінити своє ім'я: { displayName }
 export const PATCH = withApi(async (request: Request) => {
@@ -15,7 +15,7 @@ export const PATCH = withApi(async (request: Request) => {
     return apiError(
       400,
       "validation",
-      z.flattenError(parsed.error).fieldErrors,
+      await translateFieldErrors(parsed.error, getApiLocale(request).locale),
     );
   }
 
