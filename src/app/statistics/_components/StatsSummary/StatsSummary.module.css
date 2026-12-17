@@ -42,6 +42,46 @@
   color: var(--color-text-secondary);
 }
 
+/* «▲ 12 %» кольором: червоний — гірше, зелений — краще */
+.comparison {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  border-radius: var(--radius-full);
+}
+
+.good {
+  color: var(--color-positive);
+  background-color: color-mix(in srgb, var(--color-positive) 14%, transparent);
+}
+
+.bad {
+  color: var(--color-negative);
+  background-color: color-mix(in srgb, var(--color-negative) 14%, transparent);
+}
+
+.neutral {
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface-secondary);
+}
+
+.compareText {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
 .balance {
   display: grid;
   grid-template-columns: 1fr 1fr;

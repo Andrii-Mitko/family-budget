@@ -6,8 +6,10 @@ import StatisticsFilters from "@/components/statistics/StatisticsFilters/Statist
 import Card from "@/components/ui/Card/Card";
 import { defaultLocale, intlLocales, isLocale } from "@/i18n/config";
 import { averagePerMonth } from "@/lib/budget";
+import { getChangePercent } from "@/lib/comparison";
 import {
   getStatistics,
+  UNCATEGORIZED_ROW_ID,
   type ExpenseStatistics,
   type IncomeStatistics,
 } from "@/lib/data/statistics";
@@ -90,7 +92,7 @@ function buildExpenseRows(
 
   if (uncategorizedTotal > 0) {
     rows.push({
-      id: "uncategorized",
+      id: UNCATEGORIZED_ROW_ID,
       label: uncategorizedLabel,
       amount: uncategorizedTotal,
       color: OTHER_COLOR,
@@ -216,9 +218,66 @@ export default async function StatisticsPage({
   const average = averagePerMonth(stats.total, range.from, range.to);
   const balance = income.total - expenses.total;
 
-  const rows = isExpenses
-    ? buildExpenseRows(expenses, t("fixedIcon"), t("uncategorized"))
-    : buildIncomeRows(income);
+  const { comparison } = stats;
+  // Більше витрат — погано, більше доходів — добре
+  const toneOf = (percent: number) =>
+    percent === 0 ? "neutral" : percent > 0 === isExpenses ? "bad" : "good";
+  const formatChange = (percent: number) =>
+    percent === 0
+      ? t("compare.same")
+      : t(percent > 0 ? "compare.up" : "compare.down", {
+          percent: Math.abs(percent),
+        });
+
+  const rows = (
+    isExpenses
+      ? buildExpenseRows(expenses, t("fixedIcon"), t("uncategorized"))
+      : buildIncomeRows(income)
+  ).map((row): BreakdownRow => {
+    if (!comparison) {
+      return row;
+    }
+
+    const percent = getChangePercent(row.amount, comparison.rows[row.id] ?? 0);
+
+    // Раніше такого не було — «нове»; без змін — нічого не показуємо
+    if (percent === null) {
+      return {
+        ...row,
+        change: {
+          text: t("compare.rowNew"),
+          label: t("compare.rowNew"),
+          tone: "neutral",
+        },
+      };
+    }
+
+    return percent === 0
+      ? row
+      : {
+          ...row,
+          change: {
+            text: formatChange(percent),
+            label: t("compare.rowLabel", { change: formatChange(percent) }),
+            tone: toneOf(percent),
+          },
+        };
+  });
+
+  const totalChange = comparison
+    ? getChangePercent(stats.total, comparison.total)
+    : null;
+  const comparisonRange = comparison
+    ? new Intl.DateTimeFormat(intlLocale, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).formatRange(
+        new Date(`${comparison.from}T12:00:00Z`),
+        new Date(`${comparison.to}T12:00:00Z`),
+      )
+    : "";
 
   const monthsShort = toStringList(t.raw("monthsShort"));
   const monthAverage =
@@ -308,6 +367,22 @@ export default async function StatisticsPage({
                 average === undefined
                   ? undefined
                   : t("average", { amount: money(average) })
+              }
+              comparison={
+                comparison
+                  ? {
+                      badge:
+                        totalChange === null
+                          ? undefined
+                          : formatChange(totalChange),
+                      tone:
+                        totalChange === null ? "neutral" : toneOf(totalChange),
+                      text: t("compare.text", {
+                        range: comparisonRange,
+                        amount: money(comparison.total),
+                      }),
+                    }
+                  : undefined
               }
               balance={
                 hasNoFilters

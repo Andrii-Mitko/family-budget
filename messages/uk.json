@@ -206,7 +206,15 @@
       "лис",
       "гру"
     ],
-    "uncategorized": "Без категорії"
+    "uncategorized": "Без категорії",
+    "compare": {
+      "up": "▲ {percent} %",
+      "down": "▼ {percent} %",
+      "same": "без змін",
+      "text": "до попереднього періоду: {range} — {amount}",
+      "rowNew": "нове",
+      "rowLabel": "{change} до попереднього періоду"
+    }
   },
   "settings": {
     "title": "Налаштування",

@@ -8,6 +8,8 @@ export type BreakdownRow = {
   color: string;
   // Категорії розділу: якщо є, рядок розгортається
   children?: { id: string; label: string; amount: number }[];
+  // Зміна до попереднього періоду: «▲ 12 %»
+  change?: { text: string; label: string; tone: "good" | "bad" | "neutral" };
 };
 
 type BreakdownListProps = {
@@ -38,6 +40,14 @@ export default function BreakdownList({
           aria-hidden="true"
         />
         <span className={styles.label}>{row.label}</span>
+        {row.change && (
+          <span
+            className={`${styles.change} ${styles[row.change.tone]}`}
+            aria-label={row.change.label}
+          >
+            {row.change.text}
+          </span>
+        )}
         <span className={styles.amount}>{formatAmount(row.amount)}</span>
       </span>
       <span className={styles.line}>

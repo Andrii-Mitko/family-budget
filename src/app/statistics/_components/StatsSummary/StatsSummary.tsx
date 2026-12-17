@@ -8,6 +8,12 @@ type StatsSummaryProps = {
   // "01.10.2026 – 31.12.2026 · 42 записи"
   meta: string;
   average?: string;
+  // «▲ 12 % до попереднього періоду»; tone — добре це чи погано
+  comparison?: {
+    badge?: string;
+    text: string;
+    tone: "good" | "bad" | "neutral";
+  };
   // Без фільтрів: друга сторона й залишок чи перевитрата
   balance?: {
     otherLabel: string;
@@ -25,6 +31,7 @@ export default function StatsSummary({
   total,
   meta,
   average,
+  comparison,
   balance,
 }: StatsSummaryProps) {
   return (
@@ -33,6 +40,17 @@ export default function StatsSummary({
       <p className={styles.total}>{total}</p>
       <p className={styles.meta}>{meta}</p>
       {average && <p className={styles.average}>{average}</p>}
+
+      {comparison && (
+        <p className={styles.comparison}>
+          {comparison.badge && (
+            <span className={`${styles.badge} ${styles[comparison.tone]}`}>
+              {comparison.badge}
+            </span>
+          )}
+          <span className={styles.compareText}>{comparison.text}</span>
+        </p>
+      )}
 
       {balance && (
         <div className={styles.balance}>

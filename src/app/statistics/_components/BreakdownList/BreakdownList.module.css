@@ -60,6 +60,25 @@ summary.row::-webkit-details-marker {
   white-space: nowrap;
 }
 
+.change {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.good {
+  color: var(--color-positive);
+}
+
+.bad {
+  color: var(--color-negative);
+}
+
+.neutral {
+  color: var(--color-text-muted);
+}
+
 .amount {
   flex-shrink: 0;
   font-weight: 700;

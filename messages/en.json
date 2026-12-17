@@ -206,7 +206,15 @@
       "nov",
       "dec"
     ],
-    "uncategorized": "Uncategorized"
+    "uncategorized": "Uncategorized",
+    "compare": {
+      "up": "▲ {percent}%",
+      "down": "▼ {percent}%",
+      "same": "no change",
+      "text": "vs the previous period: {range} — {amount}",
+      "rowNew": "new",
+      "rowLabel": "{change} vs the previous period"
+    }
   },
   "settings": {
     "title": "Settings",

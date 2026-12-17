@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { defaultLocale, intlLocales, type Locale } from "@/i18n/config";
 import { connectDB } from "@/lib/db";
 import { formatCurrency, getTodayIso } from "@/lib/format";
+import { getComparisonRange } from "@/lib/comparison";
 import { getPeriodRange } from "@/lib/period";
 import { closePastPeriods } from "@/lib/period-history";
 import {
@@ -37,6 +38,15 @@ export type FilterGroup = {
 
 export type ItemOption = { id: string; title: string };
 
+// Попередній період для «+12 % до минулого»: ті самі фільтри, такий самий відрізок часу
+export type PeriodComparison = {
+  from: string;
+  to: string;
+  total: number;
+  // Суми попереднього періоду за id рядка: розділ (витрати) чи стаття (доходи)
+  rows: Record<string, number>;
+};
+
 export type ExpenseStatistics = {
   query: StatisticsQuery;
   total: number;
@@ -46,6 +56,8 @@ export type ExpenseStatistics = {
   categories: StatRow[];
   groupOptions: FilterGroup[];
   fixedOptions: ItemOption[];
+  // null — період ще не почався
+  comparison: PeriodComparison | null;
 };
 
 export type IncomeStatistics = {
@@ -56,7 +68,13 @@ export type IncomeStatistics = {
   items: StatRow[];
   options: ItemOption[];
   monthOptions: ItemOption[];
+  comparison: PeriodComparison | null;
 };
+
+// Витрати без категорії — окремим рядком, як на сторінці статистики
+export const UNCATEGORIZED_ROW_ID = "uncategorized";
+
+type WithoutComparison<T> = Omit<T, "comparison">;
 
 export type StatisticsData = {
   expenses: ExpenseStatistics;
@@ -282,7 +300,7 @@ async function getExpenseStatistics(
   query: StatisticsQuery,
   startDay: number,
   labels: StatisticsLabels,
-): Promise<ExpenseStatistics> {
+): Promise<WithoutComparison<ExpenseStatistics>> {
   const [groups, categories, fixedOptions, fixedEntries] = await Promise.all([
     CategoryGroup.find({ familyId: id })
       .collation({ locale: "uk" })
@@ -466,7 +484,7 @@ async function getIncomeStatistics(
   query: IncomeQuery,
   startDay: number,
   labels: StatisticsLabels,
-): Promise<IncomeStatistics> {
+): Promise<WithoutComparison<IncomeStatistics>> {
   const [options, allTitles, fixedEntries, monthDocs] = await Promise.all([
     getItemOptions(id, "income"),
     // Назви за весь час, щоб чекбокси не зникали при зміні періоду
@@ -544,20 +562,76 @@ export async function getStatistics(
   const defaults = getPeriodRange(getTodayIso());
   const labels = createLabels(locale);
 
-  const [expenses, income] = await Promise.all([
-    getExpenseStatistics(
-      id,
-      parseStatisticsQuery(params, defaults),
-      startDay,
-      labels,
-    ),
-    getIncomeStatistics(
-      id,
-      parseIncomeQuery(params, defaults),
-      startDay,
-      labels,
-    ),
-  ]);
+  const today = getTodayIso();
+  const expenseQuery = parseStatisticsQuery(params, defaults);
+  const incomeQuery = parseIncomeQuery(params, defaults);
+  const expenseRange = getComparisonRange(
+    expenseQuery.from,
+    expenseQuery.to,
+    today,
+  );
+  const incomeRange = getComparisonRange(
+    incomeQuery.from,
+    incomeQuery.to,
+    today,
+  );
 
-  return { expenses, income };
+  const [expenses, income, previousExpenses, previousIncome] =
+    await Promise.all([
+      getExpenseStatistics(id, expenseQuery, startDay, labels),
+      getIncomeStatistics(id, incomeQuery, startDay, labels),
+      expenseRange
+        ? getExpenseStatistics(
+            id,
+            {
+              ...expenseQuery,
+              from: expenseRange.startDate,
+              to: expenseRange.endDate,
+            },
+            startDay,
+            labels,
+          )
+        : null,
+      incomeRange
+        ? getIncomeStatistics(
+            id,
+            {
+              ...incomeQuery,
+              from: incomeRange.startDate,
+              to: incomeRange.endDate,
+            },
+            startDay,
+            labels,
+          )
+        : null,
+    ]);
+
+  const toAmounts = (rows: StatRow[]): Record<string, number> =>
+    Object.fromEntries(rows.map((row) => [row.id, row.amount]));
+
+  return {
+    expenses: {
+      ...expenses,
+      comparison: previousExpenses && {
+        from: previousExpenses.query.from,
+        to: previousExpenses.query.to,
+        total: previousExpenses.total,
+        rows: {
+          ...toAmounts(previousExpenses.groups),
+          [UNCATEGORIZED_ROW_ID]: previousExpenses.categories
+            .filter((row) => !row.meta)
+            .reduce((sum, row) => sum + row.amount, 0),
+        },
+      },
+    },
+    income: {
+      ...income,
+      comparison: previousIncome && {
+        from: previousIncome.query.from,
+        to: previousIncome.query.to,
+        total: previousIncome.total,
+        rows: toAmounts(previousIncome.items),
+      },
+    },
+  };
 }
