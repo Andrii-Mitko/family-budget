@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { registerAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "../AuthForm.module.css";
 
 type Mode = "create" | "join";
@@ -16,9 +17,10 @@ const initialState: FormState = {};
 // підказка й поля з підписами всередині
 export default function RegisterForm() {
   const t = useTranslations("auth");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     registerAction,
     initialState,
+    "unknown",
   );
   const [mode, setMode] = useState<Mode>(
     state.values?.mode === "join" ? "join" : "create",

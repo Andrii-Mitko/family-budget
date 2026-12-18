@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { uploadAvatarAction } from "@/actions/profile";
 import Button from "@/components/ui/Button/Button";
 import type { FormState } from "@/lib/form-state";
 import { MAX_AVATAR_SIZE } from "@/lib/validations/avatar";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./AvatarPicker.module.css";
 
 const initialState: FormState = {};
@@ -23,7 +18,7 @@ export default function AvatarUploadForm() {
   const te = useTranslations("errors");
   const tc = useTranslations("common");
   const inputRef = useRef<HTMLInputElement>(null);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     uploadAvatarAction,
     initialState,
   );

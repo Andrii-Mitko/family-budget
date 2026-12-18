@@ -117,7 +117,8 @@
     "groupNotFound": "Section not found",
     "groupExists": "This section already exists",
     "categoryExists": "This category already exists",
-    "previousItemNotFound": "Last month’s item not found"
+    "previousItemNotFound": "Last month’s item not found",
+    "saveFailed": "Couldn’t save. Please try again"
   },
   "common": {
     "back": "← Back to home",
@@ -896,5 +897,17 @@
     "resetIntro": "You asked to reset your Family Budget password.",
     "resetLink": "Set a new password",
     "resetNote": "The link is valid for 1 hour. If this wasn’t you, just ignore this email."
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "The page didn’t load. Please try again — it usually clears up within a minute.",
+    "retry": "Try again",
+    "home": "Go home",
+    "code": "Error code: {digest}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link may be outdated, or there’s a typo in the address.",
+    "home": "Go home"
   }
 }

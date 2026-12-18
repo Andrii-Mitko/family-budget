@@ -2,7 +2,6 @@
 
 import {
   startTransition,
-  useActionState,
   useRef,
   useState,
   type FormEvent,
@@ -12,6 +11,7 @@ import { ChevronRight } from "lucide-react";
 import Button from "@/components/ui/Button/Button";
 import Sheet from "@/components/ui/Sheet/Sheet";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./SheetForm.module.css";
 
 // Чим відкривається вікно: рядок списку, посилання "+ Додати…" чи кнопка
@@ -52,7 +52,7 @@ export default function SheetForm({
   const formRef = useRef<HTMLFormElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   // Після успішного збереження вікно закривається само
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useFormAction(
     async (prevState: FormState, formData: FormData): Promise<FormState> => {
       const result = await action(prevState, formData);
 

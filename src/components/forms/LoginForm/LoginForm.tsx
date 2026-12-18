@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { loginAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "../AuthForm.module.css";
 
 const initialState: FormState = {};
@@ -14,9 +14,10 @@ const initialState: FormState = {};
 // Вхід як у застосунку: пошта, пароль, кнопка, під нею "Забули пароль?"
 export default function LoginForm() {
   const t = useTranslations("auth");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     loginAction,
     initialState,
+    "unknown",
   );
 
   const errors = state.fieldErrors ?? {};

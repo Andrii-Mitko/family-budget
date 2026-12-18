@@ -1,0 +1,51 @@
+.main {
+  display: grid;
+  min-height: calc(100vh - var(--nav-offset, 0px));
+  min-height: calc(100dvh - var(--nav-offset, 0px));
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.card {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  width: 80px;
+  height: 80px;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--color-surface-secondary);
+  color: var(--color-accent);
+}
+
+.title {
+  font-size: 1.5rem;
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: grid;
+  width: 100%;
+  row-gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

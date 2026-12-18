@@ -1,20 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { forgotPasswordAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "../AuthForm.module.css";
 
 const initialState: FormState = {};
 
 export default function ForgotPasswordForm() {
   const t = useTranslations("auth");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     forgotPasswordAction,
     initialState,
+    "unknown",
   );
 
   const errors = state.fieldErrors ?? {};

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { updateIncomeEntryAction } from "@/actions/income";
@@ -10,6 +10,7 @@ import Field from "@/components/ui/Field/Field";
 import IconButton from "@/components/ui/IconButton/IconButton";
 import type { IncomeEntryRow } from "@/lib/data/income";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/hooks/useFormAction";
 
 // Те саме вікно, що й у редагуванні витрати
 import styles from "../CategoryPicker/CategoryPicker.module.css";
@@ -28,7 +29,7 @@ export default function IncomeEditForm({ entry, today }: IncomeEditFormProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     updateIncomeEntryAction,
     initialState,
   );

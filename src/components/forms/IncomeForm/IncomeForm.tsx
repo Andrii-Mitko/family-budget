@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { addIncomeEntryAction } from "@/actions/income";
 import AmountField from "@/components/forms/AmountField/AmountField";
@@ -10,6 +10,7 @@ import { defaultLocale, intlLocales, isLocale } from "@/i18n/config";
 import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 import { formatDayLabel } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./IncomeForm.module.css";
 
 type IncomeFormProps = {
@@ -32,7 +33,7 @@ export default function IncomeForm({
 }: IncomeFormProps) {
   const t = useTranslations("income");
   const locale = useLocale();
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useFormAction(
     addIncomeEntryAction,
     initialState,
   );

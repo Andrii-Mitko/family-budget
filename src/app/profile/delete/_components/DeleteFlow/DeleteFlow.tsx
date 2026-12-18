@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { deleteAccountAction, removeMemberAction } from "@/actions/account";
 import Button from "@/components/ui/Button/Button";
 import Sheet from "@/components/ui/Sheet/Sheet";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./DeleteFlow.module.css";
 
 type Candidate = { id: string; name: string; hint: string };
@@ -79,11 +80,12 @@ export default function DeleteFlow({
     setWord("");
   };
 
-  const [selfState, selfAction, isSelfPending] = useActionState(
+  const [selfState, selfAction, isSelfPending] = useFormAction(
     deleteAccountAction,
     initialState,
+    "unknown",
   );
-  const [otherState, otherAction, isOtherPending] = useActionState(
+  const [otherState, otherAction, isOtherPending] = useFormAction(
     async (prevState: FormState, formData: FormData): Promise<FormState> => {
       const result = await removeMemberAction(prevState, formData);
 
@@ -100,6 +102,7 @@ export default function DeleteFlow({
       return result;
     },
     initialState,
+    "unknown",
   );
 
   const isOther = mode === "other";

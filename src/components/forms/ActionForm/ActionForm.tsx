@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useId, type ComponentPropsWithoutRef } from "react";
+import { useId, type ComponentPropsWithoutRef } from "react";
 import { Check, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
 import IconButton from "@/components/ui/IconButton/IconButton";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./ActionForm.module.css";
 
 const icons = { save: Check, add: Plus };
@@ -52,7 +53,7 @@ export default function ActionForm({
 }: ActionFormProps) {
   const uid = useId();
   const t = useTranslations("errors");
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useFormAction(action, initialState);
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};

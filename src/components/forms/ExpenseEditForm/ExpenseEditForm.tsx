@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Pencil } from "lucide-react";
 import { updateExpenseAction } from "@/actions/expenses";
 import type { PickerGroup } from "@/lib/data/expenses";
@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
 import IconButton from "@/components/ui/IconButton/IconButton";
 import CommentField from "@/components/forms/CommentField/CommentField";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "../CategoryPicker/CategoryPicker.module.css";
 import formStyles from "./ExpenseEditForm.module.css";
 
@@ -38,7 +39,7 @@ export default function ExpenseEditForm({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     updateExpenseAction,
     initialState,
   );

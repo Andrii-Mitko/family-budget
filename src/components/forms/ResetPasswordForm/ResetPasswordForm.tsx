@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { resetPasswordAction } from "@/actions/auth";
 import type { FormState } from "@/lib/form-state";
 import Button from "@/components/ui/Button/Button";
 import Field from "@/components/ui/Field/Field";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "../AuthForm.module.css";
 
 type ResetPasswordFormProps = {
@@ -16,9 +16,10 @@ const initialState: FormState = {};
 
 export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const t = useTranslations("auth");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useFormAction(
     resetPasswordAction,
     initialState,
+    "unknown",
   );
 
   const errors = state.fieldErrors ?? {};

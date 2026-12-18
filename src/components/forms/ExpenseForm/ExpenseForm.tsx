@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { addExpenseAction } from "@/actions/expenses";
 import AmountField from "@/components/forms/AmountField/AmountField";
@@ -12,6 +12,7 @@ import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 import type { PickerGroup } from "@/lib/data/expenses";
 import { formatDayLabel } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
+import { useFormAction } from "@/hooks/useFormAction";
 import styles from "./ExpenseForm.module.css";
 
 type ExpenseFormProps = {
@@ -32,7 +33,7 @@ export default function ExpenseForm({
 }: ExpenseFormProps) {
   const t = useTranslations("expenses");
   const locale = useLocale();
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useFormAction(
     addExpenseAction,
     initialState,
   );
