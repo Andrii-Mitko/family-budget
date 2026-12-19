@@ -74,7 +74,7 @@ export async function registerUser(
 
   let userId: string;
 
-  // Cookie сесії ставить плагін nextCookies, і в action, і в Route Handler
+  // Сесії тут немає: людина входить після посилання з листа
   try {
     const result = await auth.api.signUpEmail({
       body: {
@@ -83,6 +83,16 @@ export async function registerUser(
         password: data.password,
       },
     });
+
+    // На зайняту пошту Better Auth відповідає вигаданим користувачем без
+    // помилки, щоб не підказувати, чи є такий акаунт. Перевіряємо в базі
+    const context = await auth.$context;
+    const created = await context.internalAdapter.findUserById(result.user.id);
+
+    if (!created) {
+      throw new Error("Пошта вже зайнята");
+    }
+
     userId = result.user.id;
   } catch {
     await rollback(data, familyId);

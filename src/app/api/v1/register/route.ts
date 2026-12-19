@@ -30,6 +30,6 @@ export const POST = withApi(async (request: Request) => {
     return apiError(STATUS_BY_CODE[result.code], result.code);
   }
 
-  // Cookie сесії вже додано до відповіді через nextCookies
+  // Сесії немає: застосунок покаже «Перевірте пошту», вхід — після листа
   return NextResponse.json({ status: result.status }, { status: 201 });
 });

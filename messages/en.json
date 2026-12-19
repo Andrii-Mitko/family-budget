@@ -118,7 +118,8 @@
     "groupExists": "This section already exists",
     "categoryExists": "This category already exists",
     "previousItemNotFound": "Last month’s item not found",
-    "saveFailed": "Couldn’t save. Please try again"
+    "saveFailed": "Couldn’t save. Please try again",
+    "emailNotVerified": "Your email isn’t confirmed yet. We’ve sent a new email — open the link in it"
   },
   "common": {
     "back": "← Back to home",
@@ -450,7 +451,12 @@
     "resetTitle": "New password",
     "invalidLinkTitle": "The link is invalid",
     "invalidLinkText": "It has expired or has already been used.",
-    "requestNewLink": "Request a new link"
+    "requestNewLink": "Request a new link",
+    "verifyTitle": "Check your email",
+    "verifyText": "We’ve sent you a link. Open it to confirm your email and sign in.",
+    "verifyHint": "Can’t find the email? Check your Spam folder. The link works for 24 hours; if it has expired, just try to sign in and we’ll send a new one.",
+    "verifyRetry": "Try signing in — we’ll send you a new email.",
+    "goToLogin": "Go to sign in"
   },
   "filters": {
     "from": "From",
@@ -896,7 +902,11 @@
     "resetSubject": "Password reset — Family Budget",
     "resetIntro": "You asked to reset your Family Budget password.",
     "resetLink": "Set a new password",
-    "resetNote": "The link is valid for 1 hour. If this wasn’t you, just ignore this email."
+    "resetNote": "The link is valid for 1 hour. If this wasn’t you, just ignore this email.",
+    "verifySubject": "Confirm your email — Family Budget",
+    "verifyIntro": "To finish signing up for Family Budget, please confirm your email.",
+    "verifyLink": "Confirm email",
+    "verifyNote": "The link works for 24 hours. If you didn’t sign up, just ignore this email."
   },
   "errorPage": {
     "title": "Something went wrong",

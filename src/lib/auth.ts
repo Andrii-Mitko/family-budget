@@ -26,6 +26,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    // Без підтвердженої пошти не увійти: так ніхто не займе чужу адресу
+    requireEmailVerification: true,
+    // Новий пароль завершує всі старі сесії, зокрема на загубленому телефоні
+    revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 3600,
     sendResetPassword: async ({ user, url }) => {
       const t = await getEmailTranslator();
@@ -45,6 +49,34 @@ export const auth = betterAuth({
     },
   },
 
+  emailVerification: {
+    sendOnSignUp: true,
+    // Спроба входу без підтвердження надсилає лист ще раз
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 24 * 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      const t = await getEmailTranslator();
+
+      // Після посилання людина завжди потрапляє на /verify-email, хоч би звідки
+      // прийшов лист: з реєстрації, входу на сайті чи в застосунку
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/verify-email");
+
+      waitUntil(
+        sendEmail({
+          to: user.email,
+          subject: t("verifySubject"),
+          htmlContent: `
+            <p>${t("verifyIntro")}</p>
+            <p><a href="${link.toString()}">${t("verifyLink")}</a></p>
+            <p>${t("verifyNote")}</p>
+          `,
+        }),
+      );
+    },
+  },
+
   rateLimit: {
     enabled: true,
     storage: "database",
@@ -57,6 +89,7 @@ export const auth = betterAuth({
       "/request-password-reset": { window: 900, max: 3 },
       "/forget-password": { window: 900, max: 3 },
       "/reset-password": { window: 900, max: 5 },
+      "/send-verification-email": { window: 900, max: 3 },
     },
   },
 

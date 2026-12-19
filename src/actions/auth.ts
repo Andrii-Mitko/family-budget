@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import {
@@ -55,7 +56,7 @@ export async function registerAction(
     return { error: t(result.code), values };
   }
 
-  redirect(result.status === "active" ? "/" : "/pending");
+  redirect("/verify-email");
 }
 
 export async function loginAction(
@@ -84,10 +85,17 @@ export async function loginAction(
     await auth.api.signInEmail({
       body: { email: parsed.data.email, password: parsed.data.password },
     });
-  } catch {
+  } catch (error) {
     const t = await getTranslations("errors");
 
-    return { error: t("invalidCredentials"), values };
+    // Пароль правильний, але пошту не підтверджено: новий лист Better Auth уже надіслав
+    const isUnverified =
+      error instanceof APIError && error.body?.code === "EMAIL_NOT_VERIFIED";
+
+    return {
+      error: t(isUnverified ? "emailNotVerified" : "invalidCredentials"),
+      values,
+    };
   }
 
   // Успішний вхід обнуляє лічильник для цього email
