@@ -359,7 +359,6 @@
   },
   "expenses": {
     "title": "Add expenses",
-    "pickCategory": "Choose a category",
     "noCategories": "No categories yet.",
     "addInSettings": "Add them in settings",
     "askAdmin": "A manager must add them in settings.",
@@ -379,7 +378,9 @@
     "commentPlaceholder": "Comment (optional)",
     "submit": "Add expense",
     "addedFor": "Added for {day}. You’ll see it in the “Month” tab.",
-    "categoryRequired": "Choose a category"
+    "added": "Added",
+    "back": "Back",
+    "pickGroup": "Choose a section"
   },
   "home": {
     "dailyLimit": "Limit for today",

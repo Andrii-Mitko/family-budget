@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { deleteExpenseAction } from "@/actions/expenses";
 import ExpenseRow from "@/components/expenses/ExpenseRow/ExpenseRow";
 import ExpenseEditForm from "@/components/forms/ExpenseEditForm/ExpenseEditForm";
-import ExpenseForm from "@/components/forms/ExpenseForm/ExpenseForm";
 import IdForm from "@/components/forms/IdForm/IdForm";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import { getIntlLocale } from "@/i18n/server";
@@ -13,6 +12,7 @@ import { formatCurrency, getTodayIso } from "@/lib/format";
 import { getPreviousPeriod } from "@/lib/period";
 import { canManageSettings } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
+import ExpenseSteps from "./_components/ExpenseSteps/ExpenseSteps";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("title")} — Family Budget` };
 }
 
-// Як вкладка "Витрати" в застосунку: форма зверху, сьогоднішні записи внизу
+// Як вкладка "Витрати" в застосунку: кроки зверху, сьогоднішні записи внизу
 export default async function ExpensesPage() {
   const [t, tc, user, locale] = await Promise.all([
     getTranslations("expenses"),
@@ -44,11 +44,11 @@ export default async function ExpensesPage() {
       <div className={`container ${styles.content}`}>
         <PageHeader title={t("title")} />
 
-        {/* Від 1024px — форма ліворуч, сьогоднішні записи праворуч */}
+        {/* Від 1024px — кроки ліворуч, сьогоднішні записи праворуч */}
         <div className={styles.columns}>
           <div className={styles.form}>
             {data.groups.length > 0 ? (
-              <ExpenseForm
+              <ExpenseSteps
                 groups={data.groups}
                 today={today}
                 minDate={minDate}

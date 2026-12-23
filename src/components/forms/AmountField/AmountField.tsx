@@ -4,6 +4,7 @@ type AmountFieldProps = {
   label: string;
   defaultValue?: string;
   error?: string;
+  autoFocus?: boolean;
 };
 
 // Велике поле суми як у застосунку: рамка видна, підказка "0 ₴" зникає при фокусі
@@ -11,6 +12,7 @@ export default function AmountField({
   label,
   defaultValue,
   error,
+  autoFocus = false,
 }: AmountFieldProps) {
   return (
     <div className={styles.field}>
@@ -25,6 +27,7 @@ export default function AmountField({
           min="0.01"
           placeholder="0 ₴"
           defaultValue={defaultValue}
+          autoFocus={autoFocus}
           aria-invalid={error ? true : undefined}
           required
         />

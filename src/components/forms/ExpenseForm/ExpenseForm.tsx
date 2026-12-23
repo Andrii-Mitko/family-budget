@@ -1,61 +1,62 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { addExpenseAction } from "@/actions/expenses";
 import AmountField from "@/components/forms/AmountField/AmountField";
-import CategoryPicker from "@/components/forms/CategoryPicker/CategoryPicker";
 import DateField from "@/components/forms/DateField/DateField";
 import Button from "@/components/ui/Button/Button";
-import { intlLocales, isLocale, defaultLocale } from "@/i18n/config";
-import { COMMENT_MAX_LENGTH } from "@/lib/comment";
-import type { PickerGroup } from "@/lib/data/expenses";
-import { formatDayLabel } from "@/lib/format";
-import type { FormState } from "@/lib/form-state";
 import { useFormAction } from "@/hooks/useFormAction";
+import { COMMENT_MAX_LENGTH } from "@/lib/comment";
+import type { FormState } from "@/lib/form-state";
 import styles from "./ExpenseForm.module.css";
 
 type ExpenseFormProps = {
-  groups: PickerGroup[];
+  categoryId: string;
   // YYYY-MM-DD: дата за замовчуванням і верхня межа
   today: string;
   // YYYY-MM-DD: найраніша дата, яку ще можна записати
   minDate: string;
+  // Сервер зберіг витрату; date — на який день її записано
+  onAdded: (date: string) => void;
 };
 
 const initialState: FormState = {};
 
-// Форма як у застосунку: сума, коментар, дата, категорія сіткою, кнопка внизу
+// Останній крок додавання: сума, коментар і дата для вже вибраної категорії
 export default function ExpenseForm({
-  groups,
+  categoryId,
   today,
   minDate,
+  onAdded,
 }: ExpenseFormProps) {
   const t = useTranslations("expenses");
-  const locale = useLocale();
   const [state, formAction, isPending] = useFormAction(
-    addExpenseAction,
+    async (prevState: FormState, formData: FormData): Promise<FormState> => {
+      const result = await addExpenseAction(prevState, formData);
+
+      if (result.success) {
+        const date = formData.get("date");
+        onAdded(typeof date === "string" ? date : today);
+      }
+
+      return result;
+    },
     initialState,
   );
-  // Дата останньої відправки: витрата не за сьогодні не з'явиться в "Сьогодні"
-  const [submittedDate, setSubmittedDate] = useState(today);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    const date = new FormData(event.currentTarget).get("date");
-    setSubmittedDate(typeof date === "string" ? date : today);
-  };
 
   const errors = state.fieldErrors ?? {};
   const values = state.values ?? {};
-  const intlLocale = intlLocales[isLocale(locale) ? locale : defaultLocale];
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} className={styles.form}>
+    <form action={formAction} className={styles.form}>
+      <input type="hidden" name="categoryId" value={categoryId} />
+
       <div className={styles.card}>
         <AmountField
           label={t("amountLabel")}
           defaultValue={values.amount}
           error={errors.amount?.[0]}
+          autoFocus
         />
 
         <input
@@ -77,23 +78,15 @@ export default function ExpenseForm({
         />
       </div>
 
-      <CategoryPicker groups={groups} defaultValue={values.categoryId} />
-
       {errors.categoryId?.[0] && (
         <p className={styles.error} role="alert">
-          {t("categoryRequired")}
+          {errors.categoryId[0]}
         </p>
       )}
 
       {state.error && (
         <p className={styles.error} role="alert">
           {state.error}
-        </p>
-      )}
-
-      {state.success && submittedDate !== today && (
-        <p className={styles.notice} role="status">
-          {t("addedFor", { day: formatDayLabel(submittedDate, intlLocale) })}
         </p>
       )}
 

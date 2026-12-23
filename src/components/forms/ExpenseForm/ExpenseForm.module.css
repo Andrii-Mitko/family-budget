@@ -41,8 +41,3 @@
   font-size: var(--font-size-sm);
   color: var(--color-negative);
 }
-
-.notice {
-  font-size: var(--font-size-sm);
-  color: var(--color-positive);
-}

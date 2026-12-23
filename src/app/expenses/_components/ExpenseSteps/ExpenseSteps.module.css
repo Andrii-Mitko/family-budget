@@ -1,0 +1,150 @@
+/* --tone — колір розділу з lib/group-colors, як у застосунку */
+.steps {
+  display: grid;
+  row-gap: 1rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.back {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+
+  color: var(--color-text);
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Розділи плиткою по два, як у застосунку */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.group {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  row-gap: 0.5rem;
+  min-height: 6rem;
+  padding: 0.75rem;
+
+  font: inherit;
+  color: var(--color-text);
+  text-align: center;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.groupIcon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+
+  font-size: 1.375rem;
+
+  background-color: color-mix(in srgb, var(--tone) 15%, transparent);
+  border-radius: var(--radius-full);
+}
+
+.groupName {
+  font-weight: 600;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Категорії рівною сіткою по три */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.category {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.375rem;
+
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text);
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+
+  background-color: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition-fast);
+}
+
+.group:focus-visible,
+.category:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+}
+
+.group:active,
+.category:active {
+  background-color: color-mix(in srgb, var(--tone) 20%, var(--color-surface));
+}
+
+@media (hover: hover) {
+  .back:hover,
+  .group:hover {
+    border-color: var(--tone, var(--color-border-hover));
+  }
+
+  .category:hover {
+    background-color: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
+  }
+}
+
+@media (min-width: 480px) {
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* На комп'ютері кроки в лівій колонці, тож плитки знову по дві */
+@media (min-width: 1024px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
