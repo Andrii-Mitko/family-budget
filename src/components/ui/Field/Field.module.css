@@ -53,7 +53,7 @@
   outline-offset: 0;
   box-shadow:
     var(--shadow-pressed),
-    0 0 0 3px rgb(154 123 255 / 25%);
+    0 0 0 3px rgb(212 196 160 / 20%);
 }
 
 .input[aria-invalid="true"] {
@@ -66,7 +66,7 @@
 .input[aria-invalid="true"]:focus-visible {
   box-shadow:
     var(--shadow-pressed),
-    0 0 0 3px rgb(255 107 139 / 25%);
+    0 0 0 3px rgb(227 141 136 / 22%);
 }
 
 .error {

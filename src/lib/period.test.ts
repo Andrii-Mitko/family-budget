@@ -3,6 +3,7 @@ import {
   getPeriodRange,
   getPreviousPeriod,
   parseMonthParam,
+  shiftDays,
   shiftMonth,
 } from "@/lib/period";
 
@@ -56,5 +57,14 @@ describe("parseMonthParam", () => {
     expect(parseMonthParam("abc", today)).toBe("2026-12");
     expect(parseMonthParam(["2026-03"], today)).toBe("2026-12");
     expect(parseMonthParam(undefined, today)).toBe("2026-12");
+  });
+});
+
+describe("shiftDays", () => {
+  it("переходить через межу місяця й року, враховує високосний лютий", () => {
+    expect(shiftDays("2026-12-23", -60)).toBe("2026-10-24");
+    expect(shiftDays("2026-01-05", -10)).toBe("2025-12-26");
+    expect(shiftDays("2028-03-01", -1)).toBe("2028-02-29");
+    expect(shiftDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 });

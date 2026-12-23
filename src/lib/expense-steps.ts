@@ -48,6 +48,33 @@ export function getExpenseStep(
   return { kind: "groups" };
 }
 
+export type CategoryPreview = {
+  // Найчастіші категорії розділу, не більше limit
+  names: string[];
+  // Скільки ще категорій не влізло
+  more: number;
+};
+
+// Підпис під плиткою розділу: найчастіші категорії, а за рівної частоти — як у списку
+export function getCategoryPreview(
+  group: PickerGroup,
+  uses: Record<string, number>,
+  limit = 3,
+): CategoryPreview {
+  const ranked = group.categories
+    .map((category, index) => ({
+      name: category.name,
+      index,
+      count: uses[category.id] ?? 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.index - b.index);
+
+  return {
+    names: ranked.slice(0, limit).map((item) => item.name),
+    more: Math.max(group.categories.length - limit, 0),
+  };
+}
+
 // Розділ з однією категорією веде одразу до суми
 export function getGroupQuery(group: PickerGroup): string {
   const [onlyCategory] = group.categories;

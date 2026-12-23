@@ -155,8 +155,8 @@
       "selectAll": "Select all",
       "clearAll": "Clear selection"
     },
-    "zoneExpenses": "💸 Expenses",
-    "zoneIncome": "💰 Income",
+    "zoneExpenses": "Expenses",
+    "zoneIncome": "Income",
     "spent": "Spent",
     "received": "Received",
     "filtered": "filtered",
@@ -172,7 +172,6 @@
     "whereMoneyWent": "Where the money went",
     "whereMoneyCame": "Where the money came from",
     "tapGroup": "Tap a section to see its categories",
-    "fixedIcon": "🔁",
     "periods": {
       "month": "Month",
       "quarter": "3 mo.",
@@ -380,7 +379,8 @@
     "addedFor": "Added for {day}. You’ll see it in the “Month” tab.",
     "added": "Added",
     "back": "Back",
-    "pickGroup": "Choose a section"
+    "pickGroup": "Choose a section",
+    "moreCategories": "{count} more"
   },
   "home": {
     "dailyLimit": "Limit for today",
@@ -389,7 +389,7 @@
     "remainingLabel": "Left until {date}",
     "limitDescription": "Limit for today: {amount}",
     "switchView": "Switch view",
-    "greeting": "Hi, {name} 👋",
+    "greeting": "Hi, {name}",
     "newRequests": "New join requests: {count}",
     "tapToView": "Tap to view",
     "actions": {
@@ -887,7 +887,7 @@
     "stepIos": "“Share” → “Add to Home Screen” → “Add”.",
     "stepMessenger": "Don’t open the link from Telegram or Viber: first choose “Open in browser”.",
     "toLogin": "Go to sign in",
-    "installed": "The app is already installed ✅",
+    "installed": "The app is already installed",
     "button": "Install the app",
     "iosHint": "Open this page in Safari and tap “Share” → “Add to Home Screen” → “Add”.",
     "browserHint": "Open the browser menu (⋮) and choose “Install app” or “Create shortcut”."

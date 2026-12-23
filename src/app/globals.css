@@ -91,13 +91,7 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   background-color: var(--color-background);
-  background-image:
-    var(--gradient-page),
-    radial-gradient(
-      circle at 100% 20%,
-      rgb(34 211 238 / 10%) 0%,
-      transparent 40%
-    );
+  background-image: var(--gradient-page);
   background-repeat: no-repeat;
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
@@ -250,7 +244,7 @@ button {
 ======================================== */
 
 ::selection {
-  color: var(--color-text);
+  color: var(--color-on-accent);
   background-color: var(--color-accent);
 }
 

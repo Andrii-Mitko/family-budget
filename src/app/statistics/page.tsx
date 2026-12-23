@@ -53,8 +53,7 @@ type StatisticsPageProps = {
   searchParams: Promise<RawParams>;
 };
 
-const FIXED_GROUP_ID = "fixed";
-const OTHER_COLOR = "#747ea6";
+const OTHER_COLOR = "#6e6a63";
 
 const toStringList = (value: unknown): string[] =>
   Array.isArray(value)
@@ -64,27 +63,17 @@ const toStringList = (value: unknown): string[] =>
 // Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
 function buildExpenseRows(
   expenses: ExpenseStatistics,
-  fixedIcon: string,
   uncategorizedLabel: string,
 ): BreakdownRow[] {
-  const icons = new Map(
-    expenses.groupOptions.map((group) => [group.id, group.icon]),
-  );
-
-  const rows: BreakdownRow[] = expenses.groups.map((group, index) => {
-    const icon =
-      group.id === FIXED_GROUP_ID ? fixedIcon : (icons.get(group.id) ?? null);
-
-    return {
-      id: group.id,
-      label: `${icon ? `${icon} ` : ""}${group.label}`,
-      amount: group.amount,
-      color: getGroupColor(index),
-      children: expenses.categories.filter(
-        (category) => category.meta === group.label,
-      ),
-    };
-  });
+  const rows: BreakdownRow[] = expenses.groups.map((group, index) => ({
+    id: group.id,
+    label: group.label,
+    amount: group.amount,
+    color: getGroupColor(index),
+    children: expenses.categories.filter(
+      (category) => category.meta === group.label,
+    ),
+  }));
 
   const uncategorizedTotal = expenses.categories
     .filter((category) => !category.meta)
@@ -231,7 +220,7 @@ export default async function StatisticsPage({
 
   const rows = (
     isExpenses
-      ? buildExpenseRows(expenses, t("fixedIcon"), t("uncategorized"))
+      ? buildExpenseRows(expenses, t("uncategorized"))
       : buildIncomeRows(income)
   ).map((row): BreakdownRow => {
     if (!comparison) {

@@ -1,3 +1,4 @@
+import GroupIcon from "@/components/ui/GroupIcon/GroupIcon";
 import { GROUP_ICONS } from "@/lib/group-icons";
 import styles from "./IconPicker.module.css";
 
@@ -29,7 +30,9 @@ export default function IconPicker({
             aria-label={icon || noIconLabel}
             className="visually-hidden"
           />
-          <span className={styles.face}>{icon || "—"}</span>
+          <span className={styles.face}>
+            {icon ? <GroupIcon icon={icon} size={22} /> : "—"}
+          </span>
         </label>
       ))}
     </fieldset>

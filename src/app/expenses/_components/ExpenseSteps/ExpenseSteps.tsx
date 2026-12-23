@@ -1,26 +1,29 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft } from "lucide-react";
 import ExpenseForm from "@/components/forms/ExpenseForm/ExpenseForm";
+import GroupIcon from "@/components/ui/GroupIcon/GroupIcon";
 import Toast from "@/components/ui/Toast/Toast";
 import { useToast } from "@/hooks/useToast";
 import { defaultLocale, intlLocales, isLocale } from "@/i18n/config";
 import type { PickerGroup } from "@/lib/data/expenses";
 import {
   getAmountBackQuery,
+  getCategoryPreview,
   getExpenseStep,
   getGroupQuery,
   getVisibleGroups,
 } from "@/lib/expense-steps";
 import { formatDayLabel } from "@/lib/format";
-import { getGroupColor } from "@/lib/group-colors";
 import styles from "./ExpenseSteps.module.css";
 
 type ExpenseStepsProps = {
   groups: PickerGroup[];
+  // Частота категорій для підпису під плиткою розділу
+  categoryUses: Record<string, number>;
   // YYYY-MM-DD
   today: string;
   minDate: string;
@@ -42,6 +45,7 @@ const getDepth = (): number => {
 // (?group=, ?category=) без перезавантаження, тож працює й «Назад» браузера
 export default function ExpenseSteps({
   groups,
+  categoryUses,
   today,
   minDate,
 }: ExpenseStepsProps) {
@@ -113,14 +117,8 @@ export default function ExpenseSteps({
     );
   };
 
-  const tone =
-    step.kind === "groups" ? undefined : getGroupColor(step.groupIndex);
-
   return (
-    <div
-      className={styles.steps}
-      style={tone ? ({ "--tone": tone } as CSSProperties) : undefined}
-    >
+    <div className={styles.steps}>
       {step.kind === "groups" && (
         <>
           <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
@@ -128,20 +126,28 @@ export default function ExpenseSteps({
           </h2>
 
           <div className={styles.groups}>
-            {getVisibleGroups(groups).map((group, index) => (
-              <button
-                key={group.id}
-                type="button"
-                className={styles.group}
-                style={{ "--tone": getGroupColor(index) } as CSSProperties}
-                onClick={() => openStep(getGroupQuery(group))}
-              >
-                <span className={styles.groupIcon} aria-hidden="true">
-                  {group.icon ?? "📁"}
-                </span>
-                <span className={styles.groupName}>{group.name}</span>
-              </button>
-            ))}
+            {getVisibleGroups(groups).map((group) => {
+              const preview = getCategoryPreview(group, categoryUses);
+
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  className={styles.group}
+                  onClick={() => openStep(getGroupQuery(group))}
+                >
+                  <span className={styles.groupIcon}>
+                    <GroupIcon icon={group.icon} size={20} />
+                  </span>
+                  <span className={styles.groupName}>{group.name}</span>
+                  <span className={styles.groupCategories}>
+                    {preview.names.join(", ")}
+                    {preview.more > 0 &&
+                      `\u00a0· ${t("moreCategories", { count: preview.more })}`}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </>
       )}
@@ -158,7 +164,11 @@ export default function ExpenseSteps({
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
             <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
-              <span aria-hidden="true">{step.group.icon ?? "📁"}</span>{" "}
+              <GroupIcon
+                icon={step.group.icon}
+                size={20}
+                className={styles.titleIcon}
+              />
               {step.group.name}
             </h2>
           </div>

@@ -48,7 +48,7 @@ export default function DayGroup({
         {day.expenses.map((expense) => (
           <ExpenseRow
             key={expense.id}
-            title={`${expense.icon ? `${expense.icon} ` : ""}${expense.categoryName}`}
+            title={expense.categoryName}
             meta={[expense.time, expense.authorName, expense.comment]
               .filter(Boolean)
               .join(" · ")}

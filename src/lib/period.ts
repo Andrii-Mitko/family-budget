@@ -27,6 +27,14 @@ export function shiftMonth(monthKey: string, delta: number): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`;
 }
 
+// Зсув дня YYYY-MM-DD на delta днів, зокрема через межу місяця й року
+export function shiftDays(iso: string, delta: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + delta));
+
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+}
+
 export const getMonthRange = (monthKey: string): PeriodRange =>
   getPeriodRange(`${monthKey}-01`);
 

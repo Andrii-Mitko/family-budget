@@ -44,6 +44,7 @@
 }
 
 .option input:checked + .face {
+  color: var(--color-accent);
   border-color: var(--color-accent);
   background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }

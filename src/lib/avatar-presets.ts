@@ -2,13 +2,13 @@ import { Bird, Cat, Dog, Fish, Rabbit, Squirrel, Turtle } from "lucide-react";
 
 // Назви для людей — у перекладах profile.avatars
 export const avatarPresets = {
-  cat: { icon: Cat, color: "#f59e0b" },
-  dog: { icon: Dog, color: "#3b82f6" },
-  bird: { icon: Bird, color: "#10b981" },
-  fish: { icon: Fish, color: "#06b6d4" },
-  rabbit: { icon: Rabbit, color: "#ec4899" },
-  squirrel: { icon: Squirrel, color: "#f97316" },
-  turtle: { icon: Turtle, color: "#84cc16" },
+  cat: { icon: Cat, color: "#c8a27c" },
+  dog: { icon: Dog, color: "#8fa6c1" },
+  bird: { icon: Bird, color: "#9db89a" },
+  fish: { icon: Fish, color: "#86b5b0" },
+  rabbit: { icon: Rabbit, color: "#c9a0a0" },
+  squirrel: { icon: Squirrel, color: "#d4c4a0" },
+  turtle: { icon: Turtle, color: "#a79cc0" },
 } as const;
 
 export type AvatarPresetKey = keyof typeof avatarPresets;

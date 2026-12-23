@@ -76,10 +76,9 @@
 
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: #ffffff;
+  color: var(--color-on-accent);
 
   background-color: var(--color-accent);
-  background-image: var(--gradient-accent);
   border-radius: var(--radius-full);
 }
 

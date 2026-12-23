@@ -77,12 +77,7 @@ export default async function CategoriesPage() {
               <RowList>
                 <li>
                   {group.isHidden ? (
-                    renderHidden(
-                      `${group.icon ? `${group.icon} ` : ""}${group.name}`,
-                      restoreGroupAction,
-                      group.id,
-                      true,
-                    )
+                    renderHidden(group.name, restoreGroupAction, group.id, true)
                   ) : (
                     <GroupSheet group={group} />
                   )}

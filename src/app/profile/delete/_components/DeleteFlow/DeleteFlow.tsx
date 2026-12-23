@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { TriangleAlert } from "lucide-react";
 import { deleteAccountAction, removeMemberAction } from "@/actions/account";
 import Button from "@/components/ui/Button/Button";
 import Sheet from "@/components/ui/Sheet/Sheet";
@@ -216,7 +217,10 @@ export default function DeleteFlow({
       {showSteps && (
         <>
           <section className={styles.warning}>
-            <h2 className={styles.warningTitle}>⚠️ {warningTitle}</h2>
+            <h2 className={styles.warningTitle}>
+              <TriangleAlert size={18} strokeWidth={1.75} aria-hidden="true" />
+              {warningTitle}
+            </h2>
             <ul className={styles.warningList}>
               {warningItems.map((item) => (
                 <li key={item}>{item}</li>

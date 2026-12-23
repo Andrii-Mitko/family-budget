@@ -8,18 +8,7 @@
   padding-left: 1.25rem;
 
   background-color: var(--color-surface);
-  background-image:
-    radial-gradient(
-      circle at 0% 100%,
-      rgb(34 211 238 / 16%) 0%,
-      transparent 45%
-    ),
-    radial-gradient(
-      circle at 100% 0%,
-      rgb(154 123 255 / 30%) 0%,
-      transparent 55%
-    ),
-    var(--gradient-surface);
+  background-image: var(--gradient-surface);
   border-top-width: 1px;
   border-right-width: 1px;
   border-bottom-width: 1px;
@@ -33,7 +22,7 @@
   border-bottom-color: var(--color-border-hover);
   border-left-color: var(--color-border-hover);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+  box-shadow: var(--shadow-card);
 }
 
 .content {
@@ -48,10 +37,9 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-accent-hover);
+  color: var(--color-accent);
 }
 
-/* Градієнтна сума; для мінусу нижче повертається суцільний колір */
 .amount {
   font-size: clamp(2.5rem, 10vw, 4rem);
   font-weight: 700;
@@ -60,15 +48,6 @@
   overflow-wrap: anywhere;
 
   color: var(--color-text);
-  background-image: linear-gradient(
-    135deg,
-    #ffffff 0%,
-    #d4c9ff 55%,
-    #8be9fb 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .description {
@@ -103,10 +82,10 @@
   border-right-style: solid;
   border-bottom-style: solid;
   border-left-style: solid;
-  border-top-color: rgb(154 123 255 / 25%);
-  border-right-color: rgb(154 123 255 / 25%);
-  border-bottom-color: rgb(154 123 255 / 25%);
-  border-left-color: rgb(154 123 255 / 25%);
+  border-top-color: rgb(212 196 160 / 14%);
+  border-right-color: rgb(212 196 160 / 14%);
+  border-bottom-color: rgb(212 196 160 / 14%);
+  border-left-color: rgb(212 196 160 / 14%);
   border-radius: 50%;
 }
 
@@ -123,28 +102,18 @@
   border-right-style: solid;
   border-bottom-style: solid;
   border-left-style: solid;
-  border-top-color: rgb(154 123 255 / 18%);
-  border-right-color: rgb(154 123 255 / 18%);
-  border-bottom-color: rgb(154 123 255 / 18%);
-  border-left-color: rgb(154 123 255 / 18%);
+  border-top-color: rgb(212 196 160 / 9%);
+  border-right-color: rgb(212 196 160 / 9%);
+  border-bottom-color: rgb(212 196 160 / 9%);
+  border-left-color: rgb(212 196 160 / 9%);
   border-radius: 50%;
 }
 
 .negative {
-  background-image:
-    radial-gradient(
-      circle at 100% 0%,
-      rgb(255 107 139 / 28%) 0%,
-      transparent 55%
-    ),
-    var(--gradient-surface);
-  border-top-color: rgb(255 107 139 / 45%);
-  border-right-color: rgb(255 107 139 / 45%);
-  border-bottom-color: rgb(255 107 139 / 45%);
-  border-left-color: rgb(255 107 139 / 45%);
-  box-shadow:
-    var(--shadow-card),
-    0 0 24px rgb(255 107 139 / 25%);
+  border-top-color: rgb(227 141 136 / 40%);
+  border-right-color: rgb(227 141 136 / 40%);
+  border-bottom-color: rgb(227 141 136 / 40%);
+  border-left-color: rgb(227 141 136 / 40%);
 }
 
 .negative .label {
@@ -153,16 +122,14 @@
 
 .negative .amount {
   color: var(--color-negative);
-  background-image: none;
-  -webkit-text-fill-color: currentcolor;
 }
 
 .negative .decoration,
 .negative .decoration::after {
-  border-top-color: rgb(255 107 139 / 22%);
-  border-right-color: rgb(255 107 139 / 22%);
-  border-bottom-color: rgb(255 107 139 / 22%);
-  border-left-color: rgb(255 107 139 / 22%);
+  border-top-color: rgb(227 141 136 / 16%);
+  border-right-color: rgb(227 141 136 / 16%);
+  border-bottom-color: rgb(227 141 136 / 16%);
+  border-left-color: rgb(227 141 136 / 16%);
 }
 
 .action {

@@ -1,4 +1,4 @@
-/* --tone — колір розділу з lib/group-colors, як у застосунку */
+/* Стримано: темні плитки, тонкі рамки, шампанське лише на іконках і фокусі */
 .steps {
   display: grid;
   row-gap: 1rem;
@@ -11,11 +11,20 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
   min-width: 0;
+
   font-size: var(--font-size-lg);
   font-weight: 700;
   overflow-wrap: anywhere;
   outline: none;
+}
+
+.titleIcon {
+  flex-shrink: 0;
+  color: var(--color-accent);
 }
 
 .back {
@@ -34,11 +43,6 @@
   transition: border-color var(--transition-fast);
 }
 
-.back:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 /* Розділи плиткою по два, як у застосунку */
 .groups {
   display: grid;
@@ -49,10 +53,10 @@
 .group {
   display: grid;
   justify-items: center;
-  align-content: center;
-  row-gap: 0.5rem;
-  min-height: 6rem;
-  padding: 0.75rem;
+  align-content: start;
+  row-gap: 0.375rem;
+  min-height: 7.5rem;
+  padding: 1rem 0.75rem;
 
   font: inherit;
   color: var(--color-text);
@@ -60,26 +64,38 @@
 
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .groupIcon {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.25rem;
 
-  font-size: 1.375rem;
+  color: var(--color-accent);
 
-  background-color: color-mix(in srgb, var(--tone) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
   border-radius: var(--radius-full);
 }
 
 .groupName {
-  font-weight: 600;
+  font-weight: 700;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Найчастіші категорії розділу дрібним сірим текстом */
+.groupCategories {
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  color: var(--color-text-muted);
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -99,7 +115,7 @@
 
   font: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--color-text);
   text-align: center;
@@ -107,32 +123,32 @@
   hyphens: auto;
 
   background-color: var(--color-surface);
-  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
+.back:focus-visible,
 .group:focus-visible,
 .category:focus-visible {
-  outline: 2px solid var(--tone);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .group:active,
 .category:active {
-  background-color: color-mix(in srgb, var(--tone) 20%, var(--color-surface));
+  background-color: var(--color-surface-hover);
 }
 
 @media (hover: hover) {
   .back:hover,
-  .group:hover {
-    border-color: var(--tone, var(--color-border-hover));
-  }
-
+  .group:hover,
   .category:hover {
-    background-color: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
   }
 }
 

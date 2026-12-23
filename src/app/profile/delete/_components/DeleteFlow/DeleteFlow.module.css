@@ -70,6 +70,9 @@
 }
 
 .warningTitle {
+  display: flex;
+  align-items: center;
+  column-gap: 0.5rem;
   font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--color-negative);

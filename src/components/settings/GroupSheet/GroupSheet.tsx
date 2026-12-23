@@ -28,7 +28,7 @@ export default async function GroupSheet({ group }: GroupSheetProps) {
         group
           ? {
               kind: "row",
-              title: `${group.icon ? `${group.icon} ` : ""}${group.name}`,
+              title: group.name,
               strong: true,
             }
           : { kind: "button", label: t("newTitle") }

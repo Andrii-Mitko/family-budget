@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
+import { shiftDays } from "@/lib/period";
 import { canManageSettings } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
 import { Category } from "@/models/Category";
@@ -30,9 +31,14 @@ export type ExpenseListItem = {
 
 export type ExpensesPageData = {
   groups: PickerGroup[];
+  // Скільки витрат у кожній категорії за останні USAGE_DAYS днів (лише ненульові)
+  categoryUses: Record<string, number>;
   expenses: ExpenseListItem[];
   dayTotal: number;
 };
+
+// За який час рахуємо, які категорії найчастіші
+const USAGE_DAYS = 60;
 
 type ExpensesPageOptions = {
   // Тег для Intl: uk-UA або en-US
@@ -42,6 +48,8 @@ type ExpensesPageOptions = {
 };
 
 type ExpenseRow = ExpenseDocument & { _id: Types.ObjectId; createdAt: Date };
+
+type UsageRow = { _id: Types.ObjectId; count: number };
 
 export async function getExpensesPageData(
   user: CurrentUser,
@@ -56,8 +64,9 @@ export async function getExpensesPageData(
   });
 
   const familyId = new Types.ObjectId(user.familyId);
+  const today = getTodayIso();
 
-  const [groups, categories, rows] = await Promise.all([
+  const [groups, categories, rows, usage] = await Promise.all([
     CategoryGroup.find({ familyId, isHidden: false })
       .collation({ locale: "uk" })
       .sort({ name: 1 })
@@ -66,9 +75,18 @@ export async function getExpensesPageData(
       .collation({ locale: "uk" })
       .sort({ name: 1 })
       .lean(),
-    Expense.find({ familyId, date: getTodayIso() })
+    Expense.find({ familyId, date: today })
       .sort({ createdAt: -1 })
       .lean<ExpenseRow[]>(),
+    Expense.aggregate<UsageRow>([
+      {
+        $match: {
+          familyId,
+          date: { $gte: shiftDays(today, -USAGE_DAYS), $lte: today },
+        },
+      },
+      { $group: { _id: "$categoryId", count: { $sum: 1 } } },
+    ]),
   ]);
 
   // Приховані категорії лишаємо лише для назв у списку витрат
@@ -95,6 +113,9 @@ export async function getExpensesPageData(
           })),
       }))
       .filter((group) => group.categories.length > 0),
+    categoryUses: Object.fromEntries(
+      usage.map((row) => [row._id.toString(), row.count]),
+    ),
     expenses: rows.map((row) => {
       const canManage =
         isAdmin || String(row.createdBy) === String(user.userId);

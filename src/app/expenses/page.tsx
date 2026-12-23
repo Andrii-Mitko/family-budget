@@ -50,6 +50,7 @@ export default async function ExpensesPage() {
             {data.groups.length > 0 ? (
               <ExpenseSteps
                 groups={data.groups}
+                categoryUses={data.categoryUses}
                 today={today}
                 minDate={minDate}
               />

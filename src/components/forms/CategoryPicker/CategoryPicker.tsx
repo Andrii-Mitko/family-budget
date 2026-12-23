@@ -1,6 +1,5 @@
-import type { CSSProperties } from "react";
+import GroupIcon from "@/components/ui/GroupIcon/GroupIcon";
 import type { PickerGroup } from "@/lib/data/expenses";
-import { getGroupColor } from "@/lib/group-colors";
 import styles from "./CategoryPicker.module.css";
 
 type CategoryPickerProps = {
@@ -9,7 +8,7 @@ type CategoryPickerProps = {
   defaultValue?: string;
 };
 
-// Розділ — картка з кольоровою назвою, категорії — рівна сітка по три.
+// Розділ — картка з іконкою й назвою, категорії — рівна сітка по три.
 // Це радіокнопки з name="categoryId", тож вибір іде у форму без JavaScript
 export default function CategoryPicker({
   groups,
@@ -19,15 +18,11 @@ export default function CategoryPicker({
 
   return (
     <div className={styles.groups}>
-      {visible.map((group, index) => (
-        <fieldset
-          key={group.id}
-          className={styles.group}
-          style={{ "--tone": getGroupColor(index) } as CSSProperties}
-        >
+      {visible.map((group) => (
+        <fieldset key={group.id} className={styles.group}>
           <legend className={styles.groupTitle}>
-            <span className={styles.groupIcon} aria-hidden="true">
-              {group.icon ?? "📁"}
+            <span className={styles.groupIcon}>
+              <GroupIcon icon={group.icon} size={18} />
             </span>
             {group.name}
           </legend>
