@@ -150,6 +150,7 @@ export default async function PreviousMonthPage() {
                 key={day.date}
                 day={day}
                 groups={expenses.groups}
+                categoryUses={expenses.categoryUses}
                 today={today}
                 locale={locale}
                 labels={dayLabels}

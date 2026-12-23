@@ -3,21 +3,20 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft } from "lucide-react";
+import CategoryGrid from "@/components/expenses/CategoryGrid/CategoryGrid";
+import GroupGrid from "@/components/expenses/GroupGrid/GroupGrid";
+import StepHeader from "@/components/expenses/StepHeader/StepHeader";
 import ExpenseForm from "@/components/forms/ExpenseForm/ExpenseForm";
-import GroupIcon from "@/components/ui/GroupIcon/GroupIcon";
-import Toast from "@/components/ui/Toast/Toast";
-import { useToast } from "@/hooks/useToast";
 import { defaultLocale, intlLocales, isLocale } from "@/i18n/config";
 import type { PickerGroup } from "@/lib/data/expenses";
 import {
   getAmountBackQuery,
-  getCategoryPreview,
   getExpenseStep,
   getGroupQuery,
   getVisibleGroups,
 } from "@/lib/expense-steps";
 import { formatDayLabel } from "@/lib/format";
+import { showToast } from "@/lib/toast";
 import styles from "./ExpenseSteps.module.css";
 
 type ExpenseStepsProps = {
@@ -53,7 +52,6 @@ export default function ExpenseSteps({
   const locale = useLocale();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const toast = useToast();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownStepRef = useRef<string | null>(null);
 
@@ -110,7 +108,7 @@ export default function ExpenseSteps({
       window.history.replaceState(null, "", pathname);
     }
 
-    toast.show(
+    showToast(
       date === today
         ? t("added")
         : t("addedFor", { day: formatDayLabel(date, intlLocale) }),
@@ -121,90 +119,45 @@ export default function ExpenseSteps({
     <div className={styles.steps}>
       {step.kind === "groups" && (
         <>
-          <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
-            {t("pickGroup")}
-          </h2>
-
-          <div className={styles.groups}>
-            {getVisibleGroups(groups).map((group) => {
-              const preview = getCategoryPreview(group, categoryUses);
-
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  className={styles.group}
-                  onClick={() => openStep(getGroupQuery(group))}
-                >
-                  <span className={styles.groupIcon}>
-                    <GroupIcon icon={group.icon} size={20} />
-                  </span>
-                  <span className={styles.groupName}>{group.name}</span>
-                  <span className={styles.groupCategories}>
-                    {preview.names.join(", ")}
-                    {preview.more > 0 &&
-                      `\u00a0· ${t("moreCategories", { count: preview.more })}`}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <StepHeader
+            title={t("pickGroup")}
+            backLabel={t("back")}
+            headingRef={headingRef}
+          />
+          <GroupGrid
+            groups={getVisibleGroups(groups)}
+            categoryUses={categoryUses}
+            onSelect={(group) => openStep(getGroupQuery(group))}
+          />
         </>
       )}
 
       {step.kind === "categories" && (
         <>
-          <div className={styles.header}>
-            <button
-              type="button"
-              className={styles.back}
-              aria-label={t("back")}
-              onClick={() => goBack("")}
-            >
-              <ChevronLeft size={22} aria-hidden="true" />
-            </button>
-            <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
-              <GroupIcon
-                icon={step.group.icon}
-                size={20}
-                className={styles.titleIcon}
-              />
-              {step.group.name}
-            </h2>
-          </div>
-
-          <div className={styles.categories}>
-            {step.group.categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                className={styles.category}
-                onClick={() =>
-                  openStep(`category=${encodeURIComponent(category.id)}`)
-                }
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
+          <StepHeader
+            title={step.group.name}
+            icon={step.group.icon}
+            onBack={() => goBack("")}
+            backLabel={t("back")}
+            headingRef={headingRef}
+          />
+          <CategoryGrid
+            categories={step.group.categories}
+            onSelect={(category) =>
+              openStep(`category=${encodeURIComponent(category.id)}`)
+            }
+          />
         </>
       )}
 
       {step.kind === "amount" && (
         <>
-          <div className={styles.header}>
-            <button
-              type="button"
-              className={styles.back}
-              aria-label={t("back")}
-              onClick={() => goBack(getAmountBackQuery(step.group))}
-            >
-              <ChevronLeft size={22} aria-hidden="true" />
-            </button>
-            <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
-              {step.category.name}
-            </h2>
-          </div>
+          <StepHeader
+            title={step.category.name}
+            onBack={() => goBack(getAmountBackQuery(step.group))}
+            backLabel={t("back")}
+            headingRef={headingRef}
+          />
 
           <ExpenseForm
             key={step.category.id}
@@ -215,8 +168,6 @@ export default function ExpenseSteps({
           />
         </>
       )}
-
-      <Toast message={toast.message} />
     </div>
   );
 }

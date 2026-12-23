@@ -380,7 +380,9 @@
     "added": "Added",
     "back": "Back",
     "pickGroup": "Choose a section",
-    "moreCategories": "{count} more"
+    "moreCategories": "{count} more",
+    "saved": "Saved",
+    "changeCategory": "Change category"
   },
   "home": {
     "dailyLimit": "Limit for today",

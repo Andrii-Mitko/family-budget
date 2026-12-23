@@ -380,7 +380,9 @@
     "added": "Додано",
     "back": "Назад",
     "pickGroup": "Оберіть розділ",
-    "moreCategories": "ще {count}"
+    "moreCategories": "ще {count}",
+    "saved": "Збережено",
+    "changeCategory": "Змінити категорію"
   },
   "home": {
     "dailyLimit": "Ліміт на сьогодні",

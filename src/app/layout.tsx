@@ -6,6 +6,7 @@ import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistratio
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { zakon } from "./fonts";
 import AppNav from "@/components/layout/AppNav/AppNav";
+import Toast from "@/components/ui/Toast/Toast";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,6 +77,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <AppNav />
           {children}
+          <Toast />
         </NextIntlClientProvider>
       </body>
     </html>

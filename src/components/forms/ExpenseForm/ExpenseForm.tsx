@@ -2,11 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { addExpenseAction } from "@/actions/expenses";
-import AmountField from "@/components/forms/AmountField/AmountField";
-import DateField from "@/components/forms/DateField/DateField";
+import ExpenseFields from "@/components/forms/ExpenseFields/ExpenseFields";
 import Button from "@/components/ui/Button/Button";
 import { useFormAction } from "@/hooks/useFormAction";
-import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 import type { FormState } from "@/lib/form-state";
 import styles from "./ExpenseForm.module.css";
 
@@ -51,32 +49,19 @@ export default function ExpenseForm({
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="categoryId" value={categoryId} />
 
-      <div className={styles.card}>
-        <AmountField
-          label={t("amountLabel")}
-          defaultValue={values.amount}
-          error={errors.amount?.[0]}
-          autoFocus
-        />
-
-        <input
-          className={styles.comment}
-          name="comment"
-          type="text"
-          maxLength={COMMENT_MAX_LENGTH}
-          placeholder={t("commentPlaceholder")}
-          aria-label={t("commentPlaceholder")}
-          defaultValue={values.comment}
-        />
-
-        <DateField
-          label={t("date")}
-          defaultValue={values.date ?? today}
-          min={minDate}
-          max={today}
-          error={errors.date?.[0]}
-        />
-      </div>
+      <ExpenseFields
+        amount={values.amount}
+        comment={values.comment}
+        date={values.date ?? today}
+        min={minDate}
+        max={today}
+        errors={{
+          amount: errors.amount?.[0],
+          comment: errors.comment?.[0],
+          date: errors.date?.[0],
+        }}
+        autoFocus
+      />
 
       {errors.categoryId?.[0] && (
         <p className={styles.error} role="alert">

@@ -96,6 +96,7 @@ export default async function ExpensesPage() {
                           <ExpenseEditForm
                             expense={expense}
                             groups={data.groups}
+                            categoryUses={data.categoryUses}
                             today={today}
                             labels={{
                               edit: t("editExpense"),

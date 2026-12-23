@@ -10,6 +10,8 @@ import styles from "./DayGroup.module.css";
 type DayGroupProps = {
   day: MonthDay;
   groups: PickerGroup[];
+  // Частота категорій для підпису під плитками у вікні редагування
+  categoryUses: Record<string, number>;
   today: string;
   // Тег для Intl: uk-UA або en-US
   locale: string;
@@ -31,6 +33,7 @@ type DayGroupProps = {
 export default function DayGroup({
   day,
   groups,
+  categoryUses,
   today,
   locale,
   labels,
@@ -59,6 +62,7 @@ export default function DayGroup({
                   <ExpenseEditForm
                     expense={expense}
                     groups={groups}
+                    categoryUses={categoryUses}
                     today={today}
                     labels={{
                       edit: labels.edit,

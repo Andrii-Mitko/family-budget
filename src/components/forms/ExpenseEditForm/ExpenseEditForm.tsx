@@ -1,61 +1,55 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { updateExpenseAction } from "@/actions/expenses";
-import type { PickerGroup } from "@/lib/data/expenses";
-import type { ExpenseListItem } from "@/lib/data/expenses";
-import type { FormState } from "@/lib/form-state";
+import CategoryGrid from "@/components/expenses/CategoryGrid/CategoryGrid";
+import GroupGrid from "@/components/expenses/GroupGrid/GroupGrid";
+import StepHeader from "@/components/expenses/StepHeader/StepHeader";
+import ExpenseFields from "@/components/forms/ExpenseFields/ExpenseFields";
 import Button from "@/components/ui/Button/Button";
-import Field from "@/components/ui/Field/Field";
+import GroupIcon from "@/components/ui/GroupIcon/GroupIcon";
 import IconButton from "@/components/ui/IconButton/IconButton";
-import CommentField from "@/components/forms/CommentField/CommentField";
+import Sheet from "@/components/ui/Sheet/Sheet";
 import { useFormAction } from "@/hooks/useFormAction";
-import styles from "../CategoryPicker/CategoryPicker.module.css";
-import formStyles from "./ExpenseEditForm.module.css";
+import type { ExpenseListItem, PickerGroup } from "@/lib/data/expenses";
+import { getExpenseStep, getVisibleGroups } from "@/lib/expense-steps";
+import type { FormState } from "@/lib/form-state";
+import { showToast } from "@/lib/toast";
+import styles from "./ExpenseEditForm.module.css";
+
+type Labels = {
+  edit: string;
+  amount: string;
+  date: string;
+  category: string;
+  cancel: string;
+  save: string;
+};
 
 type ExpenseEditFormProps = {
   expense: ExpenseListItem;
   groups: PickerGroup[];
+  // YYYY-MM-DD: верхня межа дати
   today: string;
-  labels: {
-    edit: string;
-    amount: string;
-    date: string;
-    category: string;
-    cancel: string;
-    save: string;
-  };
+  // Частота категорій для підпису під плитками розділів
+  categoryUses: Record<string, number>;
+  labels: Labels;
 };
 
-const initialState: FormState = {};
-
+// Редагування як додавання: одразу сума, коментар і дата, а «Змінити категорію»
+// веде через ті самі розділи й категорії. Усе у вікні поверх сторінки
 export default function ExpenseEditForm({
   expense,
   groups,
   today,
+  categoryUses,
   labels,
 }: ExpenseEditFormProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  const [state, formAction, pending] = useFormAction(
-    updateExpenseAction,
-    initialState,
-  );
-
-  useEffect(() => {
-    if (state.success) {
-      dialogRef.current?.close();
-    }
-  }, [state]);
-
-  const open = () => dialogRef.current?.showModal();
-
-  const close = () => dialogRef.current?.close();
-
-  const errors = state.fieldErrors ?? {};
-  const values = state.values ?? {};
+  const t = useTranslations("expenses");
+  const tc = useTranslations("common");
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
@@ -64,110 +58,222 @@ export default function ExpenseEditForm({
         label={labels.edit}
         size="sm"
         variant="ghost"
-        onClick={open}
+        onClick={() => setIsOpen(true)}
       >
         <Pencil size={18} aria-hidden="true" />
       </IconButton>
 
-      <dialog
-        ref={dialogRef}
-        className={styles.dialog}
-        aria-labelledby={titleId}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) {
-            close();
-          }
-        }}
+      <Sheet
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={labels.edit}
+        closeLabel={tc("close")}
       >
-        <form action={formAction} className={styles.form} noValidate>
-          <h2 id={titleId} className={styles.dialogTitle}>
-            {labels.edit}
-          </h2>
+        {/* Вміст створюється заново при кожному відкритті: старі помилки не лишаються */}
+        {isOpen && (
+          <EditSteps
+            expense={expense}
+            groups={groups}
+            today={today}
+            categoryUses={categoryUses}
+            labels={labels}
+            onCancel={() => setIsOpen(false)}
+            onSaved={() => {
+              setIsOpen(false);
+              showToast(t("saved"));
+            }}
+          />
+        )}
+      </Sheet>
+    </>
+  );
+}
 
-          <input type="hidden" name="id" value={expense.id} />
+type Step =
+  | { kind: "form" }
+  | { kind: "groups" }
+  | { kind: "categories"; groupId: string };
 
-          <div className={formStyles.categoryField}>
-            <label htmlFor={`${titleId}-category`}>{labels.category}</label>
+type EditStepsProps = ExpenseEditFormProps & {
+  onCancel: () => void;
+  onSaved: () => void;
+};
 
-            <select
-              id={`${titleId}-category`}
-              className={formStyles.select}
-              name="categoryId"
-              defaultValue={String(values.categoryId ?? expense.categoryId)}
-              required
+const initialState: FormState = {};
+
+function EditSteps({
+  expense,
+  groups,
+  today,
+  categoryUses,
+  labels,
+  onCancel,
+  onSaved,
+}: EditStepsProps) {
+  const t = useTranslations("expenses");
+  const [step, setStep] = useState<Step>({ kind: "form" });
+  const [categoryId, setCategoryId] = useState(expense.categoryId);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const shownStepRef = useRef<Step["kind"] | null>(null);
+
+  const [state, formAction, isPending] = useFormAction(
+    async (prevState: FormState, formData: FormData): Promise<FormState> => {
+      const result = await updateExpenseAction(prevState, formData);
+
+      if (result.success) {
+        onSaved();
+      }
+
+      return result;
+    },
+    initialState,
+  );
+
+  const visibleGroups = getVisibleGroups(groups);
+  // Прихованої категорії немає серед плиток: тоді лишаємо її назву як є
+  const found = getExpenseStep(groups, null, categoryId);
+  const current = found.kind === "amount" ? found : null;
+  const openedGroup =
+    step.kind === "categories"
+      ? visibleGroups.find((group) => group.id === step.groupId)
+      : undefined;
+
+  // Після переходу фокус на заголовок кроку, а після вибору — на «Змінити категорію»
+  useEffect(() => {
+    if (shownStepRef.current !== null && shownStepRef.current !== step.kind) {
+      if (step.kind === "form") {
+        changeRef.current?.focus();
+      } else {
+        headingRef.current?.focus();
+      }
+    }
+
+    shownStepRef.current = step.kind;
+  }, [step]);
+
+  const pickCategory = (id: string) => {
+    setCategoryId(id);
+    setStep({ kind: "form" });
+  };
+
+  // Розділ з однією категорією: одразу назад до суми з цією категорією
+  const openGroup = (group: PickerGroup) => {
+    const [onlyCategory] = group.categories;
+
+    if (group.categories.length === 1 && onlyCategory) {
+      pickCategory(onlyCategory.id);
+      return;
+    }
+
+    setStep({ kind: "categories", groupId: group.id });
+  };
+
+  const errors = state.fieldErrors ?? {};
+  const values = state.values ?? {};
+
+  return (
+    <>
+      {/* Форма лишається на сторінці й під час вибору категорії, тож введене не губиться */}
+      <form
+        action={formAction}
+        className={styles.form}
+        hidden={step.kind !== "form"}
+        noValidate
+      >
+        <input type="hidden" name="id" value={expense.id} />
+        <input type="hidden" name="categoryId" value={categoryId} />
+
+        <div className={styles.category}>
+          <span className={styles.categoryLabel}>{labels.category}</span>
+          <div className={styles.categoryRow}>
+            <span className={styles.categoryName}>
+              <GroupIcon
+                icon={current?.group.icon ?? null}
+                size={18}
+                className={styles.categoryIcon}
+              />
+              {current?.category.name ?? expense.categoryName}
+            </span>
+            <button
+              ref={changeRef}
+              type="button"
+              className={styles.change}
+              onClick={() => setStep({ kind: "groups" })}
             >
-              {!groups.some((group) =>
-                group.categories.some(
-                  (category) => category.id === expense.categoryId,
-                ),
-              ) && (
-                <option value={expense.categoryId}>
-                  {expense.categoryName}
-                </option>
-              )}
-
-              {groups.map((group) => (
-                <optgroup key={group.id} label={group.name}>
-                  {group.categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-
-            {errors.categoryId?.[0] && (
-              <p role="alert" className={styles.error}>
-                {errors.categoryId[0]}
-              </p>
-            )}
+              {t("changeCategory")}
+            </button>
           </div>
+        </div>
 
-          <Field
-            label={labels.amount}
-            name="amount"
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            min="0.01"
-            defaultValue={values.amount ?? expense.amount}
-            error={errors.amount?.[0]}
-            required
+        <ExpenseFields
+          amount={values.amount ?? String(expense.amount)}
+          comment={values.comment ?? expense.comment ?? ""}
+          date={values.date ?? expense.date}
+          max={today}
+          errors={{
+            amount: errors.amount?.[0],
+            comment: errors.comment?.[0],
+            date: errors.date?.[0],
+          }}
+        />
+
+        {errors.categoryId?.[0] && (
+          <p className={styles.error} role="alert">
+            {errors.categoryId[0]}
+          </p>
+        )}
+
+        {state.error && (
+          <p className={styles.error} role="alert">
+            {state.error}
+          </p>
+        )}
+
+        <div className={styles.actions}>
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            {labels.cancel}
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {labels.save}
+          </Button>
+        </div>
+      </form>
+
+      {step.kind === "groups" && (
+        <div className={styles.picker}>
+          <StepHeader
+            title={t("pickGroup")}
+            onBack={() => setStep({ kind: "form" })}
+            backLabel={t("back")}
+            headingRef={headingRef}
           />
-
-          <Field
-            label={labels.date}
-            name="date"
-            type="date"
-            max={today}
-            defaultValue={values.date ?? expense.date}
-            error={errors.date?.[0]}
-            required
+          <GroupGrid
+            groups={visibleGroups}
+            categoryUses={categoryUses}
+            selectedId={current?.group.id}
+            onSelect={openGroup}
+            compact
           />
+        </div>
+      )}
 
-          <CommentField
-            defaultValue={values.comment ?? expense.comment}
-            error={errors.comment?.[0]}
+      {step.kind === "categories" && openedGroup && (
+        <div className={styles.picker}>
+          <StepHeader
+            title={openedGroup.name}
+            icon={openedGroup.icon}
+            onBack={() => setStep({ kind: "groups" })}
+            backLabel={t("back")}
+            headingRef={headingRef}
           />
-
-          {state.error && (
-            <p role="alert" className={styles.error}>
-              {state.error}
-            </p>
-          )}
-
-          <div className={styles.actions}>
-            <Button type="button" variant="secondary" onClick={close}>
-              {labels.cancel}
-            </Button>
-
-            <Button type="submit" disabled={pending}>
-              {pending ? "..." : labels.save}
-            </Button>
-          </div>
-        </form>
-      </dialog>
+          <CategoryGrid
+            categories={openedGroup.categories}
+            selectedId={categoryId}
+            onSelect={(category) => pickCategory(category.id)}
+          />
+        </div>
+      )}
     </>
   );
 }

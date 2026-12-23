@@ -1,0 +1,97 @@
+/* Плитки по дві, як у застосунку; на ширших телефонах по три */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.group {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  row-gap: 0.375rem;
+  min-height: 7.5rem;
+  padding: 1rem 0.75rem;
+
+  font: inherit;
+  color: var(--color-text);
+  text-align: center;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.selected {
+  border-color: var(--color-accent);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.25rem;
+
+  color: var(--color-accent);
+
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: var(--radius-full);
+}
+
+.name {
+  font-weight: 700;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Найчастіші категорії розділу дрібним сірим текстом */
+.categories {
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.group:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.group:active {
+  background-color: var(--color-surface-hover);
+}
+
+@media (hover: hover) {
+  .group:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+
+  .selected:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* На комп'ютері сітка стоїть у лівій колонці, тож знову по дві */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* У вікні редагування завжди по дві: воно вузьке */
+.grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

@@ -112,6 +112,7 @@ export default async function MonthPage({ searchParams }: MonthPageProps) {
                     key={day.date}
                     day={day}
                     groups={data.groups}
+                    categoryUses={data.categoryUses}
                     today={today}
                     locale={locale}
                     labels={labels}

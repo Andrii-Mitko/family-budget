@@ -4,7 +4,11 @@ import { getEditDenial } from "@/lib/edit-window";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import { getMonthRange } from "@/lib/period";
 import type { CurrentUser } from "@/lib/session";
-import type { ExpenseListItem, PickerGroup } from "@/lib/data/expenses";
+import {
+  getCategoryUses,
+  type ExpenseListItem,
+  type PickerGroup,
+} from "@/lib/data/expenses";
 import { Category } from "@/models/Category";
 import { CategoryGroup } from "@/models/CategoryGroup";
 import { Expense, type ExpenseDocument } from "@/models/Expense";
@@ -28,6 +32,8 @@ export type MonthExpensesData = {
   count: number;
   days: MonthDay[];
   groups: PickerGroup[];
+  // Частота категорій для підпису під плитками у вікні редагування
+  categoryUses: Record<string, number>;
 };
 
 type MonthExpensesOptions = {
@@ -71,7 +77,7 @@ export async function getMonthExpensesData(
   const today = getTodayIso();
   const { startDate, endDate } = getMonthRange(month);
 
-  const [allGroups, categories, rows] = await Promise.all([
+  const [allGroups, categories, rows, categoryUses] = await Promise.all([
     CategoryGroup.find({ familyId })
       .collation({ locale: "uk" })
       .sort({ name: 1 })
@@ -83,6 +89,7 @@ export async function getMonthExpensesData(
     Expense.find({ familyId, date: { $gte: startDate, $lte: endDate } })
       .sort({ date: -1, createdAt: -1 })
       .lean<ExpenseRow[]>(),
+    getCategoryUses(familyId, today),
   ]);
 
   // У вікні редагування показуємо лише видимі групи
@@ -168,5 +175,6 @@ export async function getMonthExpensesData(
           })),
       }))
       .filter((group) => group.categories.length > 0),
+    categoryUses,
   };
 }
