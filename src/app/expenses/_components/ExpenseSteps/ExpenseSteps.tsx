@@ -137,12 +137,14 @@ export default function ExpenseSteps({
           <StepHeader
             title={step.group.name}
             icon={step.group.icon}
+            iconColor={step.group.color}
             onBack={() => goBack("")}
             backLabel={t("back")}
             headingRef={headingRef}
           />
           <CategoryGrid
             categories={step.group.categories}
+            color={step.group.color}
             onSelect={(category) =>
               openStep(`category=${encodeURIComponent(category.id)}`)
             }

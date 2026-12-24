@@ -7,6 +7,8 @@ type StepHeaderProps = {
   title: ReactNode;
   // Іконка розділу перед назвою; undefined — без іконки
   icon?: string | null;
+  // Колір іконки — колір розділу
+  iconColor?: string;
   // Без onBack кнопки «Назад» немає (перший крок)
   onBack?: () => void;
   backLabel: string;
@@ -18,6 +20,7 @@ type StepHeaderProps = {
 export default function StepHeader({
   title,
   icon,
+  iconColor,
   onBack,
   backLabel,
   headingRef,
@@ -36,7 +39,9 @@ export default function StepHeader({
       )}
       <h2 ref={headingRef} className={styles.title} tabIndex={-1}>
         {icon !== undefined && (
-          <GroupIcon icon={icon} size={20} className={styles.icon} />
+          <span className={styles.icon} style={{ color: iconColor }}>
+            <GroupIcon icon={icon} size={20} />
+          </span>
         )}
         {title}
       </h2>

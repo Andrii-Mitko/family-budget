@@ -14,7 +14,12 @@ import {
   type IncomeStatistics,
 } from "@/lib/data/statistics";
 import { formatCurrency, formatDate, getTodayIso } from "@/lib/format";
-import { getGroupColor } from "@/lib/group-colors";
+import {
+  FIXED_COLOR,
+  OTHER_COLOR,
+  getGroupColor,
+  getSectionColors,
+} from "@/lib/group-colors";
 import { toMonthKey } from "@/lib/period";
 import { requireUser } from "@/lib/session";
 import {
@@ -53,23 +58,29 @@ type StatisticsPageProps = {
   searchParams: Promise<RawParams>;
 };
 
-const OTHER_COLOR = "#6e6a63";
+const FIXED_GROUP_ID = "fixed";
 
 const toStringList = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : [];
 
-// Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком
+// Розділи з кольорами й категоріями всередині; витрати без категорії окремим рядком.
+// Колір розділу сталий — той самий, що на плитках «Додати витрату»
 function buildExpenseRows(
   expenses: ExpenseStatistics,
   uncategorizedLabel: string,
 ): BreakdownRow[] {
-  const rows: BreakdownRow[] = expenses.groups.map((group, index) => ({
+  const colors = getSectionColors(expenses.groupOptions);
+
+  const rows: BreakdownRow[] = expenses.groups.map((group) => ({
     id: group.id,
     label: group.label,
     amount: group.amount,
-    color: getGroupColor(index),
+    color:
+      group.id === FIXED_GROUP_ID
+        ? FIXED_COLOR
+        : (colors[group.id] ?? OTHER_COLOR),
     children: expenses.categories.filter(
       (category) => category.meta === group.label,
     ),

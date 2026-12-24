@@ -1,18 +1,42 @@
-// Кольори розділів у графіках: ті самі й у тому ж порядку, що в мобільному застосунку.
-// Приглушені, щоб пасувати до чорного й шампанського, але розрізнятися між собою
+// Кольори розділів: ті самі й у тому ж порядку, що в мобільному застосунку
 const GROUP_COLORS = [
-  "#d4c4a0",
-  "#8fa6c1",
-  "#9db89a",
-  "#c9a0a0",
-  "#a79cc0",
-  "#c8a27c",
-  "#86b5b0",
-  "#b5b0a6",
+  "#9a7bff",
+  "#22d3ee",
+  "#f472b6",
+  "#fb923c",
+  "#fbbf24",
+  "#2ee6a8",
+  "#ff6b8b",
+  "#60a5fa",
 ];
 
-const OTHER_COLOR = "#6e6a63";
+export const OTHER_COLOR = "#747ea6";
 
-// Колір розділу за його порядковим номером у списку
+// Постійні витрати в статистиці: окремий колір, якого немає в розділів
+export const FIXED_COLOR = "#a3acd0";
+
+// Колір рядка за його місцем у списку (доходи в статистиці); після восьмого — сірий
 export const getGroupColor = (index: number): string =>
   GROUP_COLORS[index] ?? OTHER_COLOR;
+
+type ColoredGroup = { id: string; isHidden?: boolean };
+
+// Сталий колір кожного розділу: за місцем серед видимих розділів сім'ї за абеткою,
+// приховані — після них. Тому розділ має той самий колір на плитках, у вікні
+// редагування й у статистиці. Після восьмого розділу кольори йдуть по колу.
+// groups — уже відсортовані за назвою
+export function getSectionColors(
+  groups: ColoredGroup[],
+): Record<string, string> {
+  const ordered = [
+    ...groups.filter((group) => !group.isHidden),
+    ...groups.filter((group) => group.isHidden),
+  ];
+
+  return Object.fromEntries(
+    ordered.map((group, index) => [
+      group.id,
+      GROUP_COLORS[index % GROUP_COLORS.length] ?? OTHER_COLOR,
+    ]),
+  );
+}

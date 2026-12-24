@@ -1,49 +1,49 @@
 :root {
-  /* Чорний і шампанське: стримано, без яскравих кольорів і світіння */
+  /* Темно-синій фон, картки й текст; акцент — шампанське */
 
   /* Background */
-  --color-background: #0b0b0c;
-  --color-surface: #151517;
-  --color-surface-secondary: #1c1c1f;
-  --color-surface-hover: #232326;
+  --color-background: #0c0f1d;
+  --color-surface: #161a33;
+  --color-surface-secondary: #20254a;
+  --color-surface-hover: #2a3060;
 
   /* Text */
-  --color-text: #f4f1ea;
-  --color-text-secondary: #a8a399;
-  --color-text-muted: #7b776e;
+  --color-text: #f5f6ff;
+  --color-text-secondary: #a3acd0;
+  --color-text-muted: #747ea6;
 
   /* Financial */
-  --color-positive: #8cc7a1;
-  --color-positive-bg: #15261c;
-  --color-negative: #e38d88;
-  --color-negative-bg: #2b1817;
+  --color-positive: #2ee6a8;
+  --color-positive-bg: #12403a;
+  --color-negative: #ff6b8b;
+  --color-negative-bg: #45203a;
 
   /* Accent */
   --color-accent: #d4c4a0;
   --color-accent-hover: #e3d6b8;
-  --color-accent-secondary: #a9b4c2;
+  --color-accent-secondary: #22d3ee;
   --color-on-accent: #17140f;
-  --color-pink: #c9a0a0;
-  --color-orange: #c8a27c;
-  --color-warning: #d8b46a;
+  --color-pink: #f472b6;
+  --color-orange: #fb923c;
+  --color-warning: #fbbf24;
 
-  /* Gradients: ледь помітні, лише для глибини */
+  /* Gradients */
   --gradient-accent: linear-gradient(135deg, #e3d6b8 0%, #c4b188 100%);
-  --gradient-warm: linear-gradient(135deg, #c9a0a0 0%, #c8a27c 100%);
-  --gradient-surface: linear-gradient(160deg, #19191c 0%, #151517 100%);
+  --gradient-warm: linear-gradient(135deg, #f472b6 0%, #fb923c 100%);
+  --gradient-surface: linear-gradient(145deg, #232957 0%, #161a33 100%);
   --gradient-page: radial-gradient(
     circle at 15% 0%,
-    rgb(212 196 160 / 6%) 0%,
+    rgb(154 123 255 / 22%) 0%,
     transparent 45%
   );
 
   /* Borders */
-  --color-border: #29292d;
-  --color-border-hover: #4b463c;
+  --color-border: #2f3566;
+  --color-border-hover: #5a52b8;
 
   /* Controls */
-  --color-input-bg: #101012;
-  --color-button-secondary: #1f1f22;
+  --color-input-bg: #11142a;
+  --color-button-secondary: #2a3060;
 
   /* Typography */
   --font-size-xs: 0.75rem;
@@ -70,12 +70,15 @@
   --radius-full: 999px;
 
   /* Shadows */
-  --shadow-card: 0 8px 28px rgb(0 0 0 / 45%);
-  --shadow-glow: 0 0 0 1px rgb(212 196 160 / 6%);
-  --shadow-dropdown: 0 12px 32px rgb(0 0 0 / 50%);
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 35%);
-  --shadow-raised-hover: 0 2px 6px rgb(0 0 0 / 45%);
-  --shadow-pressed: inset 0 1px 2px rgb(0 0 0 / 45%);
+  --shadow-card: 0 6px 24px rgb(5 6 20 / 35%);
+  --shadow-glow: 0 0 24px rgb(154 123 255 / 35%);
+  --shadow-dropdown: 0 12px 32px rgb(0 0 0 / 40%);
+  /* Об'єм кнопок: світла грань зверху, тінь знизу */
+  --shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 8%), 0 2px 4px rgb(5 6 20 / 40%);
+  --shadow-raised-hover:
+    inset 0 1px 0 rgb(255 255 255 / 10%), 0 4px 10px rgb(5 6 20 / 45%);
+  --shadow-pressed: inset 0 2px 4px rgb(5 6 20 / 45%);
 
   /* Transitions */
   --transition-fast: 150ms ease;

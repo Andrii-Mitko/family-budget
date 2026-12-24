@@ -55,7 +55,7 @@
   color: var(--color-negative);
 
   background-color: var(--color-negative-bg);
-  border: 1px solid rgb(227 141 136 / 35%);
+  border: 1px solid rgb(255 107 139 / 35%);
   border-radius: var(--radius-md);
 }
 
@@ -75,7 +75,7 @@
   color: var(--color-positive);
 
   background-color: var(--color-positive-bg);
-  border: 1px solid rgb(140 199 161 / 35%);
+  border: 1px solid rgb(46 230 168 / 35%);
   border-radius: var(--radius-md);
 }
 

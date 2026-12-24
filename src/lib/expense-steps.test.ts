@@ -8,11 +8,18 @@ import {
 } from "@/lib/expense-steps";
 
 const groups: PickerGroup[] = [
-  { id: "empty", name: "Порожній", icon: null, categories: [] },
+  {
+    id: "empty",
+    name: "Порожній",
+    icon: null,
+    color: "#9a7bff",
+    categories: [],
+  },
   {
     id: "food",
     name: "Їжа",
     icon: "🍎",
+    color: "#22d3ee",
     categories: [
       { id: "market", name: "Ринок" },
       { id: "cafe", name: "Кафе" },
@@ -22,6 +29,7 @@ const groups: PickerGroup[] = [
     id: "car",
     name: "Авто",
     icon: "🚗",
+    color: "#f472b6",
     categories: [{ id: "fuel", name: "Пальне" }],
   },
 ];
@@ -74,6 +82,7 @@ describe("getCategoryPreview", () => {
     id: "shop",
     name: "Покупки",
     icon: null,
+    color: "#fb923c",
     categories: ["А", "Б", "В", "Г", "Д"].map((name) => ({
       id: name,
       name,

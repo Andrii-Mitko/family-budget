@@ -1,3 +1,4 @@
+/* --tone — колір розділу, як у статистиці */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -20,7 +21,7 @@
   hyphens: auto;
 
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
   border-radius: var(--radius-md);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -30,29 +31,25 @@
 }
 
 .selected {
-  border-color: var(--color-accent);
-  background-color: color-mix(
-    in srgb,
-    var(--color-accent) 16%,
-    var(--color-surface)
-  );
+  border-color: var(--tone);
+  background-color: color-mix(in srgb, var(--tone) 20%, var(--color-surface));
 }
 
 .category:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--tone);
   outline-offset: 2px;
 }
 
 .category:active {
-  background-color: var(--color-surface-hover);
+  background-color: color-mix(in srgb, var(--tone) 20%, var(--color-surface));
 }
 
 @media (hover: hover) {
   .category:hover {
-    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background-color: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
   }
 
   .selected:hover {
-    border-color: var(--color-accent);
+    background-color: color-mix(in srgb, var(--tone) 20%, var(--color-surface));
   }
 }

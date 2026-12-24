@@ -188,11 +188,12 @@ function EditSteps({
           <span className={styles.categoryLabel}>{labels.category}</span>
           <div className={styles.categoryRow}>
             <span className={styles.categoryName}>
-              <GroupIcon
-                icon={current?.group.icon ?? null}
-                size={18}
+              <span
                 className={styles.categoryIcon}
-              />
+                style={{ color: current?.group.color }}
+              >
+                <GroupIcon icon={current?.group.icon ?? null} size={18} />
+              </span>
               {current?.category.name ?? expense.categoryName}
             </span>
             <button
@@ -263,12 +264,14 @@ function EditSteps({
           <StepHeader
             title={openedGroup.name}
             icon={openedGroup.icon}
+            iconColor={openedGroup.color}
             onBack={() => setStep({ kind: "groups" })}
             backLabel={t("back")}
             headingRef={headingRef}
           />
           <CategoryGrid
             categories={openedGroup.categories}
+            color={openedGroup.color}
             selectedId={categoryId}
             onSelect={(category) => pickCategory(category.id)}
           />

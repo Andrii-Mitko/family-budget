@@ -8,7 +8,7 @@
   overflow-x: hidden;
   overflow-y: hidden;
   font-weight: 700;
-  color: var(--color-on-accent);
+  color: #ffffff;
   background-color: var(--color-accent);
   border-radius: 50%;
 }

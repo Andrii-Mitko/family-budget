@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
+import { OTHER_COLOR, getSectionColors } from "@/lib/group-colors";
 import { shiftDays } from "@/lib/period";
 import { canManageSettings } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
@@ -12,6 +13,8 @@ export type PickerGroup = {
   id: string;
   name: string;
   icon: string | null;
+  // Сталий колір розділу, той самий, що в статистиці (lib/group-colors)
+  color: string;
   categories: { id: string; name: string }[];
 };
 
@@ -108,12 +111,18 @@ export async function getExpensesPageData(
   );
   const isAdmin = canManageSettings(user.role);
 
+  // Тут лише видимі розділи — саме за ними рахуються кольори
+  const colors = getSectionColors(
+    groups.map((group) => ({ id: group._id.toString() })),
+  );
+
   return {
     groups: groups
       .map((group) => ({
         id: group._id.toString(),
         name: group.name,
         icon: group.icon ?? null,
+        color: colors[group._id.toString()] ?? OTHER_COLOR,
         categories: categories
           .filter(
             (category) =>

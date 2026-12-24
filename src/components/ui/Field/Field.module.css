@@ -66,7 +66,7 @@
 .input[aria-invalid="true"]:focus-visible {
   box-shadow:
     var(--shadow-pressed),
-    0 0 0 3px rgb(227 141 136 / 22%);
+    0 0 0 3px rgb(255 107 139 / 25%);
 }
 
 .error {

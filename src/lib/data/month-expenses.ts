@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { getEditDenial } from "@/lib/edit-window";
+import { OTHER_COLOR, getSectionColors } from "@/lib/group-colors";
 import { TIME_ZONE, getTodayIso } from "@/lib/format";
 import { getMonthRange } from "@/lib/period";
 import type { CurrentUser } from "@/lib/session";
@@ -153,6 +154,13 @@ export async function getMonthExpensesData(
     });
   }
 
+  const colors = getSectionColors(
+    allGroups.map((group) => ({
+      id: group._id.toString(),
+      isHidden: group.isHidden,
+    })),
+  );
+
   return {
     monthLabel: monthFormatter.format(new Date(`${month}-01T12:00:00Z`)),
     monthTotal: rows.reduce((sum, row) => sum + row.amount, 0),
@@ -163,6 +171,7 @@ export async function getMonthExpensesData(
         id: group._id.toString(),
         name: group.name,
         icon: group.icon ?? null,
+        color: colors[group._id.toString()] ?? OTHER_COLOR,
         categories: categories
           .filter(
             (category) =>
