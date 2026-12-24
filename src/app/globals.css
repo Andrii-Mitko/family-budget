@@ -91,18 +91,22 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   background-color: var(--color-background);
-  background-image:
-    var(--gradient-page),
-    radial-gradient(
-      circle at 100% 20%,
-      rgb(34 211 238 / 10%) 0%,
-      transparent 40%
-    );
-  background-repeat: no-repeat;
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Відблиски на фоні стоять на місці, поки сторінка прокручується */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  background-image: var(--gradient-page);
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 /* Місце під панель навігації: на телефоні знизу, від 768px — зверху */

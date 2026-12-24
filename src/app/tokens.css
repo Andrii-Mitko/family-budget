@@ -31,11 +31,25 @@
   --gradient-accent: linear-gradient(135deg, #e3d6b8 0%, #c4b188 100%);
   --gradient-warm: linear-gradient(135deg, #f472b6 0%, #fb923c 100%);
   --gradient-surface: linear-gradient(145deg, #232957 0%, #161a33 100%);
-  --gradient-page: radial-gradient(
-    circle at 15% 0%,
-    rgb(154 123 255 / 22%) 0%,
-    transparent 45%
-  );
+  /* Фіолетові відблиски на фоні: яскравий угорі ліворуч, м'якші праворуч і внизу */
+  --gradient-page:
+    radial-gradient(
+      ellipse 75% 55% at 10% 0%,
+      rgb(154 123 255 / 34%) 0%,
+      rgb(154 123 255 / 14%) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 100% 45%,
+      rgb(192 132 252 / 20%) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 50% at 0% 100%,
+      rgb(99 102 241 / 24%) 0%,
+      transparent 70%
+    ),
+    radial-gradient(circle at 100% 0%, rgb(34 211 238 / 9%) 0%, transparent 35%);
 
   /* Borders */
   --color-border: #2f3566;
