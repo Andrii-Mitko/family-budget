@@ -2,6 +2,7 @@ import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { deviceLogin, revokeDeviceLogins } from "@/lib/device-login";
 import { mongoClient } from "@/lib/mongo-client";
 import { sendEmail } from "@/lib/email";
 import { expo } from "@better-auth/expo";
@@ -30,6 +31,8 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     // Новий пароль завершує всі старі сесії, зокрема на загубленому телефоні
     revokeSessionsOnPasswordReset: true,
+    // Разом із сесіями зникають і ключі для входу за відбитком
+    onPasswordReset: ({ user }) => revokeDeviceLogins([user.id]),
     resetPasswordTokenExpiresIn: 3600,
     sendResetPassword: async ({ user, url }) => {
       const t = await getEmailTranslator();
@@ -90,6 +93,8 @@ export const auth = betterAuth({
       "/forget-password": { window: 900, max: 3 },
       "/reset-password": { window: 900, max: 5 },
       "/send-verification-email": { window: 900, max: 3 },
+      "/device-login/sign-in": { window: 600, max: 10 },
+      "/device-login/create": { window: 3600, max: 10 },
     },
   },
 
@@ -97,5 +102,5 @@ export const auth = betterAuth({
   trustedOrigins: ["familybudget://"],
 
   // expo() приймає сесію з мобілки, nextCookies має бути останнім у списку
-  plugins: [expo(), nextCookies()],
+  plugins: [expo(), deviceLogin(), nextCookies()],
 });

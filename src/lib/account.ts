@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { auth } from "@/lib/auth";
 import { AVATAR_FOLDER, cloudinary } from "@/lib/cloudinary";
 import { connectDB } from "@/lib/db";
+import { revokeDeviceLogins } from "@/lib/device-login";
 import { canManageAdmins } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
 import { AuditLog } from "@/models/AuditLog";
@@ -38,6 +39,7 @@ export async function verifyPassword(
 
 const deleteAuthUsers = async (userIds: string[]): Promise<void> => {
   const ctx = await auth.$context;
+  await revokeDeviceLogins(userIds);
   await Promise.all(userIds.map((id) => ctx.internalAdapter.deleteUser(id)));
 };
 
