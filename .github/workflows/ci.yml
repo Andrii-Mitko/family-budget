@@ -26,6 +26,9 @@ jobs:
         run: npm run typecheck
       - name: Тести
         run: npm test
+      # Тимчасова MongoDB: доступ між сім'ями й ролями
+      - name: Тести з базою
+        run: npm run test:integration
       - name: Збірка
         run: npm run build
         # Заглушки: збірці потрібні змінні, але не справжні база й ключі
