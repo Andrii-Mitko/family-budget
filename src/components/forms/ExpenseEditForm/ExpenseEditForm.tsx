@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { updateExpenseAction } from "@/actions/expenses";
@@ -178,6 +178,12 @@ function EditSteps({
       <form
         action={formAction}
         className={styles.form}
+        // Рамки полів — кольором розділу, як у статистиці
+        style={
+          current
+            ? ({ "--field-tone": current.group.color } as CSSProperties)
+            : undefined
+        }
         hidden={step.kind !== "form"}
         noValidate
       >

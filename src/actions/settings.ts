@@ -33,12 +33,14 @@ import {
   addBudgetItem,
   deleteBudgetItem,
   regenerateFamilyCode,
+  setBudgetItemPaid,
   setMemberRole,
   updateBudgetItem,
   updatePreviousItem,
 } from "@/services/settings";
 import { translateFieldErrors } from "@/lib/field-errors";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 
 const revalidateAll = (): void => revalidatePath("/", "layout");
 
@@ -49,6 +51,23 @@ const invalid = async (
   fieldErrors: await translateFieldErrors(error),
   values: getFormValues(formData),
 });
+
+// Дата й нагадування з форми статті. Вимкнений перемикач браузер не надсилає
+const getScheduleValues = (formData: FormData) => {
+  const hasDate = formData.has("hasDate");
+
+  return {
+    day: hasDate ? Number(formData.get("day")) : null,
+    remindApp: hasDate && formData.has("remindApp"),
+    remindEmail: hasDate && formData.has("remindEmail"),
+  };
+};
+
+const getMailLocale = async (): Promise<Locale> => {
+  const locale = await getLocale();
+
+  return isLocale(locale) ? locale : defaultLocale;
+};
 
 const getId = (formData: FormData): string | null => {
   const result = objectIdSchema.safeParse(formData.get("id"));
@@ -90,15 +109,18 @@ export async function addBudgetItemAction(
   formData: FormData,
 ): Promise<FormState> {
   const owner = await requireOwner();
-  const parsed = budgetItemSchema.safeParse(Object.fromEntries(formData));
+  const parsed = budgetItemSchema.safeParse({
+    ...Object.fromEntries(formData),
+    ...getScheduleValues(formData),
+  });
 
   if (!parsed.success) {
     return await invalid(parsed.error, formData);
   }
 
-  const { type, title, amount } = parsed.data;
+  const { type, ...item } = parsed.data;
 
-  await addBudgetItem(owner, type, { title, amount });
+  await addBudgetItem(owner, type, { ...item, locale: await getMailLocale() });
 
   revalidateAll();
 
@@ -292,19 +314,44 @@ export async function updateBudgetItemAction(
   formData: FormData,
 ): Promise<FormState> {
   const owner = await requireOwner();
-  const parsed = budgetItemUpdateSchema.safeParse(Object.fromEntries(formData));
+  const parsed = budgetItemUpdateSchema.safeParse({
+    ...Object.fromEntries(formData),
+    ...getScheduleValues(formData),
+  });
 
   if (!parsed.success) {
     return await invalid(parsed.error, formData);
   }
 
-  const { id, title, amount } = parsed.data;
+  const { id, ...item } = parsed.data;
 
-  await updateBudgetItem(owner, id, { title, amount });
+  await updateBudgetItem(owner, id, {
+    ...item,
+    locale: await getMailLocale(),
+  });
 
   revalidateAll();
 
   return { success: true };
+}
+
+// «Сплачено» / «Отримано» в рядку статті. true — збережено
+export async function setBudgetItemPaidAction(
+  id: string,
+  paid: boolean,
+): Promise<boolean> {
+  const owner = await requireOwner();
+  const parsedId = objectIdSchema.safeParse(id);
+
+  if (!parsedId.success) {
+    return false;
+  }
+
+  const result = await setBudgetItemPaid(owner, parsedId.data, paid === true);
+
+  revalidateAll();
+
+  return result.ok;
 }
 
 // Постійна стаття попереднього місяця: змінюється знімок, а не сама стаття

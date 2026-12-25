@@ -1,6 +1,9 @@
 import { z } from "zod";
+import { getLastDay } from "@/lib/budget-schedule";
+import { getTodayIso } from "@/lib/format";
 import { GROUP_ICONS } from "@/lib/group-icons";
 import { COMMENT_MAX_LENGTH } from "@/lib/comment";
+import { toMonthKey } from "@/lib/period";
 
 export const isoDate = z
   .string()
@@ -40,17 +43,39 @@ export const expenseSchema = z.object({
   comment,
 });
 
+// Дата й нагадування постійної статті. Усе необов'язкове: старий застосунок
+// цих полів не надсилає, і тоді збережене лишається як є
+const schedule = {
+  // Лише число, яке є в поточному місяці; null вимикає дату
+  day: z
+    .number("validation.dayInvalid")
+    .int("validation.dayInvalid")
+    .min(1, "validation.dayInvalid")
+    .refine(
+      (day) => day <= getLastDay(toMonthKey(getTodayIso())),
+      "validation.dayInvalid",
+    )
+    .nullable()
+    .optional(),
+  remindApp: z.boolean().optional(),
+  remindEmail: z.boolean().optional(),
+};
+
 export const budgetItemSchema = z.object({
   type: z.enum(["income", "fixed"]),
   title: z.string().trim().min(1, "validation.titleRequired").max(100),
   amount,
+  ...schedule,
 });
 
 export const budgetItemUpdateSchema = z.object({
   id: objectIdSchema,
   title: z.string().trim().min(1, "validation.titleRequired").max(100),
   amount,
+  ...schedule,
 });
+
+export const budgetItemPaidSchema = z.object({ paid: z.boolean() });
 
 export const groupSchema = z.object({ name, icon: groupIcon });
 export const groupUpdateSchema = groupSchema.extend({ id: objectIdSchema });

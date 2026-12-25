@@ -1,10 +1,11 @@
-import { withApi } from "@/lib/api";
+import { getApiLocale, withApi } from "@/lib/api";
 import { parseBody, settingsResponse } from "@/lib/api-settings";
 import { requireApiOwner } from "@/lib/session";
 import { budgetItemSchema } from "@/lib/validations/budget";
 import { addBudgetItem } from "@/services/settings";
 
-// Додати постійний дохід чи витрату: { type: "income" | "fixed", title, amount }
+// Додати постійний дохід чи витрату: { type: "income" | "fixed", title, amount },
+// за бажанням { day, remindApp, remindEmail }
 export const POST = withApi(async (request: Request) => {
   const owner = await requireApiOwner();
   const data = await parseBody(request, budgetItemSchema);
@@ -13,10 +14,11 @@ export const POST = withApi(async (request: Request) => {
     return data;
   }
 
-  const { type, title, amount } = data;
+  const { type, ...item } = data;
+  const { locale } = getApiLocale(request);
 
   return settingsResponse(
-    await addBudgetItem(owner, type, { title, amount }),
+    await addBudgetItem(owner, type, { ...item, locale }),
     201,
   );
 });

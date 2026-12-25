@@ -29,7 +29,7 @@
 }
 
 .comment:focus {
-  border-color: var(--color-accent);
+  border-color: var(--field-tone, var(--color-accent));
 }
 
 .comment[aria-invalid="true"] {

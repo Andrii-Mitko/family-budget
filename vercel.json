@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["arn1"]
+  "regions": ["arn1"],
+  "schedules": {
+    "payment-reminders": {
+      "schedule": "0 12,13 * * *",
+      "timezone": "Europe/Kyiv",
+      "path": "/api/cron/reminders",
+      "requestMethod": "GET"
+    }
+  }
 }

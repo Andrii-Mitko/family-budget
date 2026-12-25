@@ -282,7 +282,24 @@
       },
       "amountLabel": "Amount",
       "deleteText": "Past months keep its amount, it disappears from the current one.",
-      "previousHint": "This only changes the previous month. The balance carried over to the current one is recalculated automatically."
+      "previousHint": "This only changes the previous month. The balance carried over to the current one is recalculated automatically.",
+      "schedule": {
+        "date": "Date",
+        "dayLabel": "Day of the month",
+        "remindTitle": "Remind at 12:00",
+        "remindApp": "In the app",
+        "remindEmail": "By email",
+        "hint": "The date repeats every month. In a shorter month it falls on the last day. No reminder is sent once it is marked “{paid}”."
+      },
+      "paid": {
+        "fixed": "Paid",
+        "income": "Received"
+      },
+      "markPaid": {
+        "fixed": "Mark as paid: {title}",
+        "income": "Mark as received: {title}"
+      },
+      "reminderOn": "reminder is on"
     },
     "previousHint": "Here you can fix everything for {month}: recurring items, one-off income and expenses. The balance carried over to the current month is recalculated automatically.",
     "categoriesHint": "Tap a section or category to edit it. Anything that already has expenses can only be hidden: history and statistics are kept.",
@@ -518,6 +535,8 @@
           "In Settings → Income, add your sources: salary, advance, etc.",
           "In Fixed expenses, add monthly payments: rent, loan, etc.",
           "In a new month, income and fixed expenses carry over automatically and can be edited. The previous month stays in history with its original amounts.",
+          "Open an item and turn on Date to set the payment day. You can also turn on a 12:00 reminder there: in the app, by email, or both.",
+          "The round mark on the left means Paid, or Received for income. It lasts until the end of the month, and no reminder is sent for that item.",
           "The home page shows today’s limit and how much is left until the given date."
         ]
       },
@@ -649,9 +668,7 @@
       "sections": [
         {
           "title": "What data we collect",
-          "paragraphs": [
-            "We process only the data needed to run the Service."
-          ],
+          "paragraphs": ["We process only the data needed to run the Service."],
           "items": [
             "Account: email, name, family surname and password. The password is stored only as a protected hash, we cannot read it.",
             "Financial data you enter: income, fixed expenses, expenses with amount, date and category, and the names of groups and categories.",
@@ -677,7 +694,7 @@
             "Vercel: hosting and server-side code execution.",
             "MongoDB Atlas: database.",
             "Cloudinary: storage of avatar photos.",
-            "Brevo: sending password recovery emails.",
+            "Brevo: sending email confirmation, password recovery and payment reminder emails. A reminder email contains the item name and amount and is sent only if the family owner has turned it on.",
             "Sentry: error monitoring, configured without collecting cookies or request contents."
           ],
           "closing": [
@@ -706,9 +723,7 @@
         },
         {
           "title": "Your rights",
-          "paragraphs": [
-            "You can:"
-          ],
+          "paragraphs": ["You can:"],
           "items": [
             "view and correct your data in the app;",
             "download your data as a CSV file in the Profile section;",
@@ -778,9 +793,7 @@
         },
         {
           "title": "Acceptable use",
-          "paragraphs": [
-            "You must not:"
-          ],
+          "paragraphs": ["You must not:"],
           "items": [
             "violate the law or the rights of others;",
             "try to access other families, accounts or data;",
@@ -875,7 +888,8 @@
     "nameTooLong": "No more than 50 characters",
     "amountPositive": "The amount must be greater than 0",
     "amountTooLarge": "The amount is too large",
-    "commentTooLong": "No more than {commentMax} characters"
+    "commentTooLong": "No more than {commentMax} characters",
+    "dayInvalid": "There is no such day in this month"
   },
   "install": {
     "metaTitle": "Install",
@@ -909,7 +923,14 @@
     "verifySubject": "Confirm your email — Family Budget",
     "verifyIntro": "To finish signing up for Family Budget, please confirm your email.",
     "verifyLink": "Confirm email",
-    "verifyNote": "The link works for 24 hours. If you didn’t sign up, just ignore this email."
+    "verifyNote": "The link works for 24 hours. If you didn’t sign up, just ignore this email.",
+    "reminder": {
+      "fixed": "Due today",
+      "income": "Expected today",
+      "subjectMany": "{count, plural, one {# payment} other {# payments}} today — Family Budget",
+      "link": "Open recurring income & expenses",
+      "note": "Mark items as “Paid” or “Received” to see what is already done. You can turn reminders off in the item itself."
+    }
   },
   "errorPage": {
     "title": "Something went wrong",

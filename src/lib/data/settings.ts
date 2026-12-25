@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import type { BudgetSchedule } from "@/lib/budget-schedule";
 import { connectDB } from "@/lib/db";
 import { getInviteCode } from "@/lib/family";
 import { getTodayIso } from "@/lib/format";
@@ -20,6 +21,9 @@ import { Member } from "@/models/Member";
 import { PeriodSnapshot, type SnapshotItem } from "@/models/PeriodSnapshot";
 
 export type SettingsItem = { id: string; title: string; amount: number };
+
+// Стаття поточного місяця: ще й дата, нагадування та позначка «Сплачено»
+export type BudgetRow = SettingsItem & BudgetSchedule;
 
 export type SettingsCategory = {
   id: string;
@@ -55,8 +59,8 @@ export type PreviousPeriodItems = {
 export type SettingsData = {
   periodStartDay: number;
   inviteCode: string | null;
-  income: SettingsItem[];
-  fixed: SettingsItem[];
+  income: BudgetRow[];
+  fixed: BudgetRow[];
   groups: SettingsGroup[];
   members: SettingsMember[];
   // Лише для глави сім’ї; null, якщо попередній місяць ще не має знімка
@@ -128,10 +132,14 @@ export async function getSettingsData(
   const inviteCode = isAdmin ? await getInviteCode(user.familyId) : null;
   const used = new Set(usedCategoryIds.map(String));
 
-  const toItem = (item: (typeof items)[number]): SettingsItem => ({
+  const toItem = (item: (typeof items)[number]): BudgetRow => ({
     id: item._id.toString(),
     title: item.title,
     amount: item.amount,
+    day: item.day ?? null,
+    remindApp: item.remindApp ?? false,
+    remindEmail: item.remindEmail ?? false,
+    paidMonth: item.paidMonth ?? null,
   });
 
   const groupRows: SettingsGroup[] = groups.map((group) => {

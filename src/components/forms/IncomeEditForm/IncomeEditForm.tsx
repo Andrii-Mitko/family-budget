@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { updateIncomeEntryAction } from "@/actions/income";
@@ -10,6 +10,7 @@ import Field from "@/components/ui/Field/Field";
 import IconButton from "@/components/ui/IconButton/IconButton";
 import type { IncomeEntryRow } from "@/lib/data/income";
 import type { FormState } from "@/lib/form-state";
+import { INCOME_COLOR } from "@/lib/group-colors";
 import { useFormAction } from "@/hooks/useFormAction";
 
 // Те саме вікно, що й у редагуванні витрати
@@ -68,7 +69,12 @@ export default function IncomeEditForm({ entry, today }: IncomeEditFormProps) {
           }
         }}
       >
-        <form action={formAction} className={styles.form} noValidate>
+        <form
+          action={formAction}
+          className={styles.form}
+          style={{ "--field-tone": INCOME_COLOR } as CSSProperties}
+          noValidate
+        >
           <h2 id={titleId} className={styles.dialogTitle}>
             {t("edit")}
           </h2>

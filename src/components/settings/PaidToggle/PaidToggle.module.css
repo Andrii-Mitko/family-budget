@@ -1,0 +1,50 @@
+/* Зона натискання 44px, саме коло менше */
+.toggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.625rem;
+  padding: 0;
+
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+
+  color: var(--color-background);
+
+  border: 2px solid var(--color-text-muted);
+  border-radius: var(--radius-full);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.check {
+  opacity: 0;
+}
+
+.toggle[aria-pressed="true"] .circle {
+  background-color: var(--color-positive);
+  border-color: var(--color-positive);
+}
+
+.toggle[aria-pressed="true"] .check {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .toggle:hover .circle {
+    border-color: var(--color-positive);
+  }
+}

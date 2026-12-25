@@ -15,6 +15,9 @@ export const OTHER_COLOR = "#747ea6";
 // Постійні витрати в статистиці: окремий колір, якого немає в розділів
 export const FIXED_COLOR = "#a3acd0";
 
+// Доходи в статистиці: підсумок і графік зелені
+export const INCOME_COLOR = "#2ee6a8";
+
 // Колір рядка за його місцем у списку (доходи в статистиці); після восьмого — сірий
 export const getGroupColor = (index: number): string =>
   GROUP_COLORS[index] ?? OTHER_COLOR;

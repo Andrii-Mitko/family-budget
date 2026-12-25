@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import CategoryGrid from "@/components/expenses/CategoryGrid/CategoryGrid";
@@ -116,7 +116,15 @@ export default function ExpenseSteps({
   };
 
   return (
-    <div className={styles.steps}>
+    <div
+      className={styles.steps}
+      // Рамки полів суми, коментаря й дати — кольором розділу, як у статистиці
+      style={
+        step.kind === "amount"
+          ? ({ "--field-tone": step.group.color } as CSSProperties)
+          : undefined
+      }
+    >
       {step.kind === "groups" && (
         <>
           <StepHeader

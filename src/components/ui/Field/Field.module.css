@@ -46,10 +46,10 @@
 }
 
 .input:focus-visible {
-  border-top-color: var(--color-accent);
-  border-right-color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-  border-left-color: var(--color-accent);
+  border-top-color: var(--field-tone, var(--color-accent));
+  border-right-color: var(--field-tone, var(--color-accent));
+  border-bottom-color: var(--field-tone, var(--color-accent));
+  border-left-color: var(--field-tone, var(--color-accent));
   outline-offset: 0;
   box-shadow:
     var(--shadow-pressed),

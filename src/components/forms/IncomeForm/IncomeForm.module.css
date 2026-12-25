@@ -1,4 +1,7 @@
 .form {
+  /* Рамки активних полів зелені, як доходи в статистиці */
+  --field-tone: var(--color-positive);
+
   display: grid;
   row-gap: 1rem;
 }
@@ -39,7 +42,7 @@
 }
 
 .input:focus {
-  border-color: var(--color-accent);
+  border-color: var(--field-tone, var(--color-accent));
 }
 
 .input[aria-invalid="true"] {
@@ -80,6 +83,6 @@
 @media (hover: hover) {
   .chip:hover {
     color: var(--color-text);
-    border-color: var(--color-accent);
+    border-color: var(--field-tone, var(--color-accent));
   }
 }

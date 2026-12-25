@@ -1,4 +1,4 @@
-import { withApi } from "@/lib/api";
+import { getApiLocale, withApi } from "@/lib/api";
 import {
   parseBody,
   parseRouteId,
@@ -11,7 +11,8 @@ import { deleteBudgetItem, updateBudgetItem } from "@/services/settings";
 
 const updateSchema = budgetItemUpdateSchema.omit({ id: true });
 
-// Змінити постійну статтю: { title, amount }
+// Змінити постійну статтю: { title, amount }, за бажанням { day, remindApp,
+// remindEmail }; day: null вимикає дату, без day вона лишається як є
 export const PATCH = withApi(
   async (request: Request, context: IdRouteContext) => {
     const owner = await requireApiOwner();
@@ -22,7 +23,11 @@ export const PATCH = withApi(
       return data;
     }
 
-    return settingsResponse(await updateBudgetItem(owner, id, data));
+    const { locale } = getApiLocale(request);
+
+    return settingsResponse(
+      await updateBudgetItem(owner, id, { ...data, locale }),
+    );
   },
 );
 

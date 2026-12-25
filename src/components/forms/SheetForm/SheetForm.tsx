@@ -4,10 +4,11 @@ import {
   startTransition,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ChevronRight } from "lucide-react";
+import { Bell, ChevronRight } from "lucide-react";
 import Button from "@/components/ui/Button/Button";
 import Sheet from "@/components/ui/Sheet/Sheet";
 import type { FormState } from "@/lib/form-state";
@@ -16,7 +17,18 @@ import styles from "./SheetForm.module.css";
 
 // Чим відкривається вікно: рядок списку, посилання "+ Додати…" чи кнопка
 export type SheetTrigger =
-  | { kind: "row"; title: string; value?: string; strong?: boolean }
+  | {
+      kind: "row";
+      title: string;
+      value?: string;
+      strong?: boolean;
+      // Дрібний рядок під назвою, наприклад дата платежу
+      note?: string;
+      // Зелений підпис: «Сплачено»
+      isNoteDone?: boolean;
+      // Дзвіночок біля нього; текст — для читачів екрана
+      reminderLabel?: string;
+    }
   | { kind: "link"; label: string }
   | { kind: "button"; label: string };
 
@@ -27,6 +39,8 @@ type SheetFormProps = {
   hint?: string;
   action: (prevState: FormState, formData: FormData) => Promise<FormState>;
   hidden?: Record<string, string>;
+  // Колір рамок активних полів, як у статистиці; без нього — акцент
+  tone?: string;
   submitLabel: string;
   closeLabel: string;
   // Поля форми, зібрані на сервері
@@ -44,6 +58,7 @@ export default function SheetForm({
   hint,
   action,
   hidden,
+  tone,
   submitLabel,
   closeLabel,
   children,
@@ -100,14 +115,34 @@ export default function SheetForm({
     <>
       {trigger.kind === "row" && (
         <button type="button" className={styles.row} onClick={open}>
-          <span
-            className={
-              trigger.strong
-                ? `${styles.rowTitle} ${styles.strong}`
-                : styles.rowTitle
-            }
-          >
-            {trigger.title}
+          <span className={styles.rowText}>
+            <span
+              className={
+                trigger.strong
+                  ? `${styles.rowTitle} ${styles.strong}`
+                  : styles.rowTitle
+              }
+            >
+              {trigger.title}
+            </span>
+            {trigger.note && (
+              <span
+                className={
+                  trigger.isNoteDone
+                    ? `${styles.rowNote} ${styles.done}`
+                    : styles.rowNote
+                }
+              >
+                {trigger.note}
+                {trigger.reminderLabel && (
+                  <Bell
+                    size={13}
+                    role="img"
+                    aria-label={trigger.reminderLabel}
+                  />
+                )}
+              </span>
+            )}
           </span>
           {trigger.value && (
             <span className={styles.rowValue}>{trigger.value}</span>
@@ -139,7 +174,12 @@ export default function SheetForm({
         closeLabel={closeLabel}
         hint={hint}
       >
-        <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
+        <form
+          ref={formRef}
+          className={styles.form}
+          style={tone ? ({ "--field-tone": tone } as CSSProperties) : undefined}
+          onSubmit={handleSubmit}
+        >
           {hidden &&
             Object.entries(hidden).map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />

@@ -41,6 +41,21 @@ export const formatDate = (
     timeZone: "UTC",
   }).format(new Date(`${iso}T12:00:00Z`));
 
+// YYYY-MM-DD → "10 січня 2027 року" (uk) / "January 10, 2027" (en): дата платежу
+export const formatLongDate = (
+  iso: string,
+  locale: string = DEFAULT_LOCALE,
+): string =>
+  new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${iso}T12:00:00Z`))
+    // Intl скорочує до "2027 р."
+    .replace(/ р\.$/, " року");
+
 // YYYY-MM-DD → "понеділок, 7 грудня" (uk) / "Monday, December 7" (en): підпис дня в списках
 export const formatDayLabel = (
   iso: string,

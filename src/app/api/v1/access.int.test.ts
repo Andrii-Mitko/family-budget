@@ -12,6 +12,7 @@ import {
   type TestUser,
 } from "@/test/factories";
 import * as accountDelete from "@/app/api/v1/account/delete/route";
+import * as budgetItemPaid from "@/app/api/v1/budget-items/[id]/paid/route";
 import * as budgetItem from "@/app/api/v1/budget-items/[id]/route";
 import * as budgetItemPrevious from "@/app/api/v1/budget-items/previous/[id]/route";
 import * as budgetItems from "@/app/api/v1/budget-items/route";
@@ -99,6 +100,10 @@ describe("API без входу", () => {
     [
       "PATCH budget-items/:id",
       () => budgetItem.PATCH(request("PATCH", {}), withId(anyId)),
+    ],
+    [
+      "PATCH budget-items/:id/paid",
+      () => budgetItemPaid.PATCH(request("PATCH", {}), withId(anyId)),
     ],
     [
       "DELETE budget-items/:id",
@@ -247,6 +252,10 @@ describe("API: ролі", () => {
         withId(itemId),
       ),
       await budgetItem.DELETE(request("DELETE"), withId(itemId)),
+      await budgetItemPaid.PATCH(
+        request("PATCH", { paid: true }),
+        withId(itemId),
+      ),
       await memberRole.PATCH(
         request("PATCH", { role: "admin" }),
         withId(a.member.memberId),
