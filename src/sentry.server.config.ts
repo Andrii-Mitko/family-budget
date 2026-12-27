@@ -5,7 +5,8 @@ const isProduction = process.env.NODE_ENV === "production";
 
 Sentry.init({
   dsn,
-  enabled: Boolean(dsn),
+  // Помилки під час розробки на комп'ютері не надсилаємо
+  enabled: Boolean(dsn) && isProduction,
   environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
   tracesSampleRate: isProduction ? 0.1 : 1.0,
 

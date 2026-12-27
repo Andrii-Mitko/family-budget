@@ -28,7 +28,19 @@ type FacetFilterProps = {
   facets: Facet[];
 };
 
+// Які розділи показано й що вибрано в адресі
+const getFacetsKey = (facets: Facet[]) =>
+  JSON.stringify(
+    facets.map((facet) => [facet.id, facet.initialAll, facet.initialIds]),
+  );
+
+// Інша вкладка чи прибрана плашка — вибір починається заново з адреси.
+// Без key React лишав би вибір від попередніх розділів
 export default function FacetFilter({ facets }: FacetFilterProps) {
+  return <FacetFields key={getFacetsKey(facets)} facets={facets} />;
+}
+
+function FacetFields({ facets }: FacetFilterProps) {
   const t = useTranslations("statistics.filters");
   const uid = useId();
 
