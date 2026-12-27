@@ -13,12 +13,7 @@ import ScheduleFields from "@/components/settings/ScheduleFields/ScheduleFields"
 import Field from "@/components/ui/Field/Field";
 import { getItemDate, isPaid } from "@/lib/budget-schedule";
 import type { BudgetRow, SettingsItem } from "@/lib/data/settings";
-import {
-  formatCurrency,
-  formatDate,
-  formatLongDate,
-  getTodayIso,
-} from "@/lib/format";
+import { formatCurrency, formatDate, getTodayIso } from "@/lib/format";
 import { FIXED_COLOR, INCOME_COLOR } from "@/lib/group-colors";
 import { toMonthKey } from "@/lib/period";
 import styles from "./BudgetItemSheet.module.css";
@@ -52,12 +47,6 @@ export default async function BudgetItemSheet(props: BudgetItemSheetProps) {
 
   const isDone = current !== null && isPaid(current.paidMonth, month);
   const date = current?.day ? getItemDate(current.day, month) : null;
-  // "10 січня 2027 року", а після позначки коротше: "Сплачено · 10.01.2027"
-  const note = isDone
-    ? [t(`item.paid.${type}`), date && formatDate(date, locale)]
-        .filter(Boolean)
-        .join(" · ")
-    : date && formatLongDate(date, locale);
   // Сплачена стаття вже не нагадає, тож і дзвіночка немає
   const hasReminder =
     !isDone && Boolean(current?.remindApp || current?.remindEmail);
@@ -70,8 +59,11 @@ export default async function BudgetItemSheet(props: BudgetItemSheetProps) {
               kind: "row",
               title: item.title,
               value: formatCurrency(item.amount, locale),
-              note: note ?? undefined,
-              isNoteDone: isDone,
+              status: current
+                ? t(`item.${isDone ? "paid" : "unpaid"}.${type}`)
+                : undefined,
+              isDone,
+              note: date ? formatDate(date, locale) : undefined,
               reminderLabel: hasReminder ? t("item.reminderOn") : undefined,
             }
           : {

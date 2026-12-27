@@ -299,7 +299,11 @@
         "fixed": "Mark as paid: {title}",
         "income": "Mark as received: {title}"
       },
-      "reminderOn": "reminder is on"
+      "reminderOn": "reminder is on",
+      "unpaid": {
+        "fixed": "Not paid yet",
+        "income": "Not received yet"
+      }
     },
     "previousHint": "Here you can fix everything for {month}: recurring items, one-off income and expenses. The balance carried over to the current month is recalculated automatically.",
     "categoriesHint": "Tap a section or category to edit it. Anything that already has expenses can only be hidden: history and statistics are kept.",

@@ -22,11 +22,13 @@ export type SheetTrigger =
       title: string;
       value?: string;
       strong?: boolean;
-      // Дрібний рядок під назвою, наприклад дата платежу
+      // Стан дрібним рядком під назвою: «Сплачено» чи «Ще не сплачено»
+      status?: string;
+      // Зелений стан
+      isDone?: boolean;
+      // Поруч зі станом, наприклад дата платежу
       note?: string;
-      // Зелений підпис: «Сплачено»
-      isNoteDone?: boolean;
-      // Дзвіночок біля нього; текст — для читачів екрана
+      // Дзвіночок біля неї; текст — для читачів екрана
       reminderLabel?: string;
     }
   | { kind: "link"; label: string }
@@ -125,21 +127,28 @@ export default function SheetForm({
             >
               {trigger.title}
             </span>
-            {trigger.note && (
+            {(trigger.status || trigger.note) && (
               <span
                 className={
-                  trigger.isNoteDone
+                  trigger.isDone
                     ? `${styles.rowNote} ${styles.done}`
                     : styles.rowNote
                 }
               >
-                {trigger.note}
-                {trigger.reminderLabel && (
-                  <Bell
-                    size={13}
-                    role="img"
-                    aria-label={trigger.reminderLabel}
-                  />
+                {trigger.status && (
+                  <span className={styles.status}>{trigger.status}</span>
+                )}
+                {(trigger.note || trigger.reminderLabel) && (
+                  <span className={styles.date}>
+                    {trigger.note}
+                    {trigger.reminderLabel && (
+                      <Bell
+                        size={13}
+                        role="img"
+                        aria-label={trigger.reminderLabel}
+                      />
+                    )}
+                  </span>
                 )}
               </span>
             )}
