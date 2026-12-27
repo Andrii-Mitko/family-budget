@@ -5,9 +5,8 @@ import { GROUP_ICONS } from "@/lib/group-icons";
 import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 import { toMonthKey } from "@/lib/period";
 
-export const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "validation.invalidDate");
+// Перевіряє і формат, і те, що такий день є в календарі: 2026-02-30 не пройде
+export const isoDate = z.iso.date("validation.invalidDate");
 
 export const objectIdSchema = z
   .string()
