@@ -428,6 +428,14 @@
         "title": "Statistics",
         "description": "Where the money goes over a month, half a year, a year"
       }
+    },
+    "newYear": {
+      "title": "Until New Year {year}",
+      "days": "{count, plural, one {day} other {days}}",
+      "hours": "{count, plural, one {hour} other {hours}}",
+      "minutes": "{count, plural, one {minute} other {minutes}}",
+      "greeting": "Happy New Year {year}!",
+      "wish": "Peace, health and prosperity to your family"
     }
   },
   "meta": {

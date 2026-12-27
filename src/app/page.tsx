@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Banknote, ChartColumn, ShoppingCart } from "lucide-react";
+import NewYearCard from "@/components/new-year/NewYearCard/NewYearCard";
+import Snowfall from "@/components/new-year/Snowfall/Snowfall";
 import ActionList from "@/components/ui/ActionList/ActionList";
 import ActionRow from "@/components/ui/ActionRow/ActionRow";
 import Avatar from "@/components/ui/Avatar/Avatar";
@@ -11,6 +13,7 @@ import { getBudgetOverview } from "@/lib/data/budget";
 import { getPendingCount } from "@/lib/data/members";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { HOME_VIEW_COOKIE, parseHomeView } from "@/lib/home-view";
+import { getCurrentMinute, getNewYear } from "@/lib/new-year";
 import { closePastPeriods } from "@/lib/period-history";
 import { requireUser } from "@/lib/session";
 import ViewSwitch from "./_components/ViewSwitch/ViewSwitch";
@@ -36,12 +39,17 @@ export default async function Home() {
   const isLimitView =
     parseHomeView(cookieStore.get(HOME_VIEW_COOKIE)?.value) === "limit";
 
+  const minute = getCurrentMinute();
+  const isNewYearSeason = getNewYear(minute) !== null;
+
   const limit = formatCurrency(overview.dailyLimit, locale);
   const remaining = formatCurrency(overview.remaining, locale);
   const date = formatDate(overview.endDate, locale);
 
   return (
     <main className={styles.main}>
+      {isNewYearSeason && <Snowfall />}
+
       <div className={`container ${styles.content}`}>
         <div className={styles.greeting}>
           <Avatar name={user.displayName} src={user.avatar} size={44} />
@@ -49,6 +57,8 @@ export default async function Home() {
             {t("greeting", { name: user.displayName })}
           </h1>
         </div>
+
+        {isNewYearSeason && <NewYearCard initialMinute={minute} />}
 
         {/* Від 1024px — дві колонки: баланс ліворуч, дії праворуч */}
         <div className={styles.columns}>

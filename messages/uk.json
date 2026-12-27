@@ -428,6 +428,14 @@
         "title": "Статистика",
         "description": "Куди йдуть гроші за місяць, пів року, рік"
       }
+    },
+    "newYear": {
+      "title": "До Нового {year} року",
+      "days": "{count, plural, one {день} few {дні} many {днів} other {дня}}",
+      "hours": "{count, plural, one {година} few {години} many {годин} other {години}}",
+      "minutes": "{count, plural, one {хвилина} few {хвилини} many {хвилин} other {хвилини}}",
+      "greeting": "З Новим {year} роком!",
+      "wish": "Миру, здоров’я й достатку вашій родині"
     }
   },
   "meta": {

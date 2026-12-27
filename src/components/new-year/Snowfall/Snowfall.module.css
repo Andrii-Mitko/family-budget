@@ -1,0 +1,62 @@
+/* Під панеллю навігації; натискання проходять крізь сніг */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+
+  /* М'які краї: чітка крапка поруч із сумою схожа на кому в числі */
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255) 0%,
+    rgb(255 255 255 / 55%) 35%,
+    transparent 70%
+  );
+  opacity: var(--opacity);
+  animation:
+    fall var(--fall) linear var(--delay) infinite,
+    sway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+
+/* На телефоні сніжинок удвічі менше */
+.flake:nth-child(n + 25) {
+  display: none;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(calc(100vh + 24px));
+  }
+}
+
+@keyframes sway {
+  from {
+    translate: -10px 0;
+  }
+
+  to {
+    translate: 10px 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .flake:nth-child(n + 25) {
+    display: block;
+  }
+}
+
+/* У налаштуваннях пристрою вимкнено анімацію — снігу немає */
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
