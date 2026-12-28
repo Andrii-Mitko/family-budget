@@ -4,6 +4,7 @@ import { startTransition, useOptimistic } from "react";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { setBudgetItemPaidAction } from "@/actions/settings";
+import { getActionErrorKey } from "@/lib/action-error";
 import { showToast } from "@/lib/toast";
 import styles from "./PaidToggle.module.css";
 
@@ -24,12 +25,12 @@ export default function PaidToggle({ id, isPaid, label }: PaidToggleProps) {
     startTransition(async () => {
       setShown(!shown);
 
-      const isSaved = await setBudgetItemPaidAction(id, !shown).catch(
-        () => false,
-      );
-
-      if (!isSaved) {
-        showToast(t("saveFailed"));
+      try {
+        if (!(await setBudgetItemPaidAction(id, !shown))) {
+          showToast(t("saveFailed"));
+        }
+      } catch (error) {
+        showToast(t(getActionErrorKey(error, "saveFailed")));
       }
     });
 

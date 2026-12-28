@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { withApi } from "@/lib/api";
+import type { homeSchema } from "@/lib/api-schema";
 import { getBudgetOverview } from "@/lib/data/budget";
 import { getPendingCount } from "@/lib/data/members";
 import { closePastPeriods } from "@/lib/period-history";
@@ -17,5 +19,7 @@ export const GET = withApi(async () => {
     getPendingCount(user),
   ]);
 
-  return NextResponse.json({ overview, pendingCount });
+  return NextResponse.json({ overview, pendingCount } satisfies z.infer<
+    typeof homeSchema
+  >);
 });

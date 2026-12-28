@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getApiLocale, withApi } from "@/lib/api";
+import type { monthExpensesSchema } from "@/lib/api-schema";
 import { getMonthExpensesData } from "@/lib/data/month-expenses";
 import { getEditWindow } from "@/lib/edit-window";
 import { getTodayIso } from "@/lib/format";
@@ -37,5 +39,7 @@ export const GET = withApi(async (request: Request) => {
         ? "ownerOnly"
         : null;
 
-  return NextResponse.json({ ...data, month, readOnly });
+  return NextResponse.json({ ...data, month, readOnly } satisfies z.infer<
+    typeof monthExpensesSchema
+  >);
 });

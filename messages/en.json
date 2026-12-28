@@ -119,6 +119,7 @@
     "categoryExists": "This category already exists",
     "previousItemNotFound": "Last month’s item not found",
     "saveFailed": "Couldn’t save. Please try again",
+    "siteUpdated": "The site has just been updated. Refresh the page and try again",
     "emailNotVerified": "Your email isn’t confirmed yet. We’ve sent a new email — open the link in it"
   },
   "common": {

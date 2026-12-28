@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { getActionErrorKey } from "@/lib/action-error";
 import { getFormValues, type FormState } from "@/lib/form-state";
 
 type FormAction = (
@@ -25,7 +26,10 @@ export function useFormAction(
       } catch (error) {
         unstable_rethrow(error);
 
-        return { error: t(message), values: getFormValues(formData) };
+        return {
+          error: t(getActionErrorKey(error, message)),
+          values: getFormValues(formData),
+        };
       }
     },
     initialState,

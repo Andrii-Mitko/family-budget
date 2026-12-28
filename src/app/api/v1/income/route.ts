@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { apiError, getApiLocale, withApi } from "@/lib/api";
 import { getIncomeSchema, incomeResponse } from "@/lib/api-income";
+import type { incomeOverviewSchema } from "@/lib/api-schema";
 import { getIncomeOverview } from "@/lib/data/income";
 import { getTodayIso } from "@/lib/format";
 import { parseMonthParam } from "@/lib/period";
@@ -17,7 +19,9 @@ export const GET = withApi(async (request: Request) => {
     month ? parseMonthParam(month, getTodayIso()) : undefined,
   );
 
-  return NextResponse.json(overview);
+  return NextResponse.json(
+    overview satisfies z.infer<typeof incomeOverviewSchema>,
+  );
 });
 
 // Додати дохід: { title, amount, date?, comment? }

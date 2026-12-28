@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { ApiError, withApi } from "@/lib/api";
+import type { pendingMembersSchema } from "@/lib/api-schema";
 import { canManageSettings } from "@/lib/permissions";
 import { requireApiUser } from "@/lib/session";
 import { getPendingMembers } from "@/services/members";
@@ -12,5 +14,7 @@ export const GET = withApi(async () => {
     throw new ApiError(403, "forbidden");
   }
 
-  return NextResponse.json({ members: await getPendingMembers(user) });
+  return NextResponse.json({
+    members: await getPendingMembers(user),
+  } satisfies z.infer<typeof pendingMembersSchema>);
 });

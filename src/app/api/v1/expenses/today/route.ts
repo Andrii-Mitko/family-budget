@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { getApiLocale, withApi } from "@/lib/api";
+import type { expensesTodaySchema } from "@/lib/api-schema";
 import { getExpensesPageData } from "@/lib/data/expenses";
 import { requireApiUser } from "@/lib/session";
 
@@ -15,5 +17,5 @@ export const GET = withApi(async (request: Request) => {
     uncategorizedLabel: t("uncategorized"),
   });
 
-  return NextResponse.json(data);
+  return NextResponse.json(data satisfies z.infer<typeof expensesTodaySchema>);
 });

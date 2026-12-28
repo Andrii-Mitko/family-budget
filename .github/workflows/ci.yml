@@ -38,3 +38,15 @@ jobs:
           BETTER_AUTH_URL: http://localhost:3000
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
           NEXT_TELEMETRY_DISABLED: 1
+      # Застосунок на телефонах оновлюється пізніше за сайт: його схеми мають
+      # прочитати нинішні відповіді. Останнім, бо підміняє файл схем
+      - name: Відповіді зрозумілі застосунку
+        run: |
+          APP=https://github.com/Andrii-Mitko/family-budget-mobile.git
+          SCHEMA=src/lib/api-schema.ts
+          if ! GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 "$APP" /tmp/app || [ ! -f "/tmp/app/$SCHEMA" ]; then
+            echo "::warning::Схеми застосунку недоступні, перевірку пропущено"
+            exit 0
+          fi
+          cp "/tmp/app/$SCHEMA" "$SCHEMA"
+          npm run test:integration -- src/app/api/v1/contract.int.test.ts

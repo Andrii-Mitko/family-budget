@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import type { z } from "zod";
 import { getApiLocale, withApi } from "@/lib/api";
+import type { statisticsSchema } from "@/lib/api-schema";
 import { averagePerMonth } from "@/lib/budget";
 import { getStatistics } from "@/lib/data/statistics";
 import { requireApiUser } from "@/lib/session";
@@ -45,5 +47,5 @@ export const GET = withApi(async (request: Request) => {
         averagePerMonth(income.total, income.query.from, income.query.to) ??
         null,
     },
-  });
+  } satisfies z.infer<typeof statisticsSchema>);
 });
