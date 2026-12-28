@@ -13,7 +13,7 @@ import { getBudgetOverview } from "@/lib/data/budget";
 import { getPendingCount } from "@/lib/data/members";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { HOME_VIEW_COOKIE, parseHomeView } from "@/lib/home-view";
-import { getCurrentMinute, getNewYear } from "@/lib/new-year";
+import { getCurrentSecond, isNewYearSeason } from "@/lib/new-year";
 import { closePastPeriods } from "@/lib/period-history";
 import { requireUser } from "@/lib/session";
 import ViewSwitch from "./_components/ViewSwitch/ViewSwitch";
@@ -39,8 +39,8 @@ export default async function Home() {
   const isLimitView =
     parseHomeView(cookieStore.get(HOME_VIEW_COOKIE)?.value) === "limit";
 
-  const minute = getCurrentMinute();
-  const isNewYearSeason = getNewYear(minute) !== null;
+  const second = getCurrentSecond();
+  const hasSnow = isNewYearSeason(second);
 
   const limit = formatCurrency(overview.dailyLimit, locale);
   const remaining = formatCurrency(overview.remaining, locale);
@@ -48,7 +48,7 @@ export default async function Home() {
 
   return (
     <main className={styles.main}>
-      {isNewYearSeason && <Snowfall />}
+      {hasSnow && <Snowfall />}
 
       <div className={`container ${styles.content}`}>
         <div className={styles.greeting}>
@@ -58,7 +58,7 @@ export default async function Home() {
           </h1>
         </div>
 
-        {isNewYearSeason && <NewYearCard initialMinute={minute} />}
+        {hasSnow && <NewYearCard initialSecond={second} />}
 
         {/* Від 1024px — дві колонки: баланс ліворуч, дії праворуч */}
         <div className={styles.columns}>

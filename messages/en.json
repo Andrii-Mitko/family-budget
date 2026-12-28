@@ -435,6 +435,7 @@
       "days": "{count, plural, one {day} other {days}}",
       "hours": "{count, plural, one {hour} other {hours}}",
       "minutes": "{count, plural, one {minute} other {minutes}}",
+      "seconds": "{count, plural, one {second} other {seconds}}",
       "greeting": "Happy New Year {year}!",
       "wish": "Peace, health and prosperity to your family"
     }

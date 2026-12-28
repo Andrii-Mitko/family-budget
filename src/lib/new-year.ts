@@ -1,12 +1,15 @@
-const MINUTE_MS = 60_000;
-const MINUTES_IN_HOUR = 60;
-const MINUTES_IN_DAY = 24 * MINUTES_IN_HOUR;
+const SECOND_MS = 1000;
+const SECONDS_IN_MINUTE = 60;
+const SECONDS_IN_HOUR = 60 * SECONDS_IN_MINUTE;
+const SECONDS_IN_DAY = 24 * SECONDS_IN_HOUR;
 
 // Узимку Київ живе за UTC+2. Рахуємо за Києвом, тож часовий пояс пристрою не впливає
-const KYIV_WINTER_OFFSET_MS = 2 * MINUTES_IN_HOUR * MINUTE_MS;
+const KYIV_WINTER_OFFSET_MS = 2 * SECONDS_IN_HOUR * SECOND_MS;
 
-// Привітання видно до 7 січня включно
-const GREETING_LAST_DAY = 7;
+// Щороку само: 5 грудня вмикаються сніг і відлік, 1 січня замість відліку
+// з'являється привітання, після 7 січня зникає все
+const FIRST_DAY_OF_DECEMBER = 5;
+const LAST_DAY_OF_JANUARY = 7;
 
 export type NewYear =
   | {
@@ -15,34 +18,41 @@ export type NewYear =
       days: number;
       hours: number;
       minutes: number;
+      seconds: number;
     }
   | { kind: "greeting"; year: number };
 
-// Номер поточної хвилини: змінюється рівно раз на хвилину
-export const getCurrentMinute = (): number =>
-  Math.floor(Date.now() / MINUTE_MS);
+// Номер поточної секунди
+export const getCurrentSecond = (): number =>
+  Math.floor(Date.now() / SECOND_MS);
 
-// Увесь грудень — відлік, 1–7 січня — привітання, решту року нічого
-export function getNewYear(minute: number): NewYear | null {
-  const kyiv = new Date(minute * MINUTE_MS + KYIV_WINTER_OFFSET_MS);
+// Що показати цієї миті; null — не сезон
+export function getNewYear(second: number): NewYear | null {
+  const kyiv = new Date(second * SECOND_MS + KYIV_WINTER_OFFSET_MS);
   const year = kyiv.getUTCFullYear();
   const month = kyiv.getUTCMonth();
+  const day = kyiv.getUTCDate();
 
-  if (month === 0 && kyiv.getUTCDate() <= GREETING_LAST_DAY) {
+  if (month === 0 && day <= LAST_DAY_OF_JANUARY) {
     return { kind: "greeting", year };
   }
 
-  if (month !== 11) {
+  if (month !== 11 || day < FIRST_DAY_OF_DECEMBER) {
     return null;
   }
 
-  const left = (Date.UTC(year + 1, 0, 1) - kyiv.getTime()) / MINUTE_MS;
+  const left = (Date.UTC(year + 1, 0, 1) - kyiv.getTime()) / SECOND_MS;
 
   return {
     kind: "countdown",
     year: year + 1,
-    days: Math.floor(left / MINUTES_IN_DAY),
-    hours: Math.floor((left % MINUTES_IN_DAY) / MINUTES_IN_HOUR),
-    minutes: left % MINUTES_IN_HOUR,
+    days: Math.floor(left / SECONDS_IN_DAY),
+    hours: Math.floor((left % SECONDS_IN_DAY) / SECONDS_IN_HOUR),
+    minutes: Math.floor((left % SECONDS_IN_HOUR) / SECONDS_IN_MINUTE),
+    seconds: left % SECONDS_IN_MINUTE,
   };
 }
+
+// Сніг іде весь сезон, з 5 грудня до 7 січня
+export const isNewYearSeason = (second: number): boolean =>
+  getNewYear(second) !== null;

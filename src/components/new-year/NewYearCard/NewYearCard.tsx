@@ -2,18 +2,18 @@
 
 import { Snowflake } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCurrentMinute } from "@/hooks/useCurrentMinute";
+import { useCurrentSecond } from "@/hooks/useCurrentSecond";
 import { getNewYear } from "@/lib/new-year";
 import styles from "./NewYearCard.module.css";
 
 type NewYearCardProps = {
-  initialMinute: number;
+  initialSecond: number;
 };
 
 // Відлік до Нового року, а з 1 січня — привітання
-export default function NewYearCard({ initialMinute }: NewYearCardProps) {
+export default function NewYearCard({ initialSecond }: NewYearCardProps) {
   const t = useTranslations("home.newYear");
-  const newYear = getNewYear(useCurrentMinute(initialMinute));
+  const newYear = getNewYear(useCurrentSecond(initialSecond));
 
   if (!newYear) {
     return null;
@@ -37,6 +37,7 @@ export default function NewYearCard({ initialMinute }: NewYearCardProps) {
     { id: "days", value: newYear.days },
     { id: "hours", value: newYear.hours },
     { id: "minutes", value: newYear.minutes },
+    { id: "seconds", value: newYear.seconds },
   ] as const;
 
   return (
