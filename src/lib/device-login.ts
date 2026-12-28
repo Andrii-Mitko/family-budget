@@ -7,6 +7,7 @@ import {
   sessionMiddleware,
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
+import type { ClientSession } from "mongoose";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { objectIdSchema } from "@/lib/validations/budget";
@@ -28,9 +29,13 @@ const hashToken = (token: string): string =>
 
 const getExpiry = (): Date => new Date(Date.now() + TOKEN_LIFETIME_MS);
 
-export async function revokeDeviceLogins(userIds: string[]): Promise<void> {
+// session — якщо ключі зникають разом з акаунтом, в одній транзакції
+export async function revokeDeviceLogins(
+  userIds: string[],
+  session?: ClientSession,
+): Promise<void> {
   await connectDB();
-  await DeviceLogin.deleteMany({ userId: { $in: userIds } });
+  await DeviceLogin.deleteMany({ userId: { $in: userIds } }, { session });
 }
 
 export const deviceLogin = () =>

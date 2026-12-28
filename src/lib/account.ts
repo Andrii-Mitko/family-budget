@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
-import { Types } from "mongoose";
+import mongoose, { Types, type ClientSession } from "mongoose";
 import { auth } from "@/lib/auth";
 import { AVATAR_FOLDER, cloudinary } from "@/lib/cloudinary";
 import { connectDB } from "@/lib/db";
 import { revokeDeviceLogins } from "@/lib/device-login";
+import { mongoClient } from "@/lib/mongo-client";
 import { canManageAdmins } from "@/lib/permissions";
 import type { CurrentUser } from "@/lib/session";
 import { AuditLog } from "@/models/AuditLog";
@@ -18,6 +19,19 @@ import { IncomeEntry } from "@/models/IncomeEntry";
 
 // Заглушка замість імені там, де записи лишаються в сім'ї
 const DELETED_NAME = "—";
+
+// Усе, що належить сім'ї. Нову модель із familyId треба додати й сюди,
+// про забуту нагадає account.int.test.ts
+const FAMILY_MODELS = [
+  Expense,
+  IncomeEntry,
+  Category,
+  CategoryGroup,
+  BudgetItem,
+  PeriodSnapshot,
+  AuditLog,
+  Member,
+];
 
 const hasPhoto = (avatar: string | null | undefined): boolean =>
   Boolean(avatar?.startsWith("http"));
@@ -37,10 +51,20 @@ export async function verifyPassword(
   return ctx.password.verify({ hash: credential.password, password });
 }
 
-const deleteAuthUsers = async (userIds: string[]): Promise<void> => {
-  const ctx = await auth.$context;
-  await revokeDeviceLogins(userIds);
-  await Promise.all(userIds.map((id) => ctx.internalAdapter.deleteUser(id)));
+// Better Auth видаляє користувача у власній транзакції, до нашої її не долучити,
+// тому його колекції чистимо напряму, як це робить його адаптер для MongoDB
+const deleteAuthUsers = async (
+  userIds: string[],
+  session: ClientSession,
+): Promise<void> => {
+  const db = mongoClient.db();
+  const ids = userIds.map((id) => new Types.ObjectId(id));
+  const owned = { userId: { $in: ids } };
+
+  await db.collection("session").deleteMany(owned, { session });
+  await db.collection("account").deleteMany(owned, { session });
+  await db.collection("user").deleteMany({ _id: { $in: ids } }, { session });
+  await revokeDeviceLogins(userIds, session);
 };
 
 const signOutCurrent = async (): Promise<void> => {
@@ -51,95 +75,98 @@ const signOutCurrent = async (): Promise<void> => {
 const anonymizeRecords = async (
   familyId: Types.ObjectId,
   userId: string,
+  session: ClientSession,
 ): Promise<void> => {
-  await Promise.all([
-    Expense.updateMany(
-      { familyId, createdBy: userId },
-      { createdByName: DELETED_NAME },
-    ),
-    IncomeEntry.updateMany(
-      { familyId, createdBy: userId },
-      { createdByName: DELETED_NAME },
-    ),
-    AuditLog.updateMany(
-      { familyId, actorId: userId },
-      { actorName: DELETED_NAME },
-    ),
-  ]);
+  await Expense.updateMany(
+    { familyId, createdBy: userId },
+    { createdByName: DELETED_NAME },
+    { session },
+  );
+  await IncomeEntry.updateMany(
+    { familyId, createdBy: userId },
+    { createdByName: DELETED_NAME },
+    { session },
+  );
+  await AuditLog.updateMany(
+    { familyId, actorId: userId },
+    { actorName: DELETED_NAME },
+    { session },
+  );
 };
 
-const removePhotos = async (userIds: string[]): Promise<void> => {
-  if (userIds.length === 0) return;
+type RemovedMember = { userId: string; avatar?: string | null };
+
+// Фото лежать у Cloudinary, до транзакції не входять. Якщо сервіс не відповів,
+// лишиться зайвий файл, а не половина сім'ї
+const removePhotos = async (members: RemovedMember[]): Promise<void> => {
+  const photos = members
+    .filter(({ avatar }) => hasPhoto(avatar))
+    .map(({ userId }) => `${AVATAR_FOLDER}/${userId}`);
+
+  if (photos.length === 0) return;
 
   await cloudinary.api
-    .delete_resources(
-      userIds.map((id) => `${AVATAR_FOLDER}/${id}`),
-      { invalidate: true },
-    )
+    .delete_resources(photos, { invalidate: true })
     .catch(() => undefined);
 };
+
+// Транзакція: або зникає вся сім'я, або нічого. Операції в ній ідуть по черзі,
+// одночасних MongoDB не підтримує
+const deleteFamily = (familyId: Types.ObjectId): Promise<RemovedMember[]> =>
+  mongoose.connection.transaction(async (session) => {
+    const members = await Member.find({ familyId })
+      .select("userId avatar")
+      .session(session)
+      .lean();
+
+    for (const { collection } of FAMILY_MODELS) {
+      await collection.deleteMany({ familyId }, { session });
+    }
+
+    await Family.deleteOne({ _id: familyId }, { session });
+    await deleteAuthUsers(
+      members.map((member) => member.userId),
+      session,
+    );
+
+    return members;
+  });
+
+// Акаунт зникає, витрати й доходи лишаються в сім'ї без імені
+const deleteMember = (
+  familyId: Types.ObjectId,
+  { userId, avatar }: RemovedMember,
+): Promise<RemovedMember[]> =>
+  mongoose.connection.transaction(async (session) => {
+    await anonymizeRecords(familyId, userId, session);
+    await Member.deleteOne({ familyId, userId }, { session });
+    await deleteAuthUsers([userId], session);
+
+    return [{ userId, avatar }];
+  });
 
 export async function deleteAccount(user: CurrentUser): Promise<void> {
   await connectDB();
 
   const familyId = new Types.ObjectId(user.familyId);
 
-  // Власник: видаляємо всю сім'ю разом з акаунтами учасників
-  if (canManageAdmins(user.role)) {
-    const members = await Member.find({ familyId })
-      .select("userId avatar")
-      .lean();
-    const otherIds = members
-      .map((member) => member.userId)
-      .filter((id) => id !== user.userId);
+  // Власник видаляє всю сім'ю разом з акаунтами учасників
+  const removed = canManageAdmins(user.role)
+    ? await deleteFamily(familyId)
+    : await deleteMember(familyId, user);
 
-    await Promise.all([
-      Expense.deleteMany({ familyId }),
-      IncomeEntry.deleteMany({ familyId }),
-      Category.deleteMany({ familyId }),
-      CategoryGroup.deleteMany({ familyId }),
-      BudgetItem.deleteMany({ familyId }),
-      PeriodSnapshot.deleteMany({ familyId }),
-      AuditLog.deleteMany({ familyId }),
-    ]);
-
-    // Свій акаунт видаляємо останнім, щоб при збої можна було повторити
-    await deleteAuthUsers(otherIds);
-    await signOutCurrent();
-    await deleteAuthUsers([user.userId]);
-
-    await Promise.all([
-      Member.deleteMany({ familyId }),
-      Family.deleteOne({ _id: familyId }),
-    ]);
-
-    await removePhotos(
-      members.filter((m) => hasPhoto(m.avatar)).map((m) => m.userId),
-    );
-    return;
-  }
-
-  // Учасник або керуючий: витрати лишаються, але без імені
-  await anonymizeRecords(familyId, user.userId);
-
+  // Лише після успіху: якщо видалення не вдалося, людина лишається в акаунті
   await signOutCurrent();
-  await deleteAuthUsers([user.userId]);
-  await Member.deleteOne({ userId: user.userId });
-  await removePhotos(hasPhoto(user.avatar) ? [user.userId] : []);
+  await removePhotos(removed);
 }
 
-// Акаунт іншого учасника: людина більше не увійде (сесії теж видаляються),
-// її витрати й доходи лишаються в сім'ї без імені. Права перевіряє той, хто викликає
+// Акаунт іншого учасника: людина більше не увійде (сесії теж видаляються).
+// Права перевіряє той, хто викликає
 export async function deleteMemberAccount(
   familyId: string,
-  member: { userId: string; avatar?: string | null },
+  member: RemovedMember,
 ): Promise<void> {
   await connectDB();
 
-  const id = new Types.ObjectId(familyId);
-
-  await anonymizeRecords(id, member.userId);
-  await deleteAuthUsers([member.userId]);
-  await Member.deleteOne({ familyId: id, userId: member.userId });
-  await removePhotos(hasPhoto(member.avatar) ? [member.userId] : []);
+  await removePhotos(await deleteMember(new Types.ObjectId(familyId), member));
 }
