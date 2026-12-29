@@ -1,0 +1,51 @@
+/* Ті самі розміри, що й у рядка статті, щоб назви й суми стояли рівно */
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.75rem 0;
+}
+
+/* На місці круглої позначки «Сплачено» */
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  margin-left: -0.625rem;
+  color: var(--color-text-muted);
+}
+
+.text {
+  display: grid;
+  flex-grow: 1;
+  row-gap: 0.125rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.amount {
+  flex-shrink: 0;
+  margin-left: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.negative {
+  color: var(--color-negative);
+}
+
+/* Значок стоїть на місці стрілки інших рядків, а натискати можна ширше */
+.delete {
+  flex-shrink: 0;
+  margin: -0.5rem -0.5rem -0.5rem 0.125rem;
+}

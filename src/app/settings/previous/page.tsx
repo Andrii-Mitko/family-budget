@@ -5,10 +5,12 @@ import DayGroup from "@/components/expenses/DayGroup/DayGroup";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import BudgetItemSheet from "@/components/settings/BudgetItemSheet/BudgetItemSheet";
+import CarryoverRow from "@/components/settings/CarryoverRow/CarryoverRow";
 import Card from "@/components/ui/Card/Card";
 import RowList from "@/components/ui/RowList/RowList";
-import { getIntlLocale } from "@/i18n/server";
-import { getIncomeOverview } from "@/lib/data/income";
+import { intlLocales } from "@/i18n/config";
+import { getAppLocale } from "@/i18n/server";
+import { getIncomeOverview, isNewIncome } from "@/lib/data/income";
 import { getMonthExpensesData } from "@/lib/data/month-expenses";
 import { getSettingsData } from "@/lib/data/settings";
 import { formatCurrency, getTodayIso } from "@/lib/format";
@@ -26,14 +28,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // Усе за минулий місяць: постійні статті, разові доходи й витрати.
 // Змінює лише глава, залишок у поточному місяці перераховується сам
 export default async function PreviousMonthPage() {
-  const [t, te, tm, tc, user, locale] = await Promise.all([
+  const [t, te, tm, tc, user, appLocale] = await Promise.all([
     getTranslations("settings"),
     getTranslations("expenses"),
     getTranslations("month"),
     getTranslations("common"),
     requireUser(),
-    getIntlLocale(),
+    getAppLocale(),
   ]);
+  const locale = intlLocales[appLocale];
 
   if (!canManageAdmins(user.role)) {
     redirect("/menu");
@@ -45,7 +48,7 @@ export default async function PreviousMonthPage() {
 
   const [{ previous }, income, expenses] = await Promise.all([
     getSettingsData(user),
-    getIncomeOverview(user, month),
+    getIncomeOverview(user, { month, locale: appLocale }),
     getMonthExpensesData(user, {
       locale,
       uncategorizedLabel: tm("uncategorized"),
@@ -59,14 +62,24 @@ export default async function PreviousMonthPage() {
     timeZone: "UTC",
   }).format(new Date(`${period.startDate}T12:00:00Z`));
 
+  const oneOffIncome = income.entries.filter(isNewIncome);
+  // Залишок із позаминулого місяця, лише для перегляду
+  const carryovers = income.entries.filter((entry) => !isNewIncome(entry));
+
   const fixedSections = previous
     ? [
         {
           type: "income" as const,
           title: t("previousFixedIncome"),
           items: previous.income,
+          carryovers,
         },
-        { type: "fixed" as const, title: t("fixed"), items: previous.fixed },
+        {
+          type: "fixed" as const,
+          title: t("fixed"),
+          items: previous.fixed,
+          carryovers: [],
+        },
       ]
     : [];
 
@@ -96,7 +109,7 @@ export default async function PreviousMonthPage() {
         <div className={styles.columns}>
           {fixedSections.map((section) => (
             <Card key={section.type} title={section.title}>
-              {section.items.length === 0 ? (
+              {section.items.length + section.carryovers.length === 0 ? (
                 <p className={styles.none}>{tc("none")}</p>
               ) : (
                 <RowList>
@@ -110,6 +123,14 @@ export default async function PreviousMonthPage() {
                       />
                     </li>
                   ))}
+
+                  {section.carryovers.map((entry) => (
+                    <CarryoverRow
+                      key={entry.id}
+                      entry={entry}
+                      locale={locale}
+                    />
+                  ))}
                 </RowList>
               )}
             </Card>
@@ -117,17 +138,16 @@ export default async function PreviousMonthPage() {
         </div>
       )}
 
-      {/* Разові доходи: перенос із позаминулого місяця теж тут, лише для перегляду */}
       <Card
         title={t("previousOneOff")}
         description={t("previousTotal", {
           total: formatCurrency(income.total, locale),
         })}
       >
-        {income.entries.length === 0 ? (
+        {oneOffIncome.length === 0 ? (
           <p className={styles.none}>{tc("none")}</p>
         ) : (
-          <IncomeList entries={income.entries} locale={locale} today={today} />
+          <IncomeList entries={oneOffIncome} locale={locale} today={today} />
         )}
       </Card>
 

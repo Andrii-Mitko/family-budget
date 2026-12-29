@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types, type ClientSession } from "mongoose";
 import { calculateBudget, type BudgetSummary } from "@/lib/budget";
 import { connectDB } from "@/lib/db";
 import { getTodayIso } from "@/lib/format";
@@ -21,16 +21,25 @@ export type PeriodEntries = {
 export async function getPeriodEntries(
   familyId: Types.ObjectId,
   range: PeriodRange,
+  session: ClientSession | null = null,
 ): Promise<PeriodEntries> {
   const date = { $gte: range.startDate, $lte: range.endDate };
 
-  const [income, expenses] = await Promise.all([
+  const getIncome = () =>
     IncomeEntry.aggregate<{ total: number }>([
       { $match: { familyId, date } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
-    ]),
-    Expense.find({ familyId, date }).select("date amount").lean(),
-  ]);
+    ]).session(session);
+  const getExpenses = () =>
+    Expense.find({ familyId, date })
+      .select("date amount")
+      .session(session)
+      .lean();
+
+  // У транзакції MongoDB не підтримує одночасних запитів
+  const [income, expenses] = session
+    ? [await getIncome(), await getExpenses()]
+    : await Promise.all([getIncome(), getExpenses()]);
 
   return {
     entryIncome: income[0]?.total ?? 0,

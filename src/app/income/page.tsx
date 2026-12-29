@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import IncomeForm from "@/components/forms/IncomeForm/IncomeForm";
 import IncomeList from "@/components/income/IncomeList/IncomeList";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
-import { getIntlLocale } from "@/i18n/server";
+import { intlLocales } from "@/i18n/config";
+import { getAppLocale } from "@/i18n/server";
 import {
   getIncomeOverview,
   isNewIncome,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/data/income";
 import { formatCurrency, formatDayLabel, getTodayIso } from "@/lib/format";
 import { getPreviousPeriod } from "@/lib/period";
+import { canManageAdmins } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 import styles from "./page.module.css";
 
@@ -24,18 +26,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Як вкладка "Доходи" в застосунку: форма зверху, увесь поточний місяць по днях
 export default async function IncomePage() {
-  const [t, locale, user] = await Promise.all([
+  const [t, appLocale, user] = await Promise.all([
     getTranslations("income"),
-    getIntlLocale(),
+    getAppLocale(),
     requireUser(),
   ]);
-  const overview = await getIncomeOverview(user);
+  const locale = intlLocales[appLocale];
+  const overview = await getIncomeOverview(user, { locale: appLocale });
+
+  // Глава бачить перенос серед постійних доходів, решті та сторінка недоступна
+  const entries = canManageAdmins(user.role)
+    ? overview.entries.filter(isNewIncome)
+    : overview.entries;
 
   const today = getTodayIso();
   const minDate = getPreviousPeriod(today).startDate;
 
   // Записи вже відсортовані від нових днів до старих, тому однакові дні йдуть підряд
-  const days = overview.entries.reduce<Day[]>((result, entry) => {
+  const days = entries.reduce<Day[]>((result, entry) => {
     const last = result.at(-1);
     // Перенос видно у списку дня, але в підсумок він не входить
     const amount = isNewIncome(entry) ? entry.amount : 0;

@@ -1,8 +1,11 @@
 import { Types } from "mongoose";
+import { defaultLocale, type Locale } from "@/i18n/config";
+import { getCarryoverTitle } from "@/lib/carryover";
 import { connectDB } from "@/lib/db";
 import { getTodayIso } from "@/lib/format";
 import { getEditDenial } from "@/lib/edit-window";
 import { getMonthRange, getPeriodRange } from "@/lib/period";
+import { closePastPeriods } from "@/lib/period-history";
 import type { CurrentUser } from "@/lib/session";
 import { BudgetItem } from "@/models/BudgetItem";
 import { IncomeEntry } from "@/models/IncomeEntry";
@@ -35,12 +38,21 @@ export type IncomeOverview = {
 export const isNewIncome = (entry: IncomeEntryRow): boolean =>
   entry.carryover === null;
 
-// Без місяця — поточний; month (YYYY-MM) потрібен сторінці "Минулий місяць"
+type IncomeOptions = {
+  // YYYY-MM для сторінки "Минулий місяць"; без нього — поточний
+  month?: string;
+  // Мова назви переносу
+  locale?: Locale;
+};
+
 export async function getIncomeOverview(
   user: CurrentUser,
-  month?: string,
+  { month, locale = defaultLocale }: IncomeOptions = {},
 ): Promise<IncomeOverview> {
   await connectDB();
+
+  // Першого числа залишок має з'явитись, навіть якщо головну ще не відкривали
+  await closePastPeriods(user.familyId);
 
   const familyId = new Types.ObjectId(user.familyId);
   const today = getTodayIso();
@@ -75,7 +87,9 @@ export async function getIncomeOverview(
 
     return {
       id: entry._id.toString(),
-      title: entry.title,
+      title: entry.carryoverFrom
+        ? getCarryoverTitle(entry.carryoverFrom, entry.amount, locale)
+        : entry.title,
       amount: entry.amount,
       date: entry.date,
       comment: entry.comment ?? null,
@@ -93,7 +107,8 @@ export async function getIncomeOverview(
   const newIncome = rows.filter(isNewIncome);
 
   return {
-    entries: rows,
+    // Нульовий перенос потрібен лише для перерахунку, показувати в ньому нічого
+    entries: rows.filter((row) => isNewIncome(row) || row.amount !== 0),
     total: newIncome.reduce((sum, entry) => sum + entry.amount, 0),
     count: newIncome.length,
     suggestions,

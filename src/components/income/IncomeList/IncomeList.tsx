@@ -28,13 +28,8 @@ export default async function IncomeList({
     <ul>
       {entries.map((entry) => {
         const amount = formatCurrency(entry.amount, locale);
-        // Системний перенос показуємо мовою інтерфейсу, а не як збережено в базі
-        const title = entry.carryover
-          ? t(`carryover.${entry.carryover}`)
-          : entry.title;
-        const author = entry.carryover
-          ? t("carryover.author")
-          : entry.authorName;
+        const { title } = entry;
+        const author = entry.carryover ? t("automatic") : entry.authorName;
 
         return (
           <ExpenseRow

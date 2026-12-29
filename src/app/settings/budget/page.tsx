@@ -3,9 +3,12 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import PageHeader from "@/components/layout/PageHeader/PageHeader";
 import BudgetItemSheet from "@/components/settings/BudgetItemSheet/BudgetItemSheet";
+import CarryoverRow from "@/components/settings/CarryoverRow/CarryoverRow";
 import Card from "@/components/ui/Card/Card";
 import RowList from "@/components/ui/RowList/RowList";
-import { getIntlLocale } from "@/i18n/server";
+import { intlLocales } from "@/i18n/config";
+import { getAppLocale } from "@/i18n/server";
+import { getIncomeOverview, isNewIncome } from "@/lib/data/income";
 import { getSettingsData, type SettingsItem } from "@/lib/data/settings";
 import { formatCurrency } from "@/lib/format";
 import { canManageAdmins } from "@/lib/permissions";
@@ -18,32 +21,40 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("pages.budget")} — Family Budget` };
 }
 
-const sum = (items: SettingsItem[]): number =>
+const sum = (items: Pick<SettingsItem, "amount">[]): number =>
   items.reduce((total, item) => total + item.amount, 0);
 
 // Постійні доходи й витрати поточного місяця; веде лише глава сім'ї
 export default async function BudgetPage() {
-  const [t, tc, user, locale] = await Promise.all([
+  const [t, tc, user, appLocale] = await Promise.all([
     getTranslations("settings"),
     getTranslations("common"),
     requireUser(),
-    getIntlLocale(),
+    getAppLocale(),
   ]);
+  const locale = intlLocales[appLocale];
 
   if (!canManageAdmins(user.role)) {
     redirect("/menu");
   }
 
-  const data = await getSettingsData(user);
+  const [data, income] = await Promise.all([
+    getSettingsData(user),
+    getIncomeOverview(user, { locale: appLocale }),
+  ]);
+
+  // "Залишок з листопада": рахує система, щомісяця він замінюється новим
+  const carryovers = income.entries.filter((entry) => !isNewIncome(entry));
 
   const sections = [
     {
       type: "income" as const,
       title: t("income"),
       description: t("incomeDescription", {
-        total: formatCurrency(sum(data.income), locale),
+        total: formatCurrency(sum([...data.income, ...carryovers]), locale),
       }),
       items: data.income,
+      carryovers,
     },
     {
       type: "fixed" as const,
@@ -52,6 +63,7 @@ export default async function BudgetPage() {
         total: formatCurrency(sum(data.fixed), locale),
       }),
       items: data.fixed,
+      carryovers: [],
     },
   ];
 
@@ -70,7 +82,7 @@ export default async function BudgetPage() {
             title={section.title}
             description={section.description}
           >
-            {section.items.length > 0 && (
+            {section.items.length + section.carryovers.length > 0 && (
               <RowList>
                 {section.items.map((item) => (
                   <li key={item.id}>
@@ -81,6 +93,15 @@ export default async function BudgetPage() {
                       locale={locale}
                     />
                   </li>
+                ))}
+
+                {section.carryovers.map((entry) => (
+                  <CarryoverRow
+                    key={entry.id}
+                    entry={entry}
+                    locale={locale}
+                    hasIcon
+                  />
                 ))}
               </RowList>
             )}

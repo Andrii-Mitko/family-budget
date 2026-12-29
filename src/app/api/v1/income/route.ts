@@ -14,10 +14,10 @@ import { translateFieldErrors } from "@/lib/field-errors";
 export const GET = withApi(async (request: Request) => {
   const user = await requireApiUser();
   const month = new URL(request.url).searchParams.get("m");
-  const overview = await getIncomeOverview(
-    user,
-    month ? parseMonthParam(month, getTodayIso()) : undefined,
-  );
+  const overview = await getIncomeOverview(user, {
+    month: month ? parseMonthParam(month, getTodayIso()) : undefined,
+    locale: getApiLocale(request).locale,
+  });
 
   return NextResponse.json(
     overview satisfies z.infer<typeof incomeOverviewSchema>,
