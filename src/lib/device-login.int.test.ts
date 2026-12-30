@@ -10,6 +10,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }));
 
+const EMAIL = "device@test.local";
 const PASSWORD = "test-Password-1";
 
 type Auth = (typeof import("@/lib/auth"))["auth"];
@@ -57,14 +58,20 @@ const createToken = async (): Promise<string> => (await createKey()).token;
 beforeAll(async () => {
   ({ auth } = await import("@/lib/auth"));
 
-  const email = "device@test.local";
-  await call("/sign-up/email", { email, password: PASSWORD, name: "Тест" });
+  await call("/sign-up/email", {
+    email: EMAIL,
+    password: PASSWORD,
+    name: "Тест",
+  });
   await mongoClient
     .db()
     .collection("user")
-    .updateOne({ email }, { $set: { emailVerified: true } });
+    .updateOne({ email: EMAIL }, { $set: { emailVerified: true } });
 
-  const response = await call("/sign-in/email", { email, password: PASSWORD });
+  const response = await call("/sign-in/email", {
+    email: EMAIL,
+    password: PASSWORD,
+  });
   cookie = getCookie(response);
   userId = (await getSessionUser(cookie)) ?? "";
 });
@@ -128,7 +135,9 @@ describe("Ключ пристрою для входу за відбитком", 
     const token = await createToken();
     const { onPasswordReset } = auth.options.emailAndPassword;
     await onPasswordReset({
-      user: { id: userId } as Parameters<typeof onPasswordReset>[0]["user"],
+      user: { id: userId, email: EMAIL } as Parameters<
+        typeof onPasswordReset
+      >[0]["user"],
     });
 
     expect((await call("/device-login/sign-in", { token })).status).toBe(401);

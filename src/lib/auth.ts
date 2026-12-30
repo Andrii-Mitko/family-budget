@@ -3,6 +3,11 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { deviceLogin, revokeDeviceLogins } from "@/lib/device-login";
+import {
+  clearAttemptsAfterSignIn,
+  clearSignInAttempts,
+  guardPasswords,
+} from "@/lib/password-guard";
 import { mongoClient } from "@/lib/mongo-client";
 import { sendEmail } from "@/lib/email";
 import { expo } from "@better-auth/expo";
@@ -31,8 +36,14 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     // Новий пароль завершує всі старі сесії, зокрема на загубленому телефоні
     revokeSessionsOnPasswordReset: true,
-    // Разом із сесіями зникають і ключі для входу за відбитком
-    onPasswordReset: ({ user }) => revokeDeviceLogins([user.id]),
+    // Разом із сесіями зникають і ключі для входу за відбитком. Лічильник спроб
+    // теж скидається: так власник увійде, навіть якщо його вичерпав хтось інший
+    onPasswordReset: async ({ user }) => {
+      await Promise.all([
+        revokeDeviceLogins([user.id]),
+        clearSignInAttempts(user.email),
+      ]);
+    },
     resetPasswordTokenExpiresIn: 3600,
     sendResetPassword: async ({ user, url }) => {
       const t = await getEmailTranslator();
@@ -80,6 +91,9 @@ export const auth = betterAuth({
     },
   },
 
+  hooks: { before: guardPasswords, after: clearAttemptsAfterSignIn },
+
+  // За IP; спроби на один акаунт з різних адрес рахує guardPasswords
   rateLimit: {
     enabled: true,
     storage: "database",

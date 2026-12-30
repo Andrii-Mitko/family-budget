@@ -12,9 +12,9 @@ export type RateLimitRule = {
 };
 
 export const limits = {
-  // Вхід: за IP і окремо за email, щоб не підбирали пароль до одного акаунта
   login: { name: "login", limit: 10, windowSeconds: 10 * 60 },
-  loginEmail: { name: "login-email", limit: 5, windowSeconds: 15 * 60 },
+  // За поштою, з усіх адрес разом: сайт, застосунок і прямі запити
+  loginEmail: { name: "login-email", limit: 20, windowSeconds: 60 * 60 },
   register: { name: "register", limit: 5, windowSeconds: 60 * 60 },
   forgotPassword: { name: "forgot", limit: 3, windowSeconds: 15 * 60 },
   resetPassword: { name: "reset", limit: 5, windowSeconds: 15 * 60 },

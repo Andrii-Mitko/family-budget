@@ -12,13 +12,7 @@ import {
   resetPasswordSchema,
 } from "@/lib/validations/auth";
 import { getTranslations } from "next-intl/server";
-import {
-  clearRateLimit,
-  getClientIp,
-  hashKey,
-  isRateLimited,
-  limits,
-} from "@/lib/rate-limit";
+import { getClientIp, hashKey, isRateLimited, limits } from "@/lib/rate-limit";
 import { registerUser } from "@/services/registration";
 import { translateFieldErrors } from "@/lib/field-errors";
 
@@ -70,15 +64,10 @@ export async function loginAction(
     return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
-  const emailKey = hashKey(parsed.data.email);
+  const t = await getTranslations("errors");
 
-  if (
-    await isRateLimited(
-      [limits.login, await getClientIp()],
-      [limits.loginEmail, emailKey],
-    )
-  ) {
-    return tooManyRequests(values);
+  if (await isRateLimited([limits.login, await getClientIp()])) {
+    return { error: t("tooManySignIns"), values };
   }
 
   try {
@@ -86,7 +75,10 @@ export async function loginAction(
       body: { email: parsed.data.email, password: parsed.data.password },
     });
   } catch (error) {
-    const t = await getTranslations("errors");
+    // Спроби на цей акаунт рахує guardPasswords
+    if (error instanceof APIError && error.statusCode === 429) {
+      return { error: t("tooManySignIns"), values };
+    }
 
     // Пароль правильний, але пошту не підтверджено: новий лист Better Auth уже надіслав
     const isUnverified =
@@ -97,9 +89,6 @@ export async function loginAction(
       values,
     };
   }
-
-  // Успішний вхід обнуляє лічильник для цього email
-  await clearRateLimit(limits.loginEmail, emailKey);
 
   // Якщо статус не active, requireUser перекине на /pending
   redirect("/");

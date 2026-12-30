@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-// Тексти помилок — ключі "validation.*"; перекладає їх translateFieldErrors
+import { isCommonPassword } from "@/lib/common-passwords";
 import { normalizeInviteCode } from "@/lib/invite-code";
+
+// Тексти помилок — ключі "validation.*"; перекладає їх translateFieldErrors
 
 // Пошту нормалізуємо, щоб A@mail.com і a@mail.com не були різними акаунтами
 const email = z
@@ -11,7 +13,11 @@ const email = z
   .max(100, "validation.emailTooLong")
   .pipe(z.email("validation.invalidEmail"));
 
-const password = z.string().min(8, "validation.passwordMin").max(72);
+const password = z
+  .string()
+  .min(8, "validation.passwordMin")
+  .max(72)
+  .refine((value) => !isCommonPassword(value), "validation.passwordTooCommon");
 
 const familyName = z
   .string()
