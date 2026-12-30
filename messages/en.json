@@ -408,11 +408,15 @@
     "changeCategory": "Change category"
   },
   "home": {
-    "dailyLimit": "Limit for today",
-    "remaining": "{remaining} left until {date}",
+    "leftToday": "Left for today",
+    "norm": "Daily budget {norm}",
+    "spent": "Spent {spent}",
+    "tomorrowNorm": "Tomorrow’s budget {norm}",
+    "overspent": "Over budget",
+    "spentToday": "Spent today: {spent}",
     "navigation": "Main navigation",
     "remainingLabel": "Left until {date}",
-    "limitDescription": "Limit for today: {amount}",
+    "leftTodayText": "Left for today: {amount}",
     "switchView": "Switch view",
     "greeting": "Hi, {name}",
     "newRequests": "New join requests: {count}",
@@ -553,7 +557,7 @@
           "The money left over carries over too: a “Balance from …” row with the name of the previous month appears among fixed income. Each month it is replaced with a new one.",
           "Open an item and turn on Date to set the payment day. You can also turn on a 12:00 reminder there: in the app, by email, or both.",
           "The round mark on the left means Paid, or Received for income. It lasts until the end of the month, and no reminder is sent for that item.",
-          "The home page shows today’s limit and how much is left until the given date."
+          "The home page shows how much you can still spend today. The daily budget is this morning’s balance divided by the days left in the month. The ⇄ button shows what’s left until the end of the month."
         ]
       },
       "categories": {

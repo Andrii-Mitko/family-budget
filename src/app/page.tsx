@@ -14,6 +14,7 @@ import { getPendingCount } from "@/lib/data/members";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { HOME_VIEW_COOKIE, parseHomeView } from "@/lib/home-view";
 import { getCurrentSecond, isNewYearSeason } from "@/lib/new-year";
+import { getNormColor } from "@/lib/norm-color";
 import { closePastPeriods } from "@/lib/period-history";
 import { requireUser } from "@/lib/session";
 import ViewSwitch from "./_components/ViewSwitch/ViewSwitch";
@@ -42,9 +43,12 @@ export default async function Home() {
   const second = getCurrentSecond();
   const hasSnow = isNewYearSeason(second);
 
-  const limit = formatCurrency(overview.dailyLimit, locale);
-  const remaining = formatCurrency(overview.remaining, locale);
   const date = formatDate(overview.endDate, locale);
+  const money = (amount: number): string => formatCurrency(amount, locale);
+
+  // Гроші на місяць закінчились: ділити на дні вже нічого
+  const isOverspent = Math.round(overview.remaining) < 0;
+  const spentToday = t("spentToday", { spent: money(overview.spentToday) });
 
   return (
     <main className={styles.main}>
@@ -63,19 +67,47 @@ export default async function Home() {
         {/* Від 1024px — дві колонки: баланс ліворуч, дії праворуч */}
         <div className={styles.columns}>
           <div className={styles.column}>
-            <BalanceCard
-              label={
-                isLimitView ? t("dailyLimit") : t("remainingLabel", { date })
-              }
-              amount={isLimitView ? overview.dailyLimit : overview.remaining}
-              locale={locale}
-              description={
-                isLimitView
-                  ? t("remaining", { remaining, date })
-                  : t("limitDescription", { amount: limit })
-              }
-              action={<ViewSwitch next={isLimitView ? "remaining" : "limit"} />}
-            />
+            {isLimitView ? (
+              <BalanceCard
+                label={t(isOverspent ? "overspent" : "leftToday")}
+                amount={isOverspent ? overview.remaining : overview.leftToday}
+                locale={locale}
+                progress={
+                  isOverspent
+                    ? undefined
+                    : {
+                        value: overview.dailyNorm
+                          ? overview.spentToday / overview.dailyNorm
+                          : 0,
+                        color: getNormColor(
+                          overview.spentToday,
+                          overview.dailyNorm,
+                        ),
+                        start: t("norm", { norm: money(overview.dailyNorm) }),
+                        end: t("spent", { spent: money(overview.spentToday) }),
+                      }
+                }
+                description={isOverspent ? spentToday : undefined}
+                note={
+                  overview.tomorrowNorm === null
+                    ? undefined
+                    : t("tomorrowNorm", { norm: money(overview.tomorrowNorm) })
+                }
+                action={<ViewSwitch next="remaining" />}
+              />
+            ) : (
+              <BalanceCard
+                label={t("remainingLabel", { date })}
+                amount={overview.remaining}
+                locale={locale}
+                description={
+                  isOverspent
+                    ? spentToday
+                    : t("leftTodayText", { amount: money(overview.leftToday) })
+                }
+                action={<ViewSwitch next="limit" />}
+              />
+            )}
 
             {pendingCount > 0 && (
               <Link href="/settings/members" className={styles.requests}>

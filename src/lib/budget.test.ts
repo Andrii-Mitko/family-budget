@@ -37,6 +37,10 @@ describe("calculateBudget", () => {
     expect(result.remaining).toBe(21_000);
     expect(result.daysLeft).toBe(15);
     expect(result.dailyLimit).toBe(1_400);
+    // Норма рахується від залишку на ранок: 22 000 / 15
+    expect(result.dailyNorm).toBeCloseTo(1_466.67);
+    expect(result.spentToday).toBe(1_000);
+    expect(result.leftToday).toBeCloseTo(466.67);
   });
 
   it("не рахує витрати поза періодом", () => {
@@ -94,6 +98,108 @@ describe("calculateBudget", () => {
 
     expect(result.remaining).toBe(0);
     expect(result.dailyLimit).toBe(0);
+  });
+});
+
+describe("Скільки ще можна сьогодні", () => {
+  // 20 000 ₴ на 4 дні
+  const budget = (today: string, expenses: [date: string, amount: number][]) =>
+    calculateBudget({
+      totalIncome: 20_000,
+      totalFixed: 0,
+      ...december,
+      today,
+      expenses: expenses.map(([date, amount]) => ({ date, amount })),
+    });
+
+  it("зранку можна всю норму", () => {
+    expect(budget("2026-12-28", [])).toMatchObject({
+      dailyNorm: 5_000,
+      spentToday: 0,
+      leftToday: 5_000,
+      tomorrowNorm: null,
+    });
+  });
+
+  it("витрата віднімається від норми, а сама норма не змінюється", () => {
+    expect(budget("2026-12-28", [["2026-12-28", 1_200]])).toMatchObject({
+      dailyNorm: 5_000,
+      leftToday: 3_800,
+      tomorrowNorm: null,
+    });
+  });
+
+  it("уся норма витрачена — 0, а завтра знову 5 000", () => {
+    const spent: [string, number][] = [["2026-12-28", 5_000]];
+
+    expect(budget("2026-12-28", spent)).toMatchObject({
+      dailyNorm: 5_000,
+      leftToday: 0,
+      tomorrowNorm: null,
+    });
+    expect(budget("2026-12-29", spent)).toMatchObject({
+      dailyNorm: 5_000,
+      leftToday: 5_000,
+    });
+  });
+
+  it("понад норму — 0 і менша норма на завтра", () => {
+    const spent: [string, number][] = [
+      ["2026-12-28", 4_000],
+      ["2026-12-28", 1_600],
+    ];
+
+    expect(budget("2026-12-28", spent)).toMatchObject({
+      dailyNorm: 5_000,
+      spentToday: 5_600,
+      leftToday: 0,
+      tomorrowNorm: 4_800,
+    });
+    expect(budget("2026-12-29", spent).dailyNorm).toBe(4_800);
+  });
+
+  it("витратили менше — наступного дня норма більша", () => {
+    expect(budget("2026-12-29", [["2026-12-28", 2_000]]).dailyNorm).toBe(6_000);
+  });
+
+  it("витрата заднім числом зменшує норму, а не сьогоднішні витрати", () => {
+    expect(budget("2026-12-28", [["2026-12-20", 4_000]])).toMatchObject({
+      dailyNorm: 4_000,
+      spentToday: 0,
+      leftToday: 4_000,
+    });
+  });
+
+  it("витрачено останнє — завтра норма 0", () => {
+    expect(budget("2026-12-28", [["2026-12-28", 20_000]])).toMatchObject({
+      remaining: 0,
+      leftToday: 0,
+      tomorrowNorm: 0,
+    });
+  });
+
+  it("гроші на місяць закінчились — норми на завтра немає", () => {
+    expect(budget("2026-12-28", [["2026-12-28", 23_000]])).toMatchObject({
+      remaining: -3_000,
+      leftToday: 0,
+      tomorrowNorm: null,
+    });
+  });
+
+  it("останній день місяця: норма — весь залишок, завтра вже новий місяць", () => {
+    expect(budget("2026-12-31", [["2026-12-31", 15_000]])).toMatchObject({
+      dailyNorm: 20_000,
+      leftToday: 5_000,
+      tomorrowNorm: null,
+    });
+  });
+
+  it("копійки округлення перевищенням не вважаються", () => {
+    // 20 000 / 3 = 6 666,67
+    expect(budget("2026-12-29", [["2026-12-29", 6_667]])).toMatchObject({
+      leftToday: 0,
+      tomorrowNorm: null,
+    });
   });
 });
 

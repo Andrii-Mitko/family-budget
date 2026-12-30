@@ -44,8 +44,15 @@ export const pendingMembersSchema = z.object({
 const budgetOverviewSchema = z.object({
   remaining: z.number(),
   daysLeft: z.number(),
-  dailyLimit: z.number(),
   spent: z.number(),
+  spentToday: z.number(),
+  // Норма на день із ранку і скільки з неї ще не витрачено
+  dailyNorm: z.number(),
+  leftToday: z.number(),
+  // null — сьогоднішню норму не перевищено
+  tomorrowNorm: z.number().nullable(),
+  // Лише для старих версій застосунку
+  dailyLimit: z.number(),
   // YYYY-MM-DD
   startDate: z.string(),
   endDate: z.string(),
