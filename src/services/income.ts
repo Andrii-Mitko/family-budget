@@ -4,26 +4,60 @@ import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { getEditDenial, type EditDenial } from "@/lib/edit-window";
 import { getTodayIso } from "@/lib/format";
+import { isDuplicateError } from "@/lib/mongo-errors";
 import { syncPreviousCarryover } from "@/lib/period-history";
 import type { CurrentUser } from "@/lib/session";
 import type { IncomeEntryInput } from "@/lib/validations/income";
 import { IncomeEntry } from "@/models/IncomeEntry";
 
 export type IncomeErrorCode =
-  | EditDenial
-  | "futureDate"
-  | "incomeNotFound"
-  | "carryoverReadonly";
+  EditDenial | "futureDate" | "incomeNotFound" | "carryoverReadonly";
 
 export type IncomeResult =
-  | { ok: true; id: string }
-  | { ok: false; code: IncomeErrorCode };
+  { ok: true; id: string } | { ok: false; code: IncomeErrorCode };
+
+// Дохід, який цей самий запит уже зберіг, якщо відповідь тоді не дійшла
+async function findRepeated(
+  user: CurrentUser,
+  requestId: string | undefined,
+  today: string,
+): Promise<IncomeResult | null> {
+  if (!requestId) {
+    return null;
+  }
+
+  const entry = await IncomeEntry.findOne({
+    familyId: new Types.ObjectId(user.familyId),
+    requestId,
+  })
+    .select("date")
+    .lean();
+
+  if (!entry) {
+    return null;
+  }
+
+  // Перший запит могло обірвати до перерахунку залишку
+  await syncPreviousCarryover(user.familyId, [entry.date], today);
+
+  return { ok: true, id: entry._id.toString() };
+}
 
 export async function createIncome(
   user: CurrentUser,
   data: IncomeEntryInput,
+  requestId?: string,
 ): Promise<IncomeResult> {
   const today = getTodayIso();
+
+  await connectDB();
+
+  // Раніше за інші перевірки: до повтору міг закінчитися місяць
+  const repeated = await findRepeated(user, requestId, today);
+
+  if (repeated) {
+    return repeated;
+  }
 
   if (data.date > today) {
     return { ok: false, code: "futureDate" };
@@ -36,8 +70,6 @@ export async function createIncome(
     return { ok: false, code: denial };
   }
 
-  await connectDB();
-
   // familyId беремо із сесії, а не із запиту
   const entry = await IncomeEntry.create({
     familyId: new Types.ObjectId(user.familyId),
@@ -48,7 +80,19 @@ export async function createIncome(
     createdBy: user.userId,
     createdByName: user.displayName,
     updatedBy: user.userId,
+    requestId,
+  }).catch((error: unknown) => {
+    if (requestId && isDuplicateError(error)) {
+      return null;
+    }
+
+    throw error;
   });
+
+  // Той самий запит паралельно встиг першим
+  if (!entry) {
+    return createIncome(user, data, requestId);
+  }
 
   await writeAudit({
     actor: user,

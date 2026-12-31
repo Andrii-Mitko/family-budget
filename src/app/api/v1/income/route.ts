@@ -7,6 +7,7 @@ import { getIncomeOverview } from "@/lib/data/income";
 import { getTodayIso } from "@/lib/format";
 import { parseMonthParam } from "@/lib/period";
 import { requireApiUser } from "@/lib/session";
+import { requestIdSchema } from "@/lib/validations/budget";
 import { createIncome } from "@/services/income";
 import { translateFieldErrors } from "@/lib/field-errors";
 
@@ -24,10 +25,11 @@ export const GET = withApi(async (request: Request) => {
   );
 });
 
-// Додати дохід: { title, amount, date?, comment? }
+// Додати дохід: { title, amount, date?, comment?, requestId? }
 export const POST = withApi(async (request: Request) => {
   const user = await requireApiUser();
-  const schema = await getIncomeSchema(getApiLocale(request));
+  const incomeSchema = await getIncomeSchema(getApiLocale(request));
+  const schema = incomeSchema.extend({ requestId: requestIdSchema.optional() });
   const body: unknown = await request.json().catch(() => null);
 
   // Без дати дохід іде на "сьогодні" за київським часом, як і витрати
@@ -45,5 +47,7 @@ export const POST = withApi(async (request: Request) => {
     );
   }
 
-  return incomeResponse(await createIncome(user, parsed.data), 201);
+  const { requestId, ...data } = parsed.data;
+
+  return incomeResponse(await createIncome(user, data, requestId), 201);
 });

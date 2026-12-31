@@ -15,6 +15,8 @@ export type IncomeEntryDocument = {
   updatedBy: string;
   // Початок закритого періоду, з якого перенесено залишок; лише для системних записів
   carryoverFrom?: string;
+  // Номер запиту з форми додавання; у старих записів його немає
+  requestId?: string;
 };
 
 const incomeEntrySchema = new Schema<IncomeEntryDocument>(
@@ -28,6 +30,7 @@ const incomeEntrySchema = new Schema<IncomeEntryDocument>(
     createdByName: { type: String, required: true },
     updatedBy: { type: String, required: true },
     carryoverFrom: { type: String },
+    requestId: { type: String },
   },
   { timestamps: true },
 );
@@ -41,6 +44,14 @@ incomeEntrySchema.index(
   {
     unique: true,
     partialFilterExpression: { carryoverFrom: { $exists: true } },
+  },
+);
+// Повтор того самого запиту не створить другого запису
+incomeEntrySchema.index(
+  { familyId: 1, requestId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { requestId: { $exists: true } },
   },
 );
 

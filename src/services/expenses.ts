@@ -4,6 +4,7 @@ import { writeAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { getEditDenial, type EditDenial } from "@/lib/edit-window";
 import { getTodayIso } from "@/lib/format";
+import { isDuplicateError } from "@/lib/mongo-errors";
 import { syncPreviousCarryover } from "@/lib/period-history";
 import type { CurrentUser } from "@/lib/session";
 import type { ExpenseInput } from "@/lib/validations/budget";
@@ -11,20 +12,53 @@ import { Category } from "@/models/Category";
 import { Expense } from "@/models/Expense";
 
 export type ExpenseErrorCode =
-  | EditDenial
-  | "futureDate"
-  | "categoryNotFound"
-  | "expenseNotFound";
+  EditDenial | "futureDate" | "categoryNotFound" | "expenseNotFound";
 
 export type ExpenseResult =
-  | { ok: true; id: string }
-  | { ok: false; code: ExpenseErrorCode };
+  { ok: true; id: string } | { ok: false; code: ExpenseErrorCode };
+
+// Витрата, яку цей самий запит уже зберіг, якщо відповідь тоді не дійшла
+async function findRepeated(
+  user: CurrentUser,
+  requestId: string | undefined,
+  today: string,
+): Promise<ExpenseResult | null> {
+  if (!requestId) {
+    return null;
+  }
+
+  const expense = await Expense.findOne({
+    familyId: new Types.ObjectId(user.familyId),
+    requestId,
+  })
+    .select("date")
+    .lean();
+
+  if (!expense) {
+    return null;
+  }
+
+  // Перший запит могло обірвати до перерахунку залишку
+  await syncPreviousCarryover(user.familyId, [expense.date], today);
+
+  return { ok: true, id: expense._id.toString() };
+}
 
 export async function createExpense(
   user: CurrentUser,
   data: ExpenseInput,
+  requestId?: string,
 ): Promise<ExpenseResult> {
   const today = getTodayIso();
+
+  await connectDB();
+
+  // Раніше за інші перевірки: до повтору міг закінчитися місяць
+  const repeated = await findRepeated(user, requestId, today);
+
+  if (repeated) {
+    return repeated;
+  }
 
   if (data.date > today) {
     return { ok: false, code: "futureDate" };
@@ -35,8 +69,6 @@ export async function createExpense(
   if (denial) {
     return { ok: false, code: denial };
   }
-
-  await connectDB();
 
   const familyId = new Types.ObjectId(user.familyId);
 
@@ -60,7 +92,19 @@ export async function createExpense(
     createdBy: user.userId,
     createdByName: user.displayName,
     updatedBy: user.userId,
+    requestId,
+  }).catch((error: unknown) => {
+    if (requestId && isDuplicateError(error)) {
+      return null;
+    }
+
+    throw error;
   });
+
+  // Той самий запит паралельно встиг першим
+  if (!expense) {
+    return createExpense(user, data, requestId);
+  }
 
   await writeAudit({
     actor: user,

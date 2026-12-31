@@ -13,6 +13,8 @@ export type ExpenseDocument = {
   // Ім’я автора зберігаємо одразу, щоб не робити join для списку
   createdByName: string;
   updatedBy: string;
+  // Номер запиту з форми додавання; у старих записів його немає
+  requestId?: string;
 };
 
 const expenseSchema = new Schema<ExpenseDocument>(
@@ -29,6 +31,7 @@ const expenseSchema = new Schema<ExpenseDocument>(
     createdBy: { type: String, required: true },
     createdByName: { type: String, required: true },
     updatedBy: { type: String, required: true },
+    requestId: { type: String },
   },
   // createdAt = коли внесено
   { timestamps: true },
@@ -36,6 +39,14 @@ const expenseSchema = new Schema<ExpenseDocument>(
 
 expenseSchema.index({ familyId: 1, date: 1 });
 expenseSchema.index({ familyId: 1, categoryId: 1, date: 1 });
+// Повтор того самого запиту не створить другого запису
+expenseSchema.index(
+  { familyId: 1, requestId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { requestId: { $exists: true } },
+  },
+);
 
 export const Expense =
   (models.Expense as Model<ExpenseDocument> | undefined) ??

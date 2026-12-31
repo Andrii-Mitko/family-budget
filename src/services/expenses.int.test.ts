@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ExpenseInput } from "@/lib/validations/budget";
 import { Expense } from "@/models/Expense";
 import {
@@ -29,6 +29,8 @@ const findExpense = (id: string) => Expense.findById(id).lean();
 beforeAll(async () => {
   a = await createFamily("Сім'я А");
   b = await createFamily("Сім'я Б");
+  // Дочекатися унікальних індексів: Mongoose створює їх у фоні
+  await Expense.init();
 });
 
 describe("Витрати: ізоляція сімей", () => {
@@ -187,5 +189,79 @@ describe("Витрати: вікно редагування й ролі", () => 
     );
 
     expect(result).toEqual({ ok: false, code: "futureDate" });
+  });
+});
+
+describe("Витрати: повтор того самого запиту", () => {
+  const requestId = (name: string): string => `test-request-${name}`;
+  const count = (id: string): Promise<number> =>
+    Expense.countDocuments({ requestId: id });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("два запити з одним номером — один запис", async () => {
+    const id = requestId("repeat-01");
+    const first = await createExpense(a.member, input(a.categoryId), id);
+    const second = await createExpense(a.member, input(a.categoryId), id);
+
+    expect(first).toMatchObject({ ok: true });
+    expect(second).toEqual(first);
+    expect(await count(id)).toBe(1);
+  });
+
+  it("одночасні запити — теж один запис", async () => {
+    for (let run = 0; run < 20; run += 1) {
+      const id = requestId(`parallel-${run}`);
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          createExpense(a.member, input(a.categoryId), id),
+        ),
+      );
+
+      expect(
+        new Set(results.map((result) => JSON.stringify(result))).size,
+      ).toBe(1);
+      expect(await count(id)).toBe(1);
+    }
+  });
+
+  it("різні номери й запити без номера — окремі записи", async () => {
+    const before = await Expense.countDocuments({ familyId: a.familyId });
+
+    await createExpense(a.member, input(a.categoryId), requestId("first-001"));
+    await createExpense(a.member, input(a.categoryId), requestId("second-01"));
+    await createExpense(a.member, input(a.categoryId));
+    await createExpense(a.member, input(a.categoryId));
+
+    expect(await Expense.countDocuments({ familyId: a.familyId })).toBe(
+      before + 4,
+    );
+  });
+
+  it("номер іншої сім'ї не заважає", async () => {
+    const id = requestId("families-1");
+    const own = await createExpense(a.owner, input(a.categoryId), id);
+    const other = await createExpense(b.owner, input(b.categoryId), id);
+
+    expect(other).toMatchObject({ ok: true });
+    expect(other).not.toEqual(own);
+    expect(await count(id)).toBe(2);
+  });
+
+  it("повтор після опівночі, коли місяць уже закрито для учасника", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-31T21:59:00Z"));
+    const id = requestId("midnight-1");
+    const data = input(a.categoryId, "2026-12-31");
+    const first = await createExpense(a.member, data, id);
+
+    vi.setSystemTime(new Date("2026-12-31T22:01:00Z"));
+
+    expect(first).toMatchObject({ ok: true });
+    expect(await createExpense(a.member, data, id)).toEqual(first);
+    // Нову витрату за грудень учасник уже не додасть
+    expect(await createExpense(a.member, data)).toMatchObject({ ok: false });
   });
 });

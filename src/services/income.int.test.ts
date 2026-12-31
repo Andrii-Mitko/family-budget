@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { IncomeEntryInput } from "@/lib/validations/income";
 import { IncomeEntry } from "@/models/IncomeEntry";
-import { deleteIncome, updateIncome } from "@/services/income";
+import { createIncome, deleteIncome, updateIncome } from "@/services/income";
 import {
   createFamily,
   getTestDates,
@@ -26,6 +26,8 @@ const findIncome = (id: string) => IncomeEntry.findById(id).lean();
 beforeAll(async () => {
   a = await createFamily("Сім'я А");
   b = await createFamily("Сім'я Б");
+  // Дочекатися унікальних індексів: Mongoose створює їх у фоні
+  await IncomeEntry.init();
 });
 
 describe("Доходи: ізоляція сімей", () => {
@@ -76,5 +78,49 @@ describe("Доходи: вікно редагування й ролі", () => {
       ok: false,
       code: "closed",
     });
+  });
+});
+
+describe("Доходи: повтор того самого запиту", () => {
+  it("скільки б разів не прийшов номер, запис один", async () => {
+    const requestId = "test-income-request-01";
+    const results = [
+      await createIncome(a.member, input(), requestId),
+      ...(await Promise.all(
+        Array.from({ length: 5 }, () =>
+          createIncome(a.member, input(), requestId),
+        ),
+      )),
+    ];
+
+    expect(results[0]).toMatchObject({ ok: true });
+    expect(new Set(results.map((result) => JSON.stringify(result))).size).toBe(
+      1,
+    );
+    expect(await IncomeEntry.countDocuments({ requestId })).toBe(1);
+  });
+
+  it("одночасні запити — теж один запис", async () => {
+    for (let run = 0; run < 20; run += 1) {
+      const requestId = `test-income-parallel-${run}`;
+      await Promise.all(
+        Array.from({ length: 5 }, () =>
+          createIncome(a.member, input(), requestId),
+        ),
+      );
+
+      expect(await IncomeEntry.countDocuments({ requestId })).toBe(1);
+    }
+  });
+
+  it("без номера кожен запит — окремий дохід", async () => {
+    const before = await IncomeEntry.countDocuments({ familyId: a.familyId });
+
+    await createIncome(a.member, input());
+    await createIncome(a.member, input());
+
+    expect(await IncomeEntry.countDocuments({ familyId: a.familyId })).toBe(
+      before + 2,
+    );
   });
 });

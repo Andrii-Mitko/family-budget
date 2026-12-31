@@ -12,6 +12,11 @@ export const objectIdSchema = z
   .string()
   .regex(/^[a-f\d]{24}$/i, "validation.invalidId");
 
+// Номер, за яким сервер упізнає повтор того самого запиту
+export const requestIdSchema = z
+  .string()
+  .regex(/^[\w-]{16,64}$/, "validation.invalidId");
+
 const groupIcon = z
   .union([z.enum(GROUP_ICONS), z.literal("")])
   .optional()

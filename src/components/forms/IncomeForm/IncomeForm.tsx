@@ -11,6 +11,7 @@ import { COMMENT_MAX_LENGTH } from "@/lib/comment";
 import { formatDayLabel } from "@/lib/format";
 import type { FormState } from "@/lib/form-state";
 import { useFormAction } from "@/hooks/useFormAction";
+import { useSafeRetry } from "@/hooks/useSafeRetry";
 import styles from "./IncomeForm.module.css";
 
 type IncomeFormProps = {
@@ -34,7 +35,7 @@ export default function IncomeForm({
   const t = useTranslations("income");
   const locale = useLocale();
   const [state, formAction, isPending] = useFormAction(
-    addIncomeEntryAction,
+    useSafeRetry(addIncomeEntryAction),
     initialState,
   );
   const titleRef = useRef<HTMLInputElement>(null);

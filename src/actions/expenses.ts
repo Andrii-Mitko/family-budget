@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
-import { expenseSchema, objectIdSchema } from "@/lib/validations/budget";
+import {
+  expenseSchema,
+  objectIdSchema,
+  requestIdSchema,
+} from "@/lib/validations/budget";
 import {
   createExpense,
   deleteExpense,
@@ -44,7 +48,8 @@ export async function addExpenseAction(
     return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
-  const result = await createExpense(user, parsed.data);
+  const requestId = requestIdSchema.safeParse(formData.get("requestId")).data;
+  const result = await createExpense(user, parsed.data, requestId);
 
   if (!result.ok) {
     const t = await getTranslations("errors");

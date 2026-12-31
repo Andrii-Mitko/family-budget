@@ -5,6 +5,7 @@ import { addExpenseAction } from "@/actions/expenses";
 import ExpenseFields from "@/components/forms/ExpenseFields/ExpenseFields";
 import Button from "@/components/ui/Button/Button";
 import { useFormAction } from "@/hooks/useFormAction";
+import { useSafeRetry } from "@/hooks/useSafeRetry";
 import type { FormState } from "@/lib/form-state";
 import styles from "./ExpenseForm.module.css";
 
@@ -28,9 +29,10 @@ export default function ExpenseForm({
   onAdded,
 }: ExpenseFormProps) {
   const t = useTranslations("expenses");
+  const addExpense = useSafeRetry(addExpenseAction);
   const [state, formAction, isPending] = useFormAction(
     async (prevState: FormState, formData: FormData): Promise<FormState> => {
-      const result = await addExpenseAction(prevState, formData);
+      const result = await addExpense(prevState, formData);
 
       if (result.success) {
         const date = formData.get("date");

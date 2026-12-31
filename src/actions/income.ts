@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getFormValues, type FormState } from "@/lib/form-state";
 import { requireUser } from "@/lib/session";
-import { objectIdSchema } from "@/lib/validations/budget";
+import { objectIdSchema, requestIdSchema } from "@/lib/validations/budget";
 import {
   createIncomeEntrySchema,
   createIncomeEntryUpdateSchema,
@@ -52,7 +52,8 @@ export async function addIncomeEntryAction(
     return { fieldErrors: await translateFieldErrors(parsed.error), values };
   }
 
-  const result = await createIncome(user, parsed.data);
+  const requestId = requestIdSchema.safeParse(formData.get("requestId")).data;
+  const result = await createIncome(user, parsed.data, requestId);
 
   // Усі помилки створення стосуються дати, тому показуємо їх під полем
   if (!result.ok) {
