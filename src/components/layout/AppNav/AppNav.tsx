@@ -12,6 +12,7 @@ import {
   Menu,
   type LucideIcon,
 } from "lucide-react";
+import RefreshOnReturn from "@/components/layout/RefreshOnReturn/RefreshOnReturn";
 import styles from "./AppNav.module.css";
 
 type NavItem = {
@@ -56,6 +57,8 @@ export default function AppNav() {
   return (
     // data-app-nav вмикає відступ для панелі в globals.css
     <nav className={styles.nav} aria-label={t("label")} data-app-nav>
+      <RefreshOnReturn />
+
       <Link href="/" className={styles.brand} aria-label="Family Budget">
         <Image
           src="/icon-192.png"

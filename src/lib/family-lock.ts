@@ -1,5 +1,6 @@
-import mongoose, { type ClientSession, type Types } from "mongoose";
+import type { ClientSession, Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { mongoClient } from "@/lib/mongo-client";
 import { Family } from "@/models/Family";
 
 // Дії однієї сім'ї по черзі. Кожна транзакція починається із запису в документ сім'ї,
@@ -12,18 +13,22 @@ export async function withFamilyLock(
 ): Promise<void> {
   await connectDB();
 
-  await mongoose.connection.transaction(async (session) => {
-    const { matchedCount } = await Family.updateOne(
-      { _id: familyId },
-      { $inc: { lockRevision: 1 } },
-      { session, timestamps: false },
-    );
+  // Сесія з самого клієнта, а не mongoose.connection.transaction(): той після паузи
+  // сервера вважає з'єднання втраченим і чекає до 10 секунд
+  await mongoClient.withSession((session) =>
+    session.withTransaction(async () => {
+      const { matchedCount } = await Family.updateOne(
+        { _id: familyId },
+        { $inc: { lockRevision: 1 } },
+        { session, timestamps: false },
+      );
 
-    // Сім'ю щойно видалено
-    if (matchedCount === 0) {
-      return;
-    }
+      // Сім'ю щойно видалено
+      if (matchedCount === 0) {
+        return;
+      }
 
-    await action(session);
-  });
+      await action(session);
+    }),
+  );
 }
